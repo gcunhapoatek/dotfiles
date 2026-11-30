@@ -72,6 +72,9 @@ function __icon_map() {
    "AmneziaVPN")
         icon_result=":amnezia_vpn:"
         ;;
+   "Amp")
+        icon_result=":amp:"
+        ;;
    "BlueStacks" | "HD-MultiInstanceManager")
         icon_result=":android:"
         ;;
@@ -1251,7 +1254,7 @@ function __icon_map() {
    "OpenClaw")
         icon_result=":openclaw:"
         ;;
-   "opencode" | "OpenCode")
+   "opencode" | "OpenCode" | "OpenCode (Rune)")
         icon_result=":opencode:"
         ;;
    "OpenEmu")
@@ -1622,6 +1625,9 @@ function __icon_map() {
         ;;
    "Silveran Reader")
         icon_result=":silveran_reader:"
+        ;;
+   "SilverBullet")
+        icon_result=":silverbullet:"
         ;;
    "sioyek")
         icon_result=":sioyek:"
