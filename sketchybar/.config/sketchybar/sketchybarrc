@@ -10,6 +10,8 @@ FONT="FiraCode Nerd Font"
 
 ##### Bar Appearance #####
 # https://felixkratz.github.io/SketchyBar/config/bar
+# No blur_radius / shadow: either one makes the top edge of Chromium/Electron
+# windows (Brave, Slack) flicker beneath the bar.
 sketchybar --bar position=top \
                  height=36 \
                  margin=8 \
@@ -17,11 +19,9 @@ sketchybar --bar position=top \
                  corner_radius=10 \
                  border_width=2 \
                  border_color=$SURFACE0 \
-                 blur_radius=20 \
                  color=$BAR_COLOR \
                  padding_left=8 \
-                 padding_right=8 \
-                 shadow=on
+                 padding_right=8
 
 ##### Defaults #####
 # https://felixkratz.github.io/SketchyBar/config/items
