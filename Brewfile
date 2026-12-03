@@ -13,7 +13,7 @@ brew "stow"                         # symlink farm — drives this repo
 brew "fzf"                          # fuzzy finder, sourced by .zshrc
 brew "zoxide"                       # smarter cd, init'd by .zshrc
 brew "fastfetch"                    # boot banner in .zshrc
-brew "bat"                          # used as MANPAGER in .zshrc
+brew "bat"                          # MANPAGER and fzf previews in .zshrc
 brew "zsh-autosuggestions"          # sourced by .zshrc
 brew "zsh-syntax-highlighting"      # sourced last by .zshrc
 
