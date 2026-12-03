@@ -30,9 +30,11 @@ export FZF_DEFAULT_OPTS=" \
 --color=selected-bg:#45475A \
 --color=border:#6C7086,label:#CDD6F4"
 
+# fd instead of fzf's built-in walker, which ignores .gitignore.
+export FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude .git --strip-cwd-prefix'
+
 # Preview: CTRL-T lists directories too, which bat refuses — tree them with eza.
 export FZF_CTRL_T_OPTS="
-  --walker-skip .git,node_modules,target
   --style=full
   --preview '[[ -d {} ]] && eza --tree --level=2 --color=always --icons=always --all --git-ignore --ignore-glob=.git {} || bat --style=numbers --color=always --line-range=:500 {}'
   --bind 'ctrl-/:change-preview-window(down|hidden|)'"

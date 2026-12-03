@@ -11,6 +11,7 @@ brew "stow"                         # symlink farm — drives this repo
 
 # ----- Shell experience (sourced/init'd by zsh/.zshrc) -----
 brew "fzf"                          # fuzzy finder, sourced by .zshrc
+brew "fd"                           # gitignore-aware file list for fzf CTRL-T
 brew "zoxide"                       # smarter cd, init'd by .zshrc
 brew "fastfetch"                    # boot banner in .zshrc
 brew "bat"                          # MANPAGER and fzf previews in .zshrc
