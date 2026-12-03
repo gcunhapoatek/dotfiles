@@ -45,3 +45,6 @@ export EDITOR="nvim"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CACHE_HOME="$HOME/.cache"
+
+# eza on macOS ignores XDG_CONFIG_HOME, so point it at theme.yml directly.
+export EZA_CONFIG_DIR="$XDG_CONFIG_HOME/eza"
