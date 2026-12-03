@@ -166,13 +166,25 @@ sketchybar --add item media left \
 
 ##### Right Items (rendered right-to-left in declaration order) #####
 # https://felixkratz.github.io/SketchyBar/config/events
+# Clock is split so the time can be bold and the date dimmed. plugins/clock.sh
+# updates both; date has no script of its own.
 sketchybar --add item clock right \
            --set clock update_freq=30 \
-                       icon="󰥔" \
-                       icon.color=$BLUE \
+                       icon.drawing=off \
+                       label.font="$FONT:Bold:13.0" \
+                       label.padding_left=0 \
+                       padding_left=0 \
                        click_script="open -a Calendar" \
                        script="$PLUGIN_DIR/clock.sh" \
            --subscribe clock system_woke \
+           \
+           --add item date right \
+           --set date icon="󰥔" \
+                      icon.color=$BLUE \
+                      label.color=$SUBTEXT0 \
+                      label.padding_right=4 \
+                      padding_right=0 \
+                      click_script="open -a Calendar" \
            \
            --add item battery right \
            --set battery update_freq=120 \
