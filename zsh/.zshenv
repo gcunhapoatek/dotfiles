@@ -24,18 +24,20 @@ fi
 # never reaches them. Set the default with `nvm alias default <ver>`.
 # .zprofile calls this again: macOS path_helper (/etc/zprofile) and brew
 # shellenv push their entries ahead of it in login shells.
+export NVM_DIR="$HOME/.nvm"
+
 nvm-prepend-default-bin() {
-  [[ -f "$HOME/.nvm/alias/default" ]] || return 0
+  [[ -f "$NVM_DIR/alias/default" ]] || return 0
   local version
-  version="$(<"$HOME/.nvm/alias/default")"
+  version="$(<"$NVM_DIR/alias/default")"
   # Resolve indirection (e.g. "lts/*" → concrete version).
-  if [[ -f "$HOME/.nvm/alias/$version" ]]; then
-    version="$(<"$HOME/.nvm/alias/$version")"
+  if [[ -f "$NVM_DIR/alias/$version" ]]; then
+    version="$(<"$NVM_DIR/alias/$version")"
   fi
   # nvm stores alias as "22.22.2" but directories are "v22.22.2".
   [[ "$version" != v* ]] && version="v$version"
-  if [[ -d "$HOME/.nvm/versions/node/$version/bin" ]]; then
-    path=("$HOME/.nvm/versions/node/$version/bin" $path)
+  if [[ -d "$NVM_DIR/versions/node/$version/bin" ]]; then
+    path=("$NVM_DIR/versions/node/$version/bin" $path)
   fi
 }
 nvm-prepend-default-bin

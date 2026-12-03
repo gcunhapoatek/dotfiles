@@ -51,7 +51,6 @@ export FZF_CTRL_R_OPTS="
   --color header:italic
   --header 'Press CTRL-Y to copy command into clipboard'"
 
-export NVM_DIR="$HOME/.nvm"
 export SDKMAN_DIR="$HOME/.sdkman"
 
 # NVM lazy-load: defer sourcing nvm.sh (~200-500ms) until first use of
