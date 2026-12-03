@@ -33,10 +33,12 @@ alias v='nvim'
 # File operations
 alias mkdir="mkdir -p"
 
-# eza listings — replace oh-my-zsh's ls-based ll/la (custom/ loads after lib/)
+# eza listings — replace oh-my-zsh's ls-based l/ll/la/lsa (custom/ loads after lib/)
 alias ll='eza --long --group-directories-first --header --git --icons=auto'
 alias la='ll --all'
 alias le='la'
+alias l='la'
+alias lsa='la'
 alias lt='eza --tree --level=2 --icons=auto --git-ignore'
 
 # fe [query] — fuzzy-pick a file with a bat preview and open it in $EDITOR.
