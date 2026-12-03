@@ -1,1 +1,9 @@
 --theme="Catppuccin Mocha"
+
+# Catppuccin styles comments/keywords in italic; bat defaults to never
+--italic-text=always
+
+# Files in this repo bat can't detect on its own
+--map-syntax "*.zsh-theme:Bourne Again Shell (bash)"
+--map-syntax "**/ghostty/config:INI"
+--map-syntax "**/btop/btop.conf:INI"
