@@ -15,6 +15,7 @@ brew "fd"                           # gitignore-aware file list for fzf CTRL-T
 brew "zoxide"                       # smarter cd, init'd by .zshrc
 brew "fastfetch"                    # boot banner in .zshrc
 brew "bat"                          # MANPAGER and fzf previews in .zshrc
+brew "vivid"                        # Catppuccin Mocha LS_COLORS, exported in .zshrc
 brew "zsh-autosuggestions"          # sourced by .zshrc
 brew "zsh-syntax-highlighting"      # sourced last by .zshrc
 

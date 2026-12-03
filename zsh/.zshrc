@@ -3,7 +3,13 @@ export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="fox-mini"
 plugins=(git)
 
+# Before oh-my-zsh: it only sets its plain LS_COLORS default when this is empty.
+(( $+commands[vivid] )) && export LS_COLORS="$(vivid generate catppuccin-mocha)"
+
 source $ZSH/oh-my-zsh.sh
+
+# oh-my-zsh sets list-colors to '' (zsh defaults); use LS_COLORS in completion.
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 source <(fzf --zsh)
 
