@@ -1,27 +1,33 @@
 alias le="eza --long --group-directories-first -a --modified --header --git --icons"
-alias fzfprev="fzf --style full \
-    --border  \
+# fzfprev [fzf options] — file picker with a bat preview, file type header and
+# checksum footer. ctrl-r narrows the list to git-tracked files (all files
+# outside a repo).
+fzfprev() {
+  fzf --style full \
+    --border \
     --ghost 'Type in your query' \
     --border-label ' FZF PREVIEW ' --input-label ' Input ' --header-label ' File Type ' \
-    --footer-label ' MD5 Hash ' \
+    --footer-label ' Hashes ' \
     --preview 'bat --color=always --style=numbers {}' \
     --bind 'result:bg-transform-list-label:
-        if [[ -z \$FZF_QUERY ]]; then
-          echo \" \$FZF_MATCH_COUNT items \"
+        if [[ -z $FZF_QUERY ]]; then
+          echo " $FZF_MATCH_COUNT items "
         else
-          echo \" \$FZF_MATCH_COUNT matches for [\$FZF_QUERY] \"
-        fi
-        ' \
-    --bind 'focus:bg-transform-preview-label:[[ -n {} ]] && printf \" Previewing [%s] \" {}' \
+          echo " $FZF_MATCH_COUNT matches for [$FZF_QUERY] "
+        fi' \
+    --bind 'focus:bg-transform-preview-label:[[ -n {} ]] && printf " Previewing [%s] " {}' \
     --bind 'focus:+bg-transform-header:[[ -n {} ]] && file --brief {}' \
     --bind 'focus:+bg-transform-footer:if [[ -n {} ]]; then
-              echo \"MD5:    \$(md5sum < {})\"
-              echo \"SHA1:   \$(sha1sum < {})\"
-              echo \"SHA256: \$(sha256sum < {})\"
-            fi' \
-    --bind 'ctrl-r:change-list-label( Reloading the list )+reload(sleep 2; git ls-files)'"
+          echo "MD5:    $(md5sum < {})"
+          echo "SHA1:   $(sha1sum < {})"
+          echo "SHA256: $(sha256sum < {})"
+        fi' \
+    --bind 'ctrl-r:change-list-label( Reloading the list )+reload(git ls-files 2>/dev/null || find . -type f -not -path "./.git/*")' \
+    "$@"
+}
+
 alias aliases="bat $ZSH_CUSTOM/aliases.zsh"
-alias reload="clear && source ~/.zshrc"
+alias reload='exec zsh'
 alias lg="lazygit"
 
 # File operations
@@ -33,11 +39,20 @@ alias myip="curl https://ipecho.net/plain"
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
 # in the root-only System keychain; networks joined without admin rights land in
 # the login keychain instead, whose read triggers a GUI auth prompt.
+# SSID lookup mirrors sketchybar's plugins/wifi.sh: `networksetup
+# -getairportnetwork` broke in macOS 14.4, and since 15.6 `ipconfig getsummary`
+# prints <redacted> unless the terminal has Location Services permission.
 wifipass() {
-  local ssid=${1:-$(networksetup -getairportnetwork en0 2>/dev/null | sed -n 's/^Current Wi-Fi Network: //p')}
+  local ssid=$1
 
   if [[ -z $ssid ]]; then
-    print -u2 "wifipass: could not determine the current SSID — pass one explicitly"
+    local iface=$(networksetup -listallhardwareports 2>/dev/null |
+      awk '/Hardware Port: Wi-Fi/{getline; print $2; exit}')
+    ssid=$(ipconfig getsummary "${iface:-en0}" 2>/dev/null | awk -F' SSID : ' '/ SSID : / {print $2; exit}')
+  fi
+
+  if [[ -z $ssid || $ssid == '<redacted>' ]]; then
+    print -u2 "wifipass: macOS hides the current SSID without Location Services permission — pass it explicitly: wifipass <ssid>"
     return 1
   fi
 
@@ -48,7 +63,7 @@ wifipass() {
 # Utility aliases
 alias path='print -rl -- $path'
 alias now="date +'%Y-%m-%d %H:%M:%S'"
-alias weather="curl wttr.in"
+alias weather="curl https://wttr.in"
 alias watchlog='log stream --style syslog --color always | bat --paging=never -l log'
 
 # Skip to another random wallpaper. macOS has no "next" command for its
