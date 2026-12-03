@@ -393,7 +393,7 @@ function __icon_map() {
    "CurseForge")
         icon_result=":curseforge:"
         ;;
-   "Cursor")
+   "Cursor" | "Grok Build")
         icon_result=":cursor:"
         ;;
    "Cypress")
@@ -584,6 +584,9 @@ function __icon_map() {
         ;;
    "FlowJo")
         icon_result=":flowjo:"
+        ;;
+   "FlowVision")
+        icon_result=":flowvision:"
         ;;
    "FL Studio")
         icon_result=":flstudio:"
@@ -1140,6 +1143,9 @@ function __icon_map() {
    "NeoHtop")
         icon_result=":neohtop:"
         ;;
+   "Neon Vision Editor")
+        icon_result=":neon_vision_editor:"
+        ;;
    "Neovide" | "neovide")
         icon_result=":neovide:"
         ;;
@@ -1259,6 +1265,9 @@ function __icon_map() {
         ;;
    "OpenEmu")
         icon_result=":openemu:"
+        ;;
+   "OpenTubeX")
+        icon_result=":opentubex:"
         ;;
    "OpenVPN Connect")
         icon_result=":openvpn_connect:"
