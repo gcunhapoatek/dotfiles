@@ -30,11 +30,11 @@ export FZF_DEFAULT_OPTS=" \
 --color=selected-bg:#45475A \
 --color=border:#6C7086,label:#CDD6F4"
 
-# Preview file content using bat (https://github.com/sharkdp/bat)
+# Preview: CTRL-T lists directories too, which bat refuses — tree them with eza.
 export FZF_CTRL_T_OPTS="
   --walker-skip .git,node_modules,target
   --style=full
-  --preview 'bat --style=numbers --color=always --line-range=:500 {}'
+  --preview '[[ -d {} ]] && eza --tree --level=2 --color=always --icons=always --all --git-ignore --ignore-glob=.git {} || bat --style=numbers --color=always --line-range=:500 {}'
   --bind 'ctrl-/:change-preview-window(down|hidden|)'"
 
 # History lines are "<n>\t<command>"; {2..} drops the history number.
