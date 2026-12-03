@@ -167,7 +167,7 @@ sketchybar --add item media left \
 # Clock is split so the time can be bold and the date dimmed. plugins/clock.sh
 # updates both; date has no script of its own.
 sketchybar --add item clock right \
-           --set clock update_freq=30 \
+           --set clock update_freq=10 \
                        icon.drawing=off \
                        label.font="$FONT:Bold:13.0" \
                        label.padding_left=0 \
