@@ -7,7 +7,7 @@ fzfprev() {
     --ghost 'Type in your query' \
     --border-label ' FZF PREVIEW ' --input-label ' Input ' --header-label ' File Type ' \
     --footer-label ' Hashes ' \
-    --preview 'bat --color=always --style=numbers {}' \
+    --preview 'bat --color=always --style=numbers --line-range=:500 {}' \
     --bind 'result:bg-transform-list-label:
         if [[ -z $FZF_QUERY ]]; then
           echo " $FZF_MATCH_COUNT items "
@@ -42,7 +42,7 @@ alias lt='eza --tree --level=2 --icons=auto --git-ignore'
 # fe [query] — fuzzy-pick a file with a bat preview and open it in $EDITOR.
 fe() {
   local file
-  file=$(fzf --query="${1-}" --preview 'bat --color=always --style=numbers {}') || return
+  file=$(fzf --query="${1-}" --preview 'bat --color=always --style=numbers --line-range=:500 {}') || return
   "${EDITOR:-nvim}" "$file"
 }
 
