@@ -119,12 +119,11 @@ sketchybar --add item aerospace_controller left \
            --subscribe aerospace_controller aerospace_workspace_change
 
 ##### Left Items #####
-# Separator between the workspace pills and the front_app/media group.
+# Blank spacer between the workspace pills and the front_app/media group.
 sketchybar --add item space_sep left \
-           --set space_sep icon="┊" \
-                           icon.color=$OVERLAY0 \
-                           icon.font="$FONT:Bold:16.0" \
-                           label.drawing=off
+           --set space_sep icon.drawing=off \
+                           label.drawing=off \
+                           width=8
 
 # Per-monitor front_app: each bar shows first window of its visible workspace.
 # AeroSpace orders windows by tiling tree, not MRU — accuracy caveat documented
@@ -143,12 +142,11 @@ for mon in $(seq 1 "$MON_COUNT"); do
              --subscribe front_app.$mon aerospace_workspace_change
 done
 
-# Separator between the front_app group and now playing.
+# Blank spacer between the front_app group and now playing.
 sketchybar --add item media_sep left \
-           --set media_sep icon="┊" \
-                           icon.color=$OVERLAY0 \
-                           icon.font="$FONT:Bold:16.0" \
-                           label.drawing=off
+           --set media_sep icon.drawing=off \
+                           label.drawing=off \
+                           width=8
 
 # Now playing — left side, right after the front app. Single item (no display),
 # so it shows once per bar. Icon color and media_sep visibility are set by the
