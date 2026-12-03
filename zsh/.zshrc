@@ -3,6 +3,9 @@ export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="fox-mini"
 plugins=(git)
 
+# Single-user machine: skip oh-my-zsh's insecure-completion handling (~30ms per shell).
+ZSH_DISABLE_COMPFIX=true
+
 # Before oh-my-zsh: it only sets its plain LS_COLORS default when this is empty.
 (( $+commands[vivid] )) && export LS_COLORS="$(vivid generate catppuccin-mocha)"
 
