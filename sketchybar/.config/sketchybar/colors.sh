@@ -32,3 +32,7 @@ export ROSEWATER=0xfff5e0dc
 
 # Bar-translucent variant of base (used for --bar color).
 export BAR_COLOR=0xcc1e1e2e
+
+# Lavender at alpha 0: fade target for the workspace pill, so the animated
+# blend only changes opacity instead of passing through black.
+export LAVENDER_CLEAR=0x00b4befe

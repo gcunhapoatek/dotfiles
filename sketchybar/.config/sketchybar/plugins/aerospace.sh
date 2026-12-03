@@ -9,6 +9,10 @@
 # Subscribed to aerospace_workspace_change (fired by plugins/aerospace_events.sh
 # on workspace switch, window detection and focus change).
 #
+# The chained --set runs under --animate, so the active pill fades in and out.
+# Pill backgrounds stay drawn (inactive = LAVENDER_CLEAR): `drawing` is a
+# boolean and can't be animated, only colors can.
+#
 # Bash 3.2 (system default) compatible — no associative arrays, so
 # per-workspace state lives in dynamic variables: icons_<ws>, mon_<ws>, vis_<ws>.
 source "$CONFIG_DIR/colors.sh"
@@ -60,7 +64,6 @@ for mon in $(seq 1 "$MON_COUNT"); do
     elif [ "${!vis_var:-}" = "true" ]; then
       ARGS+=(--set "space.$sid.$mon"
         drawing=on
-        background.drawing=on
         "background.color=$LAVENDER"
         "icon.color=$CRUST"
         "label.color=$CRUST"
@@ -68,7 +71,7 @@ for mon in $(seq 1 "$MON_COUNT"); do
     elif [ -n "$WS_ICONS" ]; then
       ARGS+=(--set "space.$sid.$mon"
         drawing=on
-        background.drawing=off
+        "background.color=$LAVENDER_CLEAR"
         "icon.color=$SUBTEXT0"
         "label.color=$SUBTEXT0"
         "label=$WS_ICONS")
@@ -78,4 +81,4 @@ for mon in $(seq 1 "$MON_COUNT"); do
   done
 done
 
-sketchybar "${ARGS[@]}"
+sketchybar --animate sin 10 "${ARGS[@]}"
