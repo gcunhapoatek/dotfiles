@@ -1,4 +1,3 @@
-alias le="eza --long --group-directories-first -a --modified --header --git --icons"
 # fzfprev [fzf options] — file picker with a bat preview, file type header and
 # checksum footer. ctrl-r narrows the list to git-tracked files (all files
 # outside a repo).
@@ -29,12 +28,28 @@ fzfprev() {
 alias aliases="bat $ZSH_CUSTOM/aliases.zsh"
 alias reload='exec zsh'
 alias lg="lazygit"
+alias v='nvim'
 
 # File operations
 alias mkdir="mkdir -p"
 
+# eza listings — replace oh-my-zsh's ls-based ll/la (custom/ loads after lib/)
+alias ll='eza --long --group-directories-first --header --git --icons=auto'
+alias la='ll --all'
+alias le='la'
+alias lt='eza --tree --level=2 --icons=auto --git-ignore'
+
+# fe [query] — fuzzy-pick a file with a bat preview and open it in $EDITOR.
+fe() {
+  local file
+  file=$(fzf --query="${1-}" --preview 'bat --color=always --style=numbers {}') || return
+  "${EDITOR:-nvim}" "$file"
+}
+
 # Network shortcuts
 alias myip="curl https://ipecho.net/plain"
+alias ports='lsof -nP -iTCP -sTCP:LISTEN'
+alias flushdns='sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder'
 
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
 # in the root-only System keychain; networks joined without admin rights land in
@@ -64,6 +79,8 @@ wifipass() {
 alias path='print -rl -- $path'
 alias now="date +'%Y-%m-%d %H:%M:%S'"
 alias weather="curl https://wttr.in"
+# bat's theme/syntax cache is version-bound; rebuild it or bat errors after an upgrade.
+alias brewup='brew update && brew upgrade && brew cleanup && bat cache --build'
 alias watchlog='log stream --style syslog --color always | bat --paging=never -l log'
 
 # Skip to another random wallpaper. macOS has no "next" command for its
