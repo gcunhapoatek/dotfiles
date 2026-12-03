@@ -27,13 +27,14 @@ fi
 export NVM_DIR="$HOME/.nvm"
 
 nvm-prepend-default-bin() {
-  [[ -f "$NVM_DIR/alias/default" ]] || return 0
-  local version
-  version="$(<"$NVM_DIR/alias/default")"
-  # Resolve indirection (e.g. "lts/*" → concrete version).
-  if [[ -f "$NVM_DIR/alias/$version" ]]; then
-    version="$(<"$NVM_DIR/alias/$version")"
-  fi
+  local version alias_file="$NVM_DIR/alias/default" hops=0
+  # Aliases chain (default → lts/* → lts/lithium → v26.13.1): follow alias
+  # files until the value is no longer one. Bounded in case of a cycle.
+  while [[ -f $alias_file ]] && (( hops++ < 5 )); do
+    version="$(<"$alias_file")"
+    alias_file="$NVM_DIR/alias/$version"
+  done
+  [[ -n $version ]] || return 0
   # nvm stores alias as "22.22.2" but directories are "v22.22.2".
   [[ "$version" != v* ]] && version="v$version"
   if [[ -d "$NVM_DIR/versions/node/$version/bin" ]]; then
