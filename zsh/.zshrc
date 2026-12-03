@@ -36,14 +36,30 @@ export FZF_DEFAULT_OPTS=" \
 --color=selected-bg:#45475A \
 --color=border:#6C7086,label:#CDD6F4"
 
-# fd instead of fzf's built-in walker, which ignores .gitignore.
+# fd instead of fzf's built-in walker, which ignores .gitignore. DEFAULT
+# covers plain `fzf` (fe, fzfprev); shell integration reads its own vars.
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git --strip-cwd-prefix'
 export FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude .git --strip-cwd-prefix'
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git --strip-cwd-prefix'
+
+# `**<Tab>` completion unsets FZF_DEFAULT_COMMAND and calls these instead.
+_fzf_compgen_path() {
+  fd --hidden --follow --exclude .git . "$1"
+}
+_fzf_compgen_dir() {
+  fd --type d --hidden --follow --exclude .git . "$1"
+}
+
+fzf_tree_preview='eza --tree --level=2 --color=always --icons=always --all --git-ignore --ignore-glob=.git {}'
 
 # Preview: CTRL-T lists directories too, which bat refuses — tree them with eza.
 export FZF_CTRL_T_OPTS="
   --style=full
-  --preview '[[ -d {} ]] && eza --tree --level=2 --color=always --icons=always --all --git-ignore --ignore-glob=.git {} || bat --style=numbers --color=always --line-range=:500 {}'
+  --preview '[[ -d {} ]] && $fzf_tree_preview || bat --style=numbers --color=always --line-range=:500 {}'
   --bind 'ctrl-/:change-preview-window(down|hidden|)'"
+
+export FZF_ALT_C_OPTS="--preview '$fzf_tree_preview'"
+unset fzf_tree_preview
 
 # History lines are "<n>\t<command>"; {2..} drops the history number.
 export FZF_CTRL_R_OPTS="
