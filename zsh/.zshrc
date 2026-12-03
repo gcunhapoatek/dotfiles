@@ -8,6 +8,10 @@ ZSH_DISABLE_COMPFIX=true
 
 zstyle ':omz:update' mode reminder
 
+# oh-my-zsh only raises these. hist_expire_dups_first needs HISTSIZE > SAVEHIST.
+HISTSIZE=120000
+SAVEHIST=100000
+
 # Before oh-my-zsh: it only sets its plain LS_COLORS default when this is empty.
 (( $+commands[vivid] )) && export LS_COLORS="$(vivid generate catppuccin-mocha)"
 
