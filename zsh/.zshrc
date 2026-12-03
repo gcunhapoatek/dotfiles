@@ -37,6 +37,12 @@ export FZF_CTRL_T_OPTS="
   --preview 'bat --style=numbers --color=always --line-range=:500 {}'
   --bind 'ctrl-/:change-preview-window(down|hidden|)'"
 
+# History lines are "<n>\t<command>"; {2..} drops the history number.
+export FZF_CTRL_R_OPTS="
+  --bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort'
+  --color header:italic
+  --header 'Press CTRL-Y to copy command into clipboard'"
+
 export NVM_DIR="$HOME/.nvm"
 export SDKMAN_DIR="$HOME/.sdkman"
 
