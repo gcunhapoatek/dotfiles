@@ -11,7 +11,8 @@
 #
 # The chained --set runs under --animate, so the active pill fades in and out.
 # Pill backgrounds stay drawn (inactive = LAVENDER_CLEAR): `drawing` is a
-# boolean and can't be animated, only colors can.
+# boolean and can't be animated, only colors can. Hidden pills are reset to
+# LAVENDER_CLEAR too, so one that was active can't reappear fading out.
 #
 # Bash 3.2 (system default) compatible — no associative arrays, so
 # per-workspace state lives in dynamic variables: icons_<ws>, mon_<ws>, vis_<ws>.
@@ -60,7 +61,7 @@ for mon in $(seq 1 "$MON_COUNT"); do
     WS_ICONS="${!icons_var:-}"
 
     if [ "${!mon_var:-}" != "$mon" ]; then
-      ARGS+=(--set "space.$sid.$mon" drawing=off)
+      ARGS+=(--set "space.$sid.$mon" drawing=off "background.color=$LAVENDER_CLEAR")
     elif [ "${!vis_var:-}" = "true" ]; then
       ARGS+=(--set "space.$sid.$mon"
         drawing=on
@@ -76,7 +77,7 @@ for mon in $(seq 1 "$MON_COUNT"); do
         "label.color=$SUBTEXT0"
         "label=$WS_ICONS")
     else
-      ARGS+=(--set "space.$sid.$mon" drawing=off)
+      ARGS+=(--set "space.$sid.$mon" drawing=off "background.color=$LAVENDER_CLEAR")
     fi
   done
 done
