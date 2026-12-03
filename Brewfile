@@ -44,7 +44,7 @@ cask "ghostty"                      # terminal emulator → ghostty/ package
 brew "sketchybar"                   # macOS status bar → sketchybar/ package
 brew "borders"                      # JankyBorders — focused-window borders, launched by aerospace after-startup-command
 brew "media-control"                # now-playing stream for sketchybar media_stream.sh (nowplaying-cli returns null on macOS 26)
-brew "jq"                           # parses media-control stream + `sketchybar --query displays` JSON in sketchybar plugins
+brew "jq"                           # parses the media-control stream in sketchybar media_stream.sh
 
 # ----- Fonts (referenced by ghostty/.config/ghostty/config) -----
 cask "font-fira-code-nerd-font"

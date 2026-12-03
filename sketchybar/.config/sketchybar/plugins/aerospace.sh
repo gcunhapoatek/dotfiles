@@ -20,10 +20,6 @@ source "$CONFIG_DIR/colors.sh"
 source "$CONFIG_DIR/icon_map.sh"
 source "$CONFIG_DIR/workspaces.sh"
 
-# Same source as sketchybarrc, so this loop matches the items that exist.
-MON_COUNT=$(sketchybar --query displays 2>/dev/null | jq length 2>/dev/null)
-MON_COUNT=${MON_COUNT:-1}
-
 # Only workspaces with a pill item; ad-hoc ones would --set nonexistent items.
 is_tracked() {
   case " $WORKSPACES " in *" $1 "*) return 0 ;; esac
@@ -53,7 +49,7 @@ while IFS=$'\t' read -r WS MON VIS; do
 done < <(aerospace list-workspaces --all --format '%{workspace}%{tab}%{monitor-appkit-nsscreen-screens-id}%{tab}%{workspace-is-visible}' 2>/dev/null)
 
 ARGS=()
-for mon in $(seq 1 "$MON_COUNT"); do
+for mon in $(seq 1 "$MAX_MONITORS"); do
   for sid in $WORKSPACES; do
     mon_var="mon_$sid"
     vis_var="vis_$sid"

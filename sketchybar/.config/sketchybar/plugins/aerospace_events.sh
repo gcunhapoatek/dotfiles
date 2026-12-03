@@ -9,8 +9,9 @@
 # focus-changed refreshes the pills too: AeroSpace has no window-closed or
 # window-moved event, and move-node-to-workspace / closing a window only move
 # focus — without it the moved/closed window's icon lingers in its old pill.
+# Switching monitors is covered by focused-workspace-changed.
 
-aerospace subscribe focused-workspace-changed window-detected focus-changed focused-monitor-changed mode-changed |
+aerospace subscribe focused-workspace-changed window-detected focus-changed mode-changed |
   while IFS= read -r line; do
     case "$line" in
     *'"_event":"mode-changed"'*)
@@ -21,10 +22,6 @@ aerospace subscribe focused-workspace-changed window-detected focus-changed focu
       ;;
     *'"_event":"focused-workspace-changed"'* | *'"_event":"window-detected"'* | *'"_event":"focus-changed"'*)
       sketchybar --trigger aerospace_workspace_change
-      ;;
-    *'"_event":"focused-monitor-changed"'*)
-      # Second hot-plug detection path for plugins/monitor_watcher.sh.
-      sketchybar --trigger monitor_change
       ;;
     esac
   done

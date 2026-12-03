@@ -46,10 +46,12 @@ sketchybar --default "${default[@]}"
 # by aerospace.toml's after-startup-command).
 # Per-monitor pills: bar default display=all paints on every monitor; each
 # space.$sid.$mon item is scoped via `display=$mon` so each bar shows only its
-# monitor's workspaces. $mon is AeroSpace's %{monitor-appkit-nsscreen-screens-id}
-# (NSScreen order, matching sketchybar's display numbering) — the plugins use
-# that index, never AeroSpace's spatial %{monitor-id}. Plugin recomputes
-# assignment + visible workspace per monitor on every event.
+# monitor's workspaces. Items exist for MAX_MONITORS displays (workspaces.sh);
+# those for a disconnected display are not drawn. $mon is AeroSpace's
+# %{monitor-appkit-nsscreen-screens-id} (NSScreen order, matching sketchybar's
+# display numbering) — the plugins use that index, never AeroSpace's spatial
+# %{monitor-id}. Plugin recomputes assignment + visible workspace per monitor
+# on every event.
 # Pills come from workspaces.sh; a pill draws only when its workspace is visible
 # or has windows.
 # Docs: https://nikitabobko.github.io/AeroSpace/goodies#show-aerospace-workspaces-in-sketchybar
@@ -69,26 +71,7 @@ sketchybar --add item aerospace_mode left \
                                 script="$PLUGIN_DIR/aerospace_mode.sh" \
            --subscribe aerospace_mode aerospace_mode_change
 
-# Counted by sketchybar itself, not AeroSpace: the brew service can start before
-# the AeroSpace server answers at login, and these are the bars `display=` targets.
-MON_COUNT=$(sketchybar --query displays 2>/dev/null | jq length 2>/dev/null)
-MON_COUNT=${MON_COUNT:-1}
-
-##### Monitor hot-plug watcher #####
-# Per-monitor items (space.*.$mon, front_app.$mon) are created from MON_COUNT at
-# load time, so a monitor connect/disconnect needs a `--reload` to recreate them.
-# This invisible item watches for layout changes and reloads only when the
-# monitor count actually changed (see plugins/monitor_watcher.sh for the guard).
-# display_change fires on active-display switch; monitor_change is triggered by
-# AeroSpace's focused-monitor-changed event (via plugins/aerospace_events.sh) —
-# two detection paths.
-sketchybar --add event monitor_change
-sketchybar --add item monitor_watcher left \
-           --set monitor_watcher drawing=off \
-                                 script="$PLUGIN_DIR/monitor_watcher.sh" \
-           --subscribe monitor_watcher display_change monitor_change
-
-for mon in $(seq 1 "$MON_COUNT"); do
+for mon in $(seq 1 "$MAX_MONITORS"); do
   for sid in $WORKSPACES; do
     sketchybar --add item space.$sid.$mon left \
                --set space.$sid.$mon \
@@ -131,7 +114,7 @@ sketchybar --add item space_sep left \
 # aerospace_workspace_change also fires on AeroSpace focus-changed (via
 # plugins/aerospace_events.sh), which covers app switches, so the built-in
 # front_app_switched is not subscribed (it would double every refresh).
-for mon in $(seq 1 "$MON_COUNT"); do
+for mon in $(seq 1 "$MAX_MONITORS"); do
   sketchybar --add item front_app.$mon left \
              --set front_app.$mon \
                 display=$mon \
