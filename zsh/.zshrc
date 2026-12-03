@@ -72,8 +72,9 @@ load-nvmrc() {
   nvmrc_path="$(nvm_find_nvmrc)"
 
   if [ -n "$nvmrc_path" ]; then
+    # nvm_process_nvmrc strips comments and whitespace (.nvmrc allows both).
     local requested
-    requested="$(<"$nvmrc_path")"
+    requested="$(nvm_process_nvmrc "$nvmrc_path")" || return
     local nvmrc_node_version
     nvmrc_node_version=$(nvm version "$requested")
 
