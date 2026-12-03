@@ -7,11 +7,14 @@ path=("$HOME/.local/bin" $path)
 # where a brew-installed node would shadow it.
 nvm-prepend-default-bin
 
+# AWS / oktoast defaults (written by the oktoast installer). Kept above the
+# .local block so per-machine overrides win.
+export AWS_REGION="us-east-1"
+export OKTOAST_AUTH_METHOD="saml"
+export AWS_PROFILE="default"
+
 # Per-machine overrides: secrets, work-specific paths, host quirks.
 # Not tracked in the dotfiles repo.
 if [[ -f ~/.zprofile.local ]]; then
   source ~/.zprofile.local
 fi
-export AWS_REGION="us-east-1"
-export OKTOAST_AUTH_METHOD="saml"
-export AWS_PROFILE="default"
