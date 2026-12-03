@@ -79,8 +79,7 @@ wifipass() {
 alias path='print -rl -- $path'
 alias now="date +'%Y-%m-%d %H:%M:%S'"
 alias weather="curl https://wttr.in"
-# bat's theme/syntax cache is version-bound; rebuild it or bat errors after an upgrade.
-alias brewup='brew update && brew upgrade && brew cleanup && bat cache --build'
+alias brewup='brew update && brew upgrade && brew cleanup'
 alias watchlog='log stream --style syslog --color always | bat --paging=never -l log'
 
 # Skip to another random wallpaper. macOS has no "next" command for its
