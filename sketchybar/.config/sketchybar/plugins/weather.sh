@@ -5,7 +5,7 @@
 
 source "$CONFIG_DIR/colors.sh"
 
-CACHE="${TMPDIR:-/tmp}/sketchybar_weather.cache"
+CACHE="${TMPDIR:-/tmp}/sketchybar-weather-${USER}"
 
 DATA="$(curl -fsS --max-time 4 'https://wttr.in/?format=%t|%C|%S|%s' 2>/dev/null)"
 

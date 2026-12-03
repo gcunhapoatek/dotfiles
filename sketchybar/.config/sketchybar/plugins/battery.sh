@@ -11,7 +11,9 @@ case "$PMSET" in
 *) CHARGING= ;;
 esac
 
+# No battery (desktop Mac) or unreadable pmset: hide instead of an empty pill.
 if [ -z "$PERCENTAGE" ]; then
+  sketchybar --set "$NAME" drawing=off
   exit 0
 fi
 
@@ -43,6 +45,7 @@ if [ -n "$CHARGING" ]; then
   COLOR=$TEAL
 fi
 
-sketchybar --set "$NAME" icon="$ICON" \
+sketchybar --set "$NAME" drawing=on \
+  icon="$ICON" \
   icon.color="$COLOR" \
   label="${PERCENTAGE}%"
