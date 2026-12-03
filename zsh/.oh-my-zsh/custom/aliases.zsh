@@ -28,7 +28,7 @@ alias lg="lazygit"
 alias mkdir="mkdir -p"
 
 # Network shortcuts
-alias myip="curl http://ipecho.net/plain"
+alias myip="curl https://ipecho.net/plain"
 
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
 # in the root-only System keychain; networks joined without admin rights land in
@@ -46,7 +46,7 @@ wifipass() {
 }
 
 # Utility aliases
-alias path="echo $PATH | tr ':' '\n'"
+alias path='print -rl -- $path'
 alias now="date +'%Y-%m-%d %H:%M:%S'"
 alias weather="curl wttr.in"
 alias watchlog='log stream --style syslog --color always | bat --paging=never -l log'
