@@ -4,7 +4,8 @@
 # "not associated"); `ipconfig getsummary` is the working non-sudo path.
 # Since macOS 15.6 it prints `<redacted>` instead of the SSID unless the caller
 # has Location Services permission (SketchyBar #616) — treat that as
-# "connected, name unknown" and show the icon alone.
+# "connected, name unknown" and show the icon alone. Unofficial, unreliable
+# workaround that un-redacts it: `sudo ipconfig setverbose 1` (undo with 0).
 
 source "$CONFIG_DIR/colors.sh"
 
