@@ -71,7 +71,6 @@ export SDKMAN_DIR="$HOME/.sdkman"
 
 # NVM lazy-load: defer sourcing nvm.sh (~200-500ms) until first use of
 # nvm/node/npm/npx, or when entering a directory tree containing .nvmrc.
-autoload -U add-zsh-hook
 
 # Node logo via Nerd Font glyph (nf-dev-nodejs, U+E718). Falls back to a plain
 # tag if the terminal font lacks it — but every terminal here uses a Nerd Font.
@@ -147,8 +146,6 @@ npx()  { if [[ -o interactive ]]; then nvm-lazy-load; npx  "$@"; else command np
 add-zsh-hook chpwd nvm-chpwd-check
 nvm-chpwd-check
 
-eval "$(zoxide init zsh)"
-
 # SDKMAN lazy-load: sdkman-init.sh costs ~250ms per shell. Expose installed
 # candidates the way init does (current/bin on PATH, <NAME>_HOME), and defer
 # the rest until the first `sdk` call. Safe while sdkman_auto_env=false in
@@ -166,7 +163,7 @@ sdk() {
 }
 
 # Fastfetch only on top-level shells (skip nested tmux/zellij panes and subshells)
-if [[ -z "$TMUX" && -z "$ZELLIJ" && $SHLVL -eq 1 ]] && command -v fastfetch &> /dev/null; then
+if [[ -z "$TMUX" && -z "$ZELLIJ" && $SHLVL -eq 1 ]] && (( $+commands[fastfetch] )); then
   fastfetch
 fi
 
@@ -192,6 +189,9 @@ unalias awsfed 2>/dev/null
 awsfed() {
   aws sso login --sso-session default
 }
+
+# zoxide asks to be initialised last; only the plugins below must follow it.
+eval "$(zoxide init zsh)"
 
 # Brew-installed plugins. zsh-syntax-highlighting must be sourced last.
 source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
