@@ -203,6 +203,8 @@ awsfed() {
 eval "$(zoxide init zsh)"
 
 # Brew-installed plugins. zsh-syntax-highlighting must be sourced last.
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20  # skip suggesting on long pastes
 source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 # Vendored from catppuccin/zsh-syntax-highlighting (ad3dcb5); must precede the plugin.
 source "$XDG_CONFIG_HOME/zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh"
