@@ -162,6 +162,8 @@ fi
 
 # Brew-installed plugins. zsh-syntax-highlighting must be sourced last.
 source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+# Vendored from catppuccin/zsh-syntax-highlighting (ad3dcb5); must precede the plugin.
+source "$XDG_CONFIG_HOME/zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh"
 source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # oktoast shell function wrapper (auto-sources profile after oktoast commands)
