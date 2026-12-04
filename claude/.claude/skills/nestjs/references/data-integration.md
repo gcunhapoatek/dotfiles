@@ -1,6 +1,6 @@
 # Data & integration
 
-NestJS v11. Confirm package majors in `package.json` before applying config — ORM/auth packages drift fast.
+NestJS v12 (most of this also holds for v11). Confirm package majors in `package.json` before applying config — ORM/auth packages drift fast.
 
 ## Configuration — `@nestjs/config`
 
@@ -14,7 +14,7 @@ npm i @nestjs/config
     ConfigModule.forRoot({
       isGlobal: true,            // inject ConfigService anywhere without re-importing
       envFilePath: ['.env.local', '.env'],
-      validationSchema: envSchema, // Joi or custom validate fn — fail fast on bad env
+      validationSchema: envSchema, // v12: any Standard Schema (Zod, Valibot, Joi v18+); fail fast on bad env
     }),
   ],
 })

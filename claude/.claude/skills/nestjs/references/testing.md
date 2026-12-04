@@ -1,17 +1,17 @@
 # Testing
 
-NestJS v11 starter uses **Jest**. Confirm the project's `package.json` scripts — some teams swap in Vitest; match what's there.
+The runner depends on the project: v12 `nest new` generates **Vitest** for ESM projects and **Jest** for CommonJS ones (v11 and earlier: Jest). Read the `package.json` scripts and match what's there. `@nestjs/testing` is runner-agnostic, so everything below applies to both.
 
 ## Commands (default starter scripts)
 
 ```bash
-npm run test          # jest — unit specs (*.spec.ts)
+npm run test          # unit specs (*.spec.ts)
 npm run test:watch
 npm run test:cov      # coverage
-npm run test:e2e      # jest -c test/jest-e2e.json — *.e2e-spec.ts
+npm run test:e2e      # *.e2e-spec.ts, separate config (Jest: test/jest-e2e.json)
 ```
 
-Unit specs sit next to source (`users.service.spec.ts`); e2e specs live in `test/` with their own Jest config.
+Unit specs sit next to source (`users.service.spec.ts`); e2e specs live in `test/` with their own runner config.
 
 ## Unit test — `Test.createTestingModule`
 
@@ -39,10 +39,12 @@ describe('UsersService', () => {
 });
 ```
 
+- Vitest: same code with `vi.fn()` (`import { vi } from 'vitest'`) in place of `jest.fn()`, and `vi.spyOn` for spies.
 - Override any provider by matching its token: `{ provide: Token, useValue: mock }`.
 - For DI tokens use the right helper: `getRepositoryToken(Entity)` (TypeORM), `getModelToken(Name)` (Mongoose), or the literal string/class token.
 - `.overrideProvider(X).useValue(...)` is an alternative to listing providers when testing a real module.
-- Reset mocks between tests (`jest.clearAllMocks()` in `afterEach`, or `clearMocks: true` in Jest config).
+- Reset mocks between tests (`jest.clearAllMocks()` / `vi.clearAllMocks()` in `afterEach`, or `clearMocks: true` in the runner config).
+- Assert on logs with `CapturingLogger` (exported from `@nestjs/testing`, v12) via `setLogger()` instead of spying on `console`.
 
 ## Controller test
 

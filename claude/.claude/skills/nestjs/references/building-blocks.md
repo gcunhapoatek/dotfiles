@@ -1,6 +1,6 @@
 # Core building blocks
 
-NestJS v11. Verify decorator options against the installed version when uncertain.
+NestJS v12 (most of this also holds for v11). Verify decorator options against the installed version when uncertain.
 
 ## Modules
 
@@ -64,7 +64,7 @@ export class UsersController {
 
 For an incoming request the order is:
 
-1. **Middleware** (global → module-bound). Express-style `(req, res, next)`. Registered in a module's `configure(consumer)` (module implements `NestModule`). v11: global-module middleware always runs first.
+1. **Middleware** (global → module-bound). Express-style `(req, res, next)`. Registered in a module's `configure(consumer)` (module implements `NestModule`). Since v11: global-module middleware always runs first.
 2. **Guards** — auth: return boolean/throw. Implement `CanActivate`. Run after middleware, before interceptors.
 3. **Interceptors (pre)** — wrap the handler; can transform request/response, add timing, caching. Implement `NestInterceptor`, return via RxJS `next.handle().pipe(...)`.
 4. **Pipes** — transform/validate the bound args (`ValidationPipe`, `ParseIntPipe`, custom).
@@ -115,3 +115,5 @@ Nest maps `HttpException` subclasses (`NotFoundException`, `BadRequestException`
 ## Lifecycle hooks
 
 `OnModuleInit`, `OnApplicationBootstrap`, `OnModuleDestroy`, `OnApplicationShutdown` (the last needs `app.enableShutdownHooks()`). Use for warming caches, opening/closing external connections.
+
+v12 calls hooks by component hierarchy level, not registration/import order. Don't rely on one provider's `onModuleInit` running before another's unless one depends on the other.
