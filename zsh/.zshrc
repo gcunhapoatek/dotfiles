@@ -1,4 +1,14 @@
-# Oh-My-Zsh configuration
+# Interactive shells only. Env that scripts and subprocesses need lives in
+# .zshenv; login-time PATH (Homebrew, ~/.local/bin) lives in .zprofile.
+#
+# Order matters:
+#   1. oh-my-zsh (runs compinit; later sections rely on compdef)
+#   2. tool config: fzf, completions, nvm, SDKMAN, oktoast
+#   3. ~/.zshrc.local, so per-machine values override everything above
+#   4. banner, zoxide, then the zle plugins (syntax-highlighting last)
+
+# --- oh-my-zsh ---------------------------------------------------------------
+
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="fox-mini"
 plugins=(git)
@@ -15,28 +25,17 @@ SAVEHIST=100000
 # Before oh-my-zsh: it only sets its plain LS_COLORS default when this is empty.
 (( $+commands[vivid] )) && export LS_COLORS="$(vivid generate catppuccin-mocha)"
 
-source $ZSH/oh-my-zsh.sh
+source "$ZSH/oh-my-zsh.sh"
 
 # oh-my-zsh sets list-colors to '' (zsh defaults); use LS_COLORS in completion.
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-source <(fzf --zsh)
+# --- Environment -------------------------------------------------------------
 
-# Angular CLI completion, cached: `ng completion script` boots node (~300ms),
-# so regenerate only when the ng install is newer than the cache.
-if (( $+commands[ng] )); then
-  ng_completion="$XDG_CACHE_HOME/zsh/ng-completion.zsh"
-  if [[ ! -s $ng_completion || $commands[ng] -nt $ng_completion ]]; then
-    mkdir -p "${ng_completion:h}"
-    ng completion script >| "$ng_completion"
-  fi
-  source "$ng_completion"
-  unset ng_completion
-fi
-
-# Tool-specific environment variables
 export MANPAGER="bat -plman"
 export GPG_TTY=$TTY
+
+# --- fzf ---------------------------------------------------------------------
 
 export FZF_DEFAULT_OPTS=" \
 --color=bg+:-1,bg:-1,spinner:#F5E0DC,hl:#F38BA8 \
@@ -78,13 +77,34 @@ export FZF_CTRL_R_OPTS="
   --color header:italic
   --header 'Press CTRL-Y to copy command into clipboard'"
 
-export SDKMAN_DIR="$HOME/.sdkman"
+source <(fzf --zsh)
 
-# NVM lazy-load: defer sourcing nvm.sh (~200-500ms) until first use of
-# nvm/node/npm/npx, or when entering a directory tree containing .nvmrc.
+# --- Completions -------------------------------------------------------------
 
-# Node logo via Nerd Font glyph (nf-dev-nodejs, U+E718). Falls back to a plain
-# tag if the terminal font lacks it — but every terminal here uses a Nerd Font.
+# Angular CLI completion, cached: `ng completion script` boots node (~300ms),
+# so regenerate only when the ng install is newer than the cache.
+if (( $+commands[ng] )); then
+  ng_completion="$XDG_CACHE_HOME/zsh/ng-completion.zsh"
+  if [[ ! -s $ng_completion || $commands[ng] -nt $ng_completion ]]; then
+    mkdir -p "${ng_completion:h}"
+    ng completion script >| "$ng_completion"
+  fi
+  source "$ng_completion"
+  unset ng_completion
+fi
+
+# --- Node: nvm lazy-load -----------------------------------------------------
+# Defer sourcing nvm.sh (~200-500ms) until first use of nvm/node/npm/npx, or
+# until entering a directory tree containing .nvmrc. NVM_DIR and the default
+# node's PATH entry come from .zshenv.
+#
+# Helper names use hyphens, not a leading underscore: Claude Code's shell
+# snapshot (~/.claude/shell-snapshots/) strips every function whose name starts
+# with `_`. The node/npm/npx/nvm wrappers below ARE captured; an underscored
+# helper would not be, leaving the wrappers calling a missing function and
+# recursing until FUNCNEST aborts. Hyphenated names survive the snapshot.
+
+# Node logo, nf-dev-nodejs (needs a Nerd Font, which every terminal here uses).
 NVMRC_NODE_ICON=$''
 
 # nvmrc-msg <color> <message> — print an icon-prefixed, colored status line.
@@ -97,31 +117,26 @@ load-nvmrc() {
   local nvmrc_path
   nvmrc_path="$(nvm_find_nvmrc)"
 
-  if [ -n "$nvmrc_path" ]; then
+  if [[ -n $nvmrc_path ]]; then
     # nvm_process_nvmrc strips comments and whitespace (.nvmrc allows both).
     local requested
     requested="$(nvm_process_nvmrc "$nvmrc_path")" || return
     local nvmrc_node_version
     nvmrc_node_version=$(nvm version "$requested")
 
-    if [ "$nvmrc_node_version" = "N/A" ]; then
+    if [[ $nvmrc_node_version == "N/A" ]]; then
       nvmrc-msg yellow "node %F{cyan}${requested}%f not installed — running %Bnvm install%b"
       nvm install
-    elif [ "$nvmrc_node_version" != "$(nvm version)" ]; then
+    elif [[ $nvmrc_node_version != "$(nvm version)" ]]; then
       nvmrc-msg green "switching to node %F{cyan}${nvmrc_node_version}%f %F{8}(.nvmrc)%f"
       nvm use --silent
     fi
-  elif [ -n "$(PWD=$OLDPWD nvm_find_nvmrc)" ] && [ "$(nvm version)" != "$(nvm version default)" ]; then
+  elif [[ -n "$(PWD=$OLDPWD nvm_find_nvmrc)" && "$(nvm version)" != "$(nvm version default)" ]]; then
     nvmrc-msg yellow "left .nvmrc tree — reverting to node %F{cyan}$(nvm version default)%f %F{8}(default)%f"
     nvm use default --silent
   fi
 }
 
-# Helper names use hyphens, not a leading underscore: Claude Code's shell
-# snapshot (~/.claude/shell-snapshots/) strips every function whose name starts
-# with `_`. The node/npm/npx/nvm wrappers below ARE captured; an underscored
-# helper would not be, leaving the wrappers calling a missing function and
-# recursing until FUNCNEST aborts. Hyphenated names survive the snapshot.
 nvm-has-nvmrc-in-tree() {
   local dir=$PWD
   while [[ -n $dir ]]; do
@@ -139,8 +154,8 @@ nvm-lazy-load() {
     nvmrc-msg red "nvm not found at %F{cyan}${NVM_DIR}%f — lazy-load skipped"
     return 1
   fi
-  \. "$NVM_DIR/nvm.sh"
-  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+  source "$NVM_DIR/nvm.sh"
+  [[ -s $NVM_DIR/bash_completion ]] && source "$NVM_DIR/bash_completion"
   add-zsh-hook chpwd load-nvmrc
   load-nvmrc
 }
@@ -162,10 +177,14 @@ npx()  { if [[ -o interactive ]]; then nvm-lazy-load; npx  "$@"; else command np
 add-zsh-hook chpwd nvm-chpwd-check
 nvm-chpwd-check
 
-# SDKMAN lazy-load: sdkman-init.sh costs ~250ms per shell. Expose installed
-# candidates the way init does (current/bin on PATH, <NAME>_HOME), and defer
-# the rest until the first `sdk` call. Safe while sdkman_auto_env=false in
-# $SDKMAN_DIR/etc/config — init's chpwd hook is the only thing deferred away.
+# --- Java: SDKMAN lazy-load --------------------------------------------------
+# sdkman-init.sh costs ~250ms per shell. Expose installed candidates the way
+# init does (current/bin on PATH, <NAME>_HOME), and defer the rest until the
+# first `sdk` call. Safe while sdkman_auto_env=false in $SDKMAN_DIR/etc/config
+# — init's chpwd hook is the only thing deferred away.
+
+export SDKMAN_DIR="$HOME/.sdkman"
+
 for candidate_dir in "$SDKMAN_DIR"/candidates/*/current(N); do
   path=("$candidate_dir/bin" $path)
   export "${(U)${candidate_dir:h:t}}_HOME=$candidate_dir"
@@ -178,10 +197,9 @@ sdk() {
   sdk "$@"
 }
 
-# Fastfetch only on top-level shells (skip nested tmux/zellij panes and subshells)
-if [[ -z "$TMUX" && -z "$ZELLIJ" && $SHLVL -eq 1 ]] && (( $+commands[fastfetch] )); then
-  fastfetch
-fi
+# --- oktoast / AWS -----------------------------------------------------------
+# Written by the oktoast installer, which looks for these markers: edit in
+# place, don't move to ~/.zshrc.local. Its AWS_* exports live in .zprofile.
 
 # oktoast shell function wrapper (auto-sources profile after oktoast commands)
 oktoast() {
@@ -200,22 +218,35 @@ awsfed() {
   aws sso login --sso-session default
 }
 
-# Plugin settings, above ~/.zshrc.local so it can override them.
+# --- zle plugin settings -----------------------------------------------------
+# Read when the plugins are sourced at the bottom; set here so ~/.zshrc.local
+# can override them.
+
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 # Max length of the whole buffer (typed or pasted) that still gets suggestions.
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=100
 
-# Per-machine overrides: secrets, work-specific paths, host quirks.
-# Not tracked in the dotfiles repo. Sourced after everything it might
-# override, like ~/.zprofile.local.
+# --- Per-machine overrides ---------------------------------------------------
+# Secrets, work-specific paths, host quirks. Not tracked in the dotfiles repo.
+# Sourced after everything it might override, like ~/.zprofile.local.
+
 if [[ -f ~/.zshrc.local ]]; then
   source ~/.zshrc.local
 fi
 
+# --- Banner ------------------------------------------------------------------
+
+# Top-level shells only (skip nested tmux/zellij panes and subshells).
+if [[ -z $TMUX && -z $ZELLIJ && $SHLVL -eq 1 ]] && (( $+commands[fastfetch] )); then
+  fastfetch
+fi
+
+# --- Must come last ----------------------------------------------------------
+
 # zoxide asks to be initialised last; only the plugins below must follow it.
 eval "$(zoxide init zsh)"
 
-# Brew-installed plugins. zsh-syntax-highlighting must be sourced last.
+# Brew-installed zle plugins. zsh-syntax-highlighting must be sourced last.
 source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 # Vendored from catppuccin/zsh-syntax-highlighting (ad3dcb5); must precede the plugin.
 source "$XDG_CONFIG_HOME/zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh"
