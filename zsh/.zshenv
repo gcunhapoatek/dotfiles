@@ -43,6 +43,22 @@ nvm-prepend-default-bin() {
 }
 nvm-prepend-default-bin
 
+# Same for SDKMAN: without this, shells that never read .zshrc resolve `java`
+# to macOS's /usr/bin/java stub and see no JAVA_HOME. Mirrors what
+# sdkman-init.sh does per candidate (current/bin on PATH, <NAME>_HOME) without
+# its ~250ms cost; .zshrc lazy-loads the `sdk` command itself. .zprofile calls
+# this again for the same path_helper reason as above.
+export SDKMAN_DIR="$HOME/.sdkman"
+
+sdkman-prepend-candidates() {
+  local candidate_dir
+  for candidate_dir in "$SDKMAN_DIR"/candidates/*/current(N); do
+    path=("$candidate_dir/bin" $path)
+    export "${(U)${candidate_dir:h:t}}_HOME=$candidate_dir"
+  done
+}
+sdkman-prepend-candidates
+
 export EDITOR="nvim"
 
 export XDG_CONFIG_HOME="$HOME/.config"

@@ -178,18 +178,10 @@ add-zsh-hook chpwd nvm-chpwd-check
 nvm-chpwd-check
 
 # --- Java: SDKMAN lazy-load --------------------------------------------------
-# sdkman-init.sh costs ~250ms per shell. Expose installed candidates the way
-# init does (current/bin on PATH, <NAME>_HOME), and defer the rest until the
-# first `sdk` call. Safe while sdkman_auto_env=false in $SDKMAN_DIR/etc/config
-# — init's chpwd hook is the only thing deferred away.
-
-export SDKMAN_DIR="$HOME/.sdkman"
-
-for candidate_dir in "$SDKMAN_DIR"/candidates/*/current(N); do
-  path=("$candidate_dir/bin" $path)
-  export "${(U)${candidate_dir:h:t}}_HOME=$candidate_dir"
-done
-unset candidate_dir
+# sdkman-init.sh costs ~250ms per shell. Installed candidates are already on
+# PATH with their <NAME>_HOME (sdkman-prepend-candidates in .zshenv); defer
+# the rest until the first `sdk` call. Safe while sdkman_auto_env=false in
+# $SDKMAN_DIR/etc/config — init's chpwd hook is the only thing deferred away.
 
 sdk() {
   unset -f sdk
