@@ -4,6 +4,10 @@
 #   Line 1: [Model] effort [style] cwd | ⑂worktree branch +staged ~modified ?untracked
 #   Line 2: <bar> pct% | tokens_used/window_size | $cost | +added/-removed | Mm Ss | 5h% 7d%
 #
+# The bar and pct% are tokens_used / window_size, the same measure as the
+# token counter. `context_window.used_percentage` is deliberately not used:
+# it is measured against the auto-compact window, so the two would disagree.
+#
 # Field paths track the current Claude Code statusLine JSON schema
 # (code.claude.com/docs/en/statusline). Git status is cached per session_id
 # with a 5s TTL to keep the script fast on event-driven refreshes.
@@ -13,14 +17,13 @@ set -uo pipefail
 input="$(cat)"
 
 # --- jq extraction (single call, US-separated to keep empty fields stable) --
-IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE PCT COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL < <(
+IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL < <(
   printf '%s' "$input" | jq -r '[
 		.model.display_name // "claude",
 		.workspace.current_dir // .cwd // "",
 		.session_id // "no-session",
 		.context_window.total_input_tokens // 0,
 		.context_window.context_window_size // 200000,
-		.context_window.used_percentage // 0,
 		.cost.total_cost_usd // 0,
 		.cost.total_duration_ms // 0,
 		.output_style.name // "",
@@ -34,8 +37,8 @@ IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE PCT COST_USD DUR_MS STY
 )
 
 DIR="${CWD##*/}"
-PCT_INT="${PCT%.*}"
-[ -z "$PCT_INT" ] && PCT_INT=0
+PCT_INT=0
+[ "$CTX_SIZE" -gt 0 ] && PCT_INT=$((IN_TOK * 100 / CTX_SIZE))
 
 # --- Git branch + dirty count (cached per session) -------------------------
 CACHE_FILE="${TMPDIR:-/tmp}/claude-statusline-git-${SESSION_ID}"
