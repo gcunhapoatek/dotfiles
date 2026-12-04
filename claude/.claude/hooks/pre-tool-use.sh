@@ -7,10 +7,13 @@
 #   - dd writing to /dev
 #   - force-push to protected branches (main/master/release/prod[uction]),
 #     including a bare `git push -f` while one of them is checked out
-#   - curl/wget piped (or process-substituted) into a shell interpreter
-#   - `git commit` / `gh` chained with other commands in a sandboxed call
-#     (sandbox.excludedCommands only matches when every command in the call
-#     matches, so a chained commit runs sandboxed and GPG signing fails)
+#   - deleting a protected branch via push (`--delete`/`-d`, `:branch`)
+#   - curl/wget piped, process-substituted, or `$(…)`-substituted into a
+#     shell interpreter (`bash -c "$(curl …)"`)
+#   - `git commit` / `gh` chained with other commands in a sandboxed call, and
+#     `git <options> commit` (sandbox.excludedCommands only matches when every
+#     command in the call matches its pattern, so either form runs sandboxed
+#     and GPG signing fails)
 # Exits 2 (blocks tool call) and prints reason on stderr.
 #
 # Checks run against a sanitized copy of the command with heredoc bodies
@@ -65,6 +68,11 @@ fi
 if printf '%s' "$scan" | grep -Eq "(^|[[:space:]])(${shells}|source|\.)[[:space:]]+<\([[:space:]]*(curl|wget)[[:space:]]"; then
   block "curl/wget process-substituted into a shell interpreter"
 fi
+# shellcheck disable=SC2016 # matching a literal $( or backtick
+subst_re='(\$\(|`)[[:space:]]*(curl|wget)[[:space:]]'
+if printf '%s' "$scan" | grep -Eq "(^|[[:space:]/])${shells}[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*-[[:alnum:]]*c[[:space:]]+[\"']?${subst_re}"; then
+  block "curl/wget output run by a shell via -c \"\$(…)\""
+fi
 
 # --- Per-command checks -----------------------------------------------------
 
@@ -114,7 +122,7 @@ is_protected() {
 }
 
 check_push() {
-  local force=0 all=0 tok dst positional=0 skip=0 named=0
+  local force=0 all=0 delete=0 tok dst positional=0 skip=0 named=0
   local -a refspecs=()
   for tok in "$@"; do
     if [[ $skip -eq 1 ]]; then
@@ -124,9 +132,13 @@ check_push() {
     case "$tok" in
     -f | --force | --force-with-lease* | --force-if-includes) force=1 ;;
     --all | --mirror) all=1 ;;
+    -d | --delete) delete=1 ;;
     -o | --push-option | --repo | --receive-pack | --exec) skip=1 ;;
     --*) ;;
-    -*) [[ "$tok" == *f* ]] && force=1 ;;
+    -*)
+      [[ "$tok" == *f* ]] && force=1
+      [[ "$tok" == *d* ]] && delete=1
+      ;;
     *)
       positional=$((positional + 1))
       # First positional is the remote; the rest are refspecs.
@@ -140,8 +152,10 @@ check_push() {
       named=1
       dst="${tok##*:}"
       [[ "$tok" == +* ]] && is_protected "$dst" && block "force-push (+refspec) to a protected branch"
+      [[ "$tok" == :* ]] && is_protected "$dst" && block "deleting a protected branch (:refspec)"
       [[ "$dst" == HEAD ]] && dst="$(git branch --show-current 2>/dev/null || true)"
       [[ $force -eq 1 ]] && is_protected "$dst" && block "force-push to a protected branch"
+      [[ $delete -eq 1 ]] && is_protected "$dst" && block "deleting a protected branch"
     done
   fi
 
@@ -217,6 +231,7 @@ if [[ "$sandbox_off" != true ]]; then
 
   count=0
   excluded=""
+  git_opts=0
   while IFS= read -r seg; do
     [[ -z "${seg//[[:space:]]/}" ]] && continue
     count=$((count + 1))
@@ -231,9 +246,25 @@ if [[ "$sandbox_off" != true ]]; then
     done
     case "${toks[$k]:-}" in
     gh | */gh) excluded="gh" ;;
-    git | */git) [[ "${toks[$((k + 1))]:-}" == commit ]] && excluded="git commit" ;;
+    git | */git)
+      j=$((k + 1))
+      while [[ "${toks[$j]:-}" == -* ]]; do
+        case "${toks[$j]}" in
+        -C | -c) j=$((j + 2)) ;;
+        *) j=$((j + 1)) ;;
+        esac
+      done
+      if [[ "${toks[$j]:-}" == commit ]]; then
+        excluded="git commit"
+        [[ $j -gt $((k + 1)) ]] && git_opts=1
+      fi
+      ;;
     esac
   done <<<"$strict"
+
+  if [[ $git_opts -eq 1 ]]; then
+    block "\`git <options> commit\` doesn't match sandbox.excludedCommands (\"git commit *\"), so it runs sandboxed and GPG signing fails. cd to the repo in an earlier call, then run plain \`git commit\`."
+  fi
 
   if [[ -n "$excluded" && $count -gt 1 ]]; then
     block "\`$excluded\` chained with other commands stays sandboxed (excludedCommands needs the whole call to match), so GPG/gh credentials are unreachable. Run it as its own Bash call: stage or cd in an earlier call, and pass the message with repeated -m flags instead of \$(...)."
