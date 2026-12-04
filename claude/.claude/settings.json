@@ -6,9 +6,6 @@
     "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
     "CAVEMAN_DEFAULT_MODE": "off"
   },
-  "attribution": {
-    "commit": ""
-  },
   "permissions": {
     "allow": [
       "Bash(file:*)",
