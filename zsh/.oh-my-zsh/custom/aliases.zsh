@@ -21,7 +21,7 @@ fzfprev() {
           echo "SHA1:   $(sha1sum < {})"
           echo "SHA256: $(sha256sum < {})"
         fi' \
-    --bind 'ctrl-r:change-list-label( Reloading the list )+reload(git ls-files 2>/dev/null || find . -type f -not -path "./.git/*")' \
+    --bind 'ctrl-r:change-list-label( Reloading the list )+reload(git ls-files 2>/dev/null || fd --type f --hidden --follow --exclude .git --strip-cwd-prefix)' \
     "$@"
 }
 

@@ -70,9 +70,11 @@ export FZF_CTRL_T_OPTS="
 export FZF_ALT_C_OPTS="--preview '$fzf_tree_preview'"
 unset fzf_tree_preview
 
-# History lines are "<n>\t<command>"; {2..} drops the history number.
+# History lines are "<n>\t<command>"; {2..} drops the history number. printf,
+# not echo: fzf runs binds with $SHELL, and zsh's echo expands \n, \t, ... so
+# commands containing backslashes would be copied mangled.
 export FZF_CTRL_R_OPTS="
-  --bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort'
+  --bind 'ctrl-y:execute-silent(printf %s {2..} | pbcopy)+abort'
   --color header:italic
   --header 'Press CTRL-Y to copy command into clipboard'"
 
@@ -132,7 +134,12 @@ nvm-has-nvmrc-in-tree() {
 nvm-lazy-load() {
   unset -f nvm node npm npx nvm-lazy-load nvm-chpwd-check nvm-has-nvmrc-in-tree
   add-zsh-hook -d chpwd nvm-chpwd-check
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+  # Without nvm.sh the load-nvmrc hook would fail on every cd: say so once.
+  if [[ ! -s $NVM_DIR/nvm.sh ]]; then
+    nvmrc-msg red "nvm not found at %F{cyan}${NVM_DIR}%f — lazy-load skipped"
+    return 1
+  fi
+  \. "$NVM_DIR/nvm.sh"
   [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
   add-zsh-hook chpwd load-nvmrc
   load-nvmrc
@@ -176,12 +183,6 @@ if [[ -z "$TMUX" && -z "$ZELLIJ" && $SHLVL -eq 1 ]] && (( $+commands[fastfetch] 
   fastfetch
 fi
 
-# Per-machine overrides: secrets, work-specific paths, host quirks.
-# Not tracked in the dotfiles repo.
-if [[ -f ~/.zshrc.local ]]; then
-  source ~/.zshrc.local
-fi
-
 # oktoast shell function wrapper (auto-sources profile after oktoast commands)
 oktoast() {
   local exit_code=0
@@ -199,12 +200,22 @@ awsfed() {
   aws sso login --sso-session default
 }
 
+# Plugin settings, above ~/.zshrc.local so it can override them.
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+# Max length of the whole buffer (typed or pasted) that still gets suggestions.
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=100
+
+# Per-machine overrides: secrets, work-specific paths, host quirks.
+# Not tracked in the dotfiles repo. Sourced after everything it might
+# override, like ~/.zprofile.local.
+if [[ -f ~/.zshrc.local ]]; then
+  source ~/.zshrc.local
+fi
+
 # zoxide asks to be initialised last; only the plugins below must follow it.
 eval "$(zoxide init zsh)"
 
 # Brew-installed plugins. zsh-syntax-highlighting must be sourced last.
-ZSH_AUTOSUGGEST_STRATEGY=(history completion)
-ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20  # skip suggesting on long pastes
 source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 # Vendored from catppuccin/zsh-syntax-highlighting (ad3dcb5); must precede the plugin.
 source "$XDG_CONFIG_HOME/zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh"
