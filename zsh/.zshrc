@@ -6,6 +6,10 @@
 #   2. tool config: fzf, completions, nvm, SDKMAN, oktoast
 #   3. ~/.zshrc.local, so per-machine values override everything above
 #   4. banner, zoxide, then the zle plugins (syntax-highlighting last)
+#
+# Tools from the Brewfile are used unguarded, so a missing one fails loudly
+# (run `make install`). Only tools installed some other way get a
+# `(( $+commands[...] ))` check.
 
 # --- oh-my-zsh ---------------------------------------------------------------
 
@@ -23,7 +27,7 @@ HISTSIZE=120000
 SAVEHIST=100000
 
 # Before oh-my-zsh: it only sets its plain LS_COLORS default when this is empty.
-(( $+commands[vivid] )) && export LS_COLORS="$(vivid generate catppuccin-mocha)"
+export LS_COLORS="$(vivid generate catppuccin-mocha)"
 
 source "$ZSH/oh-my-zsh.sh"
 
@@ -82,7 +86,8 @@ source <(fzf --zsh)
 # --- Completions -------------------------------------------------------------
 
 # Angular CLI completion, cached: `ng completion script` boots node (~300ms),
-# so regenerate only when the ng install is newer than the cache.
+# so regenerate only when the ng install is newer than the cache. Guarded:
+# ng comes from npm, not the Brewfile.
 if (( $+commands[ng] )); then
   ng_completion="$XDG_CACHE_HOME/zsh/ng-completion.zsh"
   if [[ ! -s $ng_completion || $commands[ng] -nt $ng_completion ]]; then
@@ -229,7 +234,7 @@ fi
 # --- Banner ------------------------------------------------------------------
 
 # Top-level shells only (skip nested tmux/zellij panes and subshells).
-if [[ -z $TMUX && -z $ZELLIJ && $SHLVL -eq 1 ]] && (( $+commands[fastfetch] )); then
+if [[ -z $TMUX && -z $ZELLIJ && $SHLVL -eq 1 ]]; then
   fastfetch
 fi
 
