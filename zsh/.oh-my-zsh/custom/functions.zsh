@@ -273,6 +273,49 @@ extract() {
   return $rc
 }
 
+# fbrew [-u] — fuzzy-pick formulae/casks and install them; -u picks from
+# installed leaves and casks and uninstalls instead.
+fbrew() {
+  local action=install
+  case $1 in
+    '') ;;
+    -u) action=uninstall ;;
+    *)
+      print -u2 "usage: fbrew [-u]"
+      return 2
+      ;;
+  esac
+
+  # Each line is "<kind> <name>": a formula and a cask can share a name
+  # (e.g. docker), so the kind decides --formula vs --cask.
+  local picked
+  picked=$(
+    if [[ $action == install ]]; then
+      brew formulae | sed 's/^/formula /'
+      brew casks | sed 's/^/cask /'
+    else
+      brew leaves | sed 's/^/formula /'
+      brew list --cask | sed 's/^/cask /'
+    fi | fzf --multi --prompt "brew $action> " \
+      --preview 'brew info --{1} {2}'
+  ) || return
+
+  local kind name
+  local -a formulae casks
+  while read -r kind name; do
+    if [[ $kind == cask ]]; then casks+=($name); else formulae+=($name); fi
+  done <<< $picked
+
+  local rc=0
+  (( $#formulae )) && { brew $action --formula $formulae || rc=1; }
+  (( $#casks )) && { brew $action --cask $casks || rc=1; }
+
+  if [[ $action == install ]]; then
+    print "fbrew: the Brewfile is this machine's source of truth — add the entries there."
+  fi
+  return $rc
+}
+
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
 # in the root-only System keychain; networks joined without admin rights land in
 # the login keychain instead, whose read triggers a GUI auth prompt. -D limits
