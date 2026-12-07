@@ -207,6 +207,72 @@ killport() {
   fi
 }
 
+# extract <archive>... — unpack each archive into the current directory, picking
+# the tool by extension. Single-file .gz/.bz2/.xz/.zst keep the original. An
+# archive with any entry that already exists here is skipped whole: bsdtar's
+# -k alone would skip those entries silently and still exit 0.
+# bsdtar reads tar (any compression), zip, 7z and rar natively, but its zstd
+# support shells out to `zstd`, which macOS doesn't ship. .xz goes through
+# compression_tool because macOS ships no xz binary.
+extract() {
+  if (( $# == 0 )); then
+    print -u2 "usage: extract <archive>..."
+    return 2
+  fi
+
+  local f out e rc=0
+  local -a entries clashes
+  for f in "$@"; do
+    if [[ ! -f $f ]]; then
+      print -u2 "extract: no such file: $f"
+      rc=1
+      continue
+    fi
+
+    case ${(L)f} in
+      *.tar.zst|*.zst)
+        if (( ! $+commands[zstd] )); then
+          print -u2 "extract: $f needs zstd (brew install zstd)"
+          rc=1
+          continue
+        fi
+        ;|
+      *.tar|*.tar.gz|*.tgz|*.tar.bz2|*.tbz2|*.tar.xz|*.txz|*.tar.zst|*.zip|*.7z|*.rar)
+        entries=("${(@f)$(tar -tf "$f")}") || { rc=1; continue; }
+        clashes=()
+        for e in $entries; do
+          [[ ( -e $e || -L $e ) && ! -d $e ]] && clashes+=($e)
+        done
+        if (( $#clashes )); then
+          print -u2 "extract: skipping $f, it would overwrite: ${(j:, :)clashes}"
+          rc=1
+          continue
+        fi
+        tar -xkf "$f" || rc=1
+        ;;
+      *.gz|*.bz2|*.xz|*.zst)
+        out=${f:t:r}
+        if [[ -e $out ]]; then
+          print -u2 "extract: $out already exists, skipping $f"
+          rc=1
+          continue
+        fi
+        case ${(L)f} in
+          *.gz)  gzip -dc -- "$f" > "$out" ;;
+          *.bz2) bzip2 -dc -- "$f" > "$out" ;;
+          *.xz)  compression_tool -decode -a lzma -i "$f" -o "$out" ;;
+          *.zst) zstd -dcq -- "$f" > "$out" ;;
+        esac || { rm -f -- "$out"; rc=1; }
+        ;;
+      *)
+        print -u2 "extract: unknown archive type: $f"
+        rc=1
+        ;;
+    esac
+  done
+  return $rc
+}
+
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
 # in the root-only System keychain; networks joined without admin rights land in
 # the login keychain instead, whose read triggers a GUI auth prompt. -D limits

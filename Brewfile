@@ -27,6 +27,9 @@ brew "neovim"                       # → nvim/ package, also $EDITOR
 brew "tree-sitter-cli"              # CLI used by nvim-treesitter main branch to build parsers
 brew "ripgrep"                      # required by snacks.picker grep + vim grepprg
 
+# ----- CLI helpers called by zsh custom functions -----
+brew "zstd"                         # .zst/.tar.zst for `extract` (bsdtar shells out to it)
+
 # ----- Lint / validation (local mirror of .github/workflows/lint.yml) -----
 brew "shellcheck"                   # shell script linter, per CLAUDE.md validation matrix
 brew "stylua"                       # lua formatter for nvim/ — `stylua --check`
