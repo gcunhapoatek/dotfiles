@@ -1,4 +1,5 @@
 alias aliases="bat $ZSH_CUSTOM/aliases.zsh"
+alias functions="bat $ZSH_CUSTOM/functions.zsh"
 alias reload='exec zsh'
 alias lg="lazygit"
 alias v='nvim'

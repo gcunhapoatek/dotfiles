@@ -1,8 +1,9 @@
 # Appearance
 theme = catppuccin-mocha.conf
 background-opacity = 0.8
-# macOS 26 Liquid Glass behind the translucent background.
-background-blur = macos-glass-regular
+# Plain blur, not macos-glass-*: Liquid Glass renders unfocused windows with a
+# foggier inactive material, so opacity looked uneven (JankyBorders marks focus).
+background-blur = 20
 # Non-Mono variant: Mono squeezes Nerd Font icons into a single cell.
 font-family = FiraCode Nerd Font
 
