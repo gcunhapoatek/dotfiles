@@ -137,6 +137,76 @@ fstash() {
   git stash apply "$ref"
 }
 
+# fkill [signal] — fuzzy-pick your processes (tab to multi-select) and send them
+# a signal (default TERM). ctrl-r reloads the list.
+fkill() {
+  local sig=${${1:-TERM}#-}
+  # `kill -l` maps names to numbers and back, but echoes an unknown number as is.
+  if [[ -z $sig || $(kill -l "$sig" 2>/dev/null) == (|$sig) ]]; then
+    print -u2 "fkill: unknown signal: $1"
+    return 2
+  fi
+
+  # -x: without it BSD ps drops processes that have no controlling terminal.
+  local -a ps_cmd=(ps -x -U "$UID" -r -o pid,%cpu,%mem,start,command)
+  local -a picked
+  picked=("${(@f)$("${ps_cmd[@]}" | fzf --multi --header-lines=1 \
+    --header 'tab: select · ctrl-r: reload' \
+    --bind "ctrl-r:reload(${ps_cmd[*]})")}") || return
+
+  local line rc=0
+  for line in $picked; do
+    if kill "-$sig" "${line[(w)1]}"; then
+      print -r -- "fkill: sent $sig to ${line[(w)1,-1]}"
+    else
+      rc=1
+    fi
+  done
+  return $rc
+}
+
+# killport <port> [signal] — send a signal (default TERM) to every process
+# listening on TCP <port>, after printing the lsof table of what gets hit.
+# Unprivileged lsof cannot see other users' processes, so root-owned listeners
+# only show up (and die) under sudo.
+killport() {
+  local port=$1 sig=${${2:-TERM}#-}
+  if [[ $port != <1-65535> ]]; then
+    print -u2 "killport: usage: killport <port 1-65535> [signal]"
+    return 2
+  fi
+  if [[ -z $sig || $(kill -l "$sig" 2>/dev/null) == (|$sig) ]]; then
+    print -u2 "killport: unknown signal: $2"
+    return 2
+  fi
+
+  local table
+  table=$(lsof -nP -iTCP:"$port" -sTCP:LISTEN)
+  if [[ -z $table ]]; then
+    print -u2 "killport: nothing of yours listens on TCP port $port (root-owned? sudo lsof -nP -iTCP:$port -sTCP:LISTEN)"
+    return 1
+  fi
+  print -r -- "$table"
+
+  # -U: a listener bound to both IPv4 and IPv6 appears on two rows.
+  local -aU pids
+  local line
+  for line in ${${(f)table}[2,-1]}; do
+    pids+=(${line[(w)2]})
+  done
+
+  local pid
+  local -a sent failed
+  for pid in $pids; do
+    if kill "-$sig" "$pid"; then sent+=($pid); else failed+=($pid); fi
+  done
+  (( $#sent )) && print -r -- "killport: sent $sig to $sent"
+  if (( $#failed )); then
+    print -u2 "killport: kill failed for $failed; for another user's process try: sudo kill -$sig $failed"
+    return 1
+  fi
+}
+
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
 # in the root-only System keychain; networks joined without admin rights land in
 # the login keychain instead, whose read triggers a GUI auth prompt. -D limits
