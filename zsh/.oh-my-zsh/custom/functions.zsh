@@ -46,6 +46,26 @@ fe() {
   ${=EDITOR:-nvim} "${files[@]}"
 }
 
+# rgf [query] — live ripgrep in fzf; enter opens the match in $EDITOR at its line.
+# rg re-runs on every keystroke (fzf's own filtering is disabled). An empty
+# query lists nothing rather than every line under the cwd. Fields are
+# tab-separated, not rg's default ':', so paths containing ':' still split
+# right; only a path containing a tab breaks.
+rgf() {
+  local rg_cmd='[[ -n {q} ]] && rg --column --line-number --no-heading --field-match-separator "\t" --color=always --smart-case --hidden --glob "!.git" -- {q} || true'
+  # Empty stdin keeps fzf from running FZF_DEFAULT_COMMAND; start:reload
+  # fills the list for the initial query instead. The preview runs on a pipe,
+  # not a tty, so bat needs --decorations=always to keep its line numbers.
+  : | fzf --ansi --disabled --query "$*" \
+    --delimiter '\t' \
+    --bind "start:reload:$rg_cmd" \
+    --bind "change:reload:$rg_cmd" \
+    --preview 'bat --color=always --decorations=always --style=numbers --highlight-line {2} {1}' \
+    --preview-window '+{2}/2' \
+    --bind 'ctrl-/:change-preview-window(down|hidden|)' \
+    --bind 'enter:become(${=EDITOR:-nvim} +{2} {1})'
+}
+
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
 # in the root-only System keychain; networks joined without admin rights land in
 # the login keychain instead, whose read triggers a GUI auth prompt. -D limits
