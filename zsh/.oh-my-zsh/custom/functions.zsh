@@ -66,6 +66,77 @@ rgf() {
     --bind 'enter:become(${=EDITOR:-nvim} +{2} {1})'
 }
 
+# fbr [query] — fuzzy-pick a local or remote branch, most recent first, and
+# switch to it.
+fbr() {
+  git rev-parse --git-dir >/dev/null 2>&1 || { print -u2 'fbr: not a git repository'; return 1; }
+  local ref
+  # Lines are "label<TAB>ref". Local branches show their bare name; a branch
+  # with no local copy shows once per remote ("origin/x", "upstream/x"), so
+  # picking one is unambiguous even when several remotes carry it. Remote
+  # copies of a branch that exists locally are hidden.
+  ref=$(git for-each-ref --sort=-committerdate --format='%(refname)' refs/heads refs/remotes |
+    awk '
+      /^refs\/remotes\/[^\/]+\/HEAD$/ { next }
+      { refs[++n] = $0 }
+      /^refs\/heads\// { has_local[substr($0, 12)] = 1 }
+      END {
+        for (i = 1; i <= n; i++) {
+          r = refs[i]
+          if (r ~ /^refs\/heads\//) { print substr(r, 12) "\t" r; continue }
+          label = substr(r, 14)
+          name = label
+          sub(/^[^\/]+\//, "", name)
+          if (!(name in has_local)) print label "\t" r
+        }
+      }' |
+    fzf --query="${1-}" --delimiter='\t' --with-nth=1 --accept-nth=2 \
+      --preview 'git log --oneline --graph --color=always {2} --') || return
+  if [[ $ref == refs/heads/* ]]; then
+    git switch "${ref#refs/heads/}"
+  else
+    git switch --track "${ref#refs/remotes/}"
+  fi
+}
+
+# fshow [git log args] — fuzzy git log browser with a delta preview. enter
+# opens the commit in the pager, ctrl-y copies its hash.
+fshow() {
+  git rev-parse --git-dir >/dev/null 2>&1 || { print -u2 'fshow: not a git repository'; return 1; }
+  # Only commit lines count: graph chars, the commit marker (* or o/</> with
+  # --boundary/--left-right), then the hash. Text lines from --stat or -p and
+  # graph-only lines leave h empty. Seven hex classes are spelled out because
+  # fzf may read a {7,} quantifier as a field placeholder.
+  local x='[0-9a-f]'
+  local hash="h=\$(printf %s {} | grep -oE '^[|/\\_ .-]*[*o<>] +$x$x$x$x$x$x$x+' | grep -oE '$x+\$')"
+  # reverse layout so the graph reads top-down, as in `git log`. enter forces
+  # --paging=always: delta's default quits less on one-screen commits, which
+  # would bounce straight back to fzf.
+  git log --graph --color=always --format='%C(auto)%h%d %s %C(dim)(%cr) <%an>' "$@" |
+    fzf --ansi --no-sort --layout=reverse \
+      --header 'enter: show commit · ctrl-y: copy hash' \
+      --preview "$hash"'; [[ -n $h ]] && git show --color=always "$h" | delta --width=$FZF_PREVIEW_COLUMNS' \
+      --bind "ctrl-y:execute-silent:$hash"'; [[ -n $h ]] && printf %s "$h" | pbcopy' \
+      --bind "enter:execute:$hash"'; [[ -n $h ]] && git show --color=always "$h" | delta --paging=always'
+}
+
+# fstash — browse stashes with a delta preview. enter applies the focused
+# stash, ctrl-x drops it after a y/N prompt (git prints the dropped hash).
+fstash() {
+  git rev-parse --git-dir >/dev/null 2>&1 || { print -u2 'fstash: not a git repository'; return 1; }
+  if [[ -z $(git stash list) ]]; then
+    print -u2 'fstash: no stashes'
+    return 1
+  fi
+  local ref
+  ref=$(git stash list |
+    fzf --delimiter=: --accept-nth=1 \
+      --header 'enter: apply · ctrl-x: drop (asks first)' \
+      --preview 'git stash show -p --color=always {1} | delta --width=$FZF_PREVIEW_COLUMNS' \
+      --bind 'ctrl-x:execute(printf "Drop %s? [y/N] " {1}; read -r ans; [ "$ans" = y ] && git stash drop {1})+reload(git stash list)') || return
+  git stash apply "$ref"
+}
+
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
 # in the root-only System keychain; networks joined without admin rights land in
 # the login keychain instead, whose read triggers a GUI auth prompt. -D limits
