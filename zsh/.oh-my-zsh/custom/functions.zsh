@@ -37,11 +37,13 @@ fzfprev() {
     "$@"
 }
 
-# fe [query] — fuzzy-pick a file with a bat preview and open it in $EDITOR.
+# fe [query] — pick files with fzfprev (tab marks several) and open them all in
+# $EDITOR. A single match opens without prompting; no match returns 1.
 fe() {
-  local file
-  file=$(fzf --query="${1-}" --preview 'bat --color=always --style=numbers --line-range=:500 {}') || return
-  "${EDITOR:-nvim}" "$file"
+  local -a files
+  files=("${(@f)$(fzfprev --multi --select-1 --exit-0 --query="${1-}")}") || return
+  # Word-split so an EDITOR with arguments (`code -w`) still works.
+  ${=EDITOR:-nvim} "${files[@]}"
 }
 
 # wifipass [ssid] — password for the current (or named) network. Wi-Fi keys live
