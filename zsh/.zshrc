@@ -65,9 +65,11 @@ _fzf_compgen_dir() {
 fzf_tree_preview='eza --tree --level=2 --color=always --icons=always --all --git-ignore --ignore-glob=.git {}'
 
 # Preview: CTRL-T lists directories too, which bat refuses — tree them with eza.
+# fzf's preview is a pipe, not a TTY, so bat needs --decorations=always to keep
+# its line numbers.
 export FZF_CTRL_T_OPTS="
   --style=full
-  --preview '[[ -d {} ]] && $fzf_tree_preview || bat --style=numbers --color=always --line-range=:500 {}'
+  --preview '[[ -d {} ]] && $fzf_tree_preview || bat --style=numbers --decorations=always --color=always --line-range=:500 {}'
   --bind 'ctrl-/:change-preview-window(down|hidden|)'"
 
 export FZF_ALT_C_OPTS="--preview '$fzf_tree_preview'"
