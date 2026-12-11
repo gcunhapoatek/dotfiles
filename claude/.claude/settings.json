@@ -62,12 +62,13 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|Monitor",
         "hooks": [
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/pre-tool-use.sh",
-            "timeout": 5
+            "timeout": 5,
+            "onFailure": "block"
           }
         ]
       },
@@ -77,17 +78,19 @@
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/pre-tool-use-fs.sh",
-            "timeout": 5
+            "timeout": 5,
+            "onFailure": "block"
           }
         ]
       },
       {
-        "matcher": "mcp__claude_ai_Slack__slack_send_message|mcp__claude_ai_Slack__slack_send_message_draft|mcp__claude_ai_Slack__slack_schedule_message|mcp__claude_ai_Slack__slack_create_canvas|mcp__claude_ai_Slack__slack_update_canvas|mcp__claude_ai_Slack__slack_add_reaction",
+        "matcher": "^mcp__.*__slack_(send_message(_draft)?|schedule_message|create_canvas|update_canvas|add_reaction)$",
         "hooks": [
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/pre-tool-use-slack.sh",
-            "timeout": 5
+            "timeout": 5,
+            "onFailure": "block"
           }
         ]
       }

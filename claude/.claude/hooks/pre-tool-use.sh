@@ -38,6 +38,15 @@ cmd="$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')"
 
 shells='(sh|bash|zsh|ksh|fish|dash)'
 
+# matches TEXT ERE — true when any line of TEXT matches (grep -E semantics).
+# perl slurps all input before deciding, so `printf | …` can't SIGPIPE under
+# pipefail, and there's no here-string temp file to fail on an unwritable
+# TMPDIR; either would turn a match into a silent pass.
+matches() {
+  printf '%s' "$1" | perl -e 'my $re = shift; local $/; my $in = <STDIN> // "";
+    for (split /\n/, $in) { exit 0 if /$re/ } exit 1' "$2"
+}
+
 # Join backslash-newline continuations so `rm -rf \⏎ ~` reads as one command.
 joined="$(printf '%s' "$cmd" | perl -0777 -pe 's/\\\n//g')"
 
@@ -45,7 +54,7 @@ joined="$(printf '%s' "$cmd" | perl -0777 -pe 's/\\\n//g')"
 # itself, so keep its body. Otherwise strip heredoc bodies (<<DELIM … DELIM,
 # including <<'DELIM', <<"DELIM", and <<-DELIM with tab-indented terminators).
 heredoc_to_shell_re="(^|[[:space:];&|(/])${shells}([[:space:]][^|;&]*)?<<|<<-?[[:space:]]*[\"']?[[:alnum:]_]+[\"']?[^|]*\|[[:space:]]*([^|[:space:]]*/)?${shells}([[:space:]]|$)"
-if grep -Eq "$heredoc_to_shell_re" <<<"$joined"; then
+if matches "$joined" "$heredoc_to_shell_re"; then
   scan="$joined"
 else
   scan="$(printf '%s' "$joined" | perl -0777 -pe '
@@ -64,10 +73,8 @@ lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 home_lc="$(lower "${HOME%/}")"
 
 # --- Whole-command checks ---------------------------------------------------
-# Here-strings, not `printf | grep -q`: under pipefail, grep exiting on the
-# first match SIGPIPEs printf on large input and the `if` reads as no match.
 
-if grep -Eq ':[[:space:]]*\(\)[[:space:]]*\{[[:space:]]*:[[:space:]]*\|[[:space:]]*:[[:space:]]*&[[:space:]]*\}[[:space:]]*;[[:space:]]*:' <<<"$scan"; then
+if matches "$scan" ':[[:space:]]*\(\)[[:space:]]*\{[[:space:]]*:[[:space:]]*\|[[:space:]]*:[[:space:]]*&[[:space:]]*\}[[:space:]]*;[[:space:]]*:'; then
   block "fork bomb pattern detected"
 fi
 
@@ -75,15 +82,15 @@ fi
 # (with their flags) or an absolute path.
 fetch='(curl|wget)[[:space:]][^|;&]*(\|[^|;&]+)*'
 shell_cmd="((sudo|env)([[:space:]]+-[^[:space:]|]*)*[[:space:]]+)?([^|[:space:]]*/)?${shells}"
-if grep -Eq "${fetch}\|[[:space:]]*${shell_cmd}([[:space:]]|\$|-)" <<<"$scan"; then
+if matches "$scan" "${fetch}\|[[:space:]]*${shell_cmd}([[:space:]]|\$|-)"; then
   block "curl/wget piped into a shell interpreter"
 fi
-if grep -Eq "(^|[[:space:]])(${shells}|source|\.)[[:space:]]+<\([[:space:]]*(curl|wget)[[:space:]]" <<<"$scan"; then
+if matches "$scan" "(^|[[:space:]])(${shells}|source|\.)[[:space:]]+<\([[:space:]]*(curl|wget)[[:space:]]"; then
   block "curl/wget process-substituted into a shell interpreter"
 fi
 # shellcheck disable=SC2016 # matching a literal $( or backtick
 subst_re='(\$\(|`)[[:space:]]*(curl|wget)[[:space:]]'
-if grep -Eq "(^|[[:space:]/])${shells}[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*-[[:alnum:]]*c[[:space:]]+[\"']?${subst_re}" <<<"$scan"; then
+if matches "$scan" "(^|[[:space:]/])${shells}[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*-[[:alnum:]]*c[[:space:]]+[\"']?${subst_re}"; then
   block "curl/wget output run by a shell via -c \"\$(…)\""
 fi
 
@@ -205,23 +212,36 @@ check_push() {
 segments="$(printf '%s' "$scan" | tr -d "\"'" | perl -pe 's/\$\{(\w+)(?::?[-?=+][^}]*)?\}/\$$1/g; s/\|\||&&|[;|&(){}`]|\$\(/\n/g')"
 
 while IFS= read -r seg; do
-  [[ -z "${seg//[[:space:]]/}" ]] && continue
-  read -ra toks <<<"$seg"
+  # Not ${seg//[[:space:]]/}: quadratic in bash 3.2 on long segments.
+  [[ "$seg" == *[![:space:]]* ]] || continue
+  set -f
+  # shellcheck disable=SC2206 # deliberate word split; globbing is off
+  toks=($seg)
+  set +f
   n=${#toks[@]}
+  # bash 3.2 arrays are lists: indexing walks from the start, so iterate with
+  # `for` and only index or slice once a checked word turns up. $i is the
+  # index of the token after $tok.
   i=0
-  while [[ $i -lt $n ]]; do
+  for tok in "${toks[@]}"; do
+    i=$((i + 1))
+    # No command name is this long, and bash 3.2's ${x##*/} is quadratic, so
+    # a huge token (a pasted blob) would blow the hook timeout.
+    [[ ${#tok} -gt 256 ]] && continue
     # `\rm` bypasses aliases; `/bin/rm` is still rm.
-    word="${toks[$i]#\\}"
+    word="${tok#\\}"
     word="${word##*/}"
-    rest=("${toks[@]:$((i + 1))}")
     case "$word" in
-    rm) [[ ${#rest[@]} -gt 0 ]] && check_rm "${rest[@]}" ;;
-    dd) [[ ${#rest[@]} -gt 0 ]] && check_dd "${rest[@]}" ;;
-    diskutil) [[ ${#rest[@]} -gt 0 ]] && check_diskutil "${rest[@]}" ;;
+    rm | dd | diskutil) [[ $i -lt $n ]] || continue ;;
+    esac
+    case "$word" in
+    rm) check_rm "${toks[@]:$i}" ;;
+    dd) check_dd "${toks[@]:$i}" ;;
+    diskutil) check_diskutil "${toks[@]:$i}" ;;
     mkfs | mkfs.* | newfs_*) block "$word formats a filesystem" ;;
     git)
       # Skip git's own options (-C dir, -c k=v, --no-pager, ...) to find the subcommand.
-      j=$((i + 1))
+      j=$i
       while [[ $j -lt $n ]]; do
         case "${toks[$j]}" in
         -C | -c) j=$((j + 2)) ;;
@@ -239,9 +259,8 @@ while IFS= read -r seg; do
       fi
       ;;
     esac
-    i=$((i + 1))
   done
-done <<<"$segments"
+done < <(printf '%s\n' "$segments")
 
 # --- gh must run alone ------------------------------------------------------
 # `gh *` is in sandbox.excludedCommands, which applies only when the whole call
@@ -256,12 +275,13 @@ if [[ "$sandbox_off" != true ]]; then
   # fd duplications like 2>&1 become "R"; any other < or > left over is a
   # redirection (including &> and heredocs).
   strict="$(printf '%s' "$joined" | perl -0777 -ne '
-    my ($s, $o) = ($_, "");
-    while (length $s) {
-      if    ($s =~ s/^\x27[^\x27]*\x27//)          { $o .= "Q" }
-      elsif ($s =~ s/^"((?:[^"\\]|\\.)*)"//s)      { $o .= ($1 =~ /\$\(|`/) ? "Q\nSUBST\n" : "Q" }
-      elsif ($s =~ s/^\\.//s)                      { $o .= "E" }
-      else  { $s =~ s/^(.)//s; $o .= $1 }
+    # One left-to-right \G scan; linear, unlike repeated s/^…// on the rest.
+    my $o = "";
+    while (/\G(?:(\x27[^\x27]*\x27)|"((?:[^"\\]|\\.)*)"|(\\.)|(.))/gcs) {
+      if    (defined $1) { $o .= "Q" }
+      elsif (defined $2) { $o .= ($2 =~ /\$\(|`/) ? "Q\nSUBST\n" : "Q" }
+      elsif (defined $3) { $o .= "E" }
+      else               { $o .= $4 }
     }
     $o =~ s/[0-9]*[<>]&[0-9]*-?(?![\w\/.~\$])/ R /g;
     # Cut each heredoc at its operator: the body is data, not commands.
@@ -276,9 +296,12 @@ if [[ "$sandbox_off" != true ]]; then
   count=0
   has_gh=0
   while IFS= read -r seg; do
-    [[ -z "${seg//[[:space:]]/}" ]] && continue
+    [[ "$seg" == *[![:space:]]* ]] || continue
     count=$((count + 1))
-    read -ra toks <<<"$seg"
+    set -f
+    # shellcheck disable=SC2206 # deliberate word split; globbing is off
+    toks=($seg)
+    set +f
     # Skip shell keywords so `for …; do gh …` still finds `gh`.
     k=0
     while [[ $k -lt ${#toks[@]} ]]; do
@@ -290,7 +313,7 @@ if [[ "$sandbox_off" != true ]]; then
     case "${toks[$k]:-}" in
     gh | */gh) has_gh=1 ;;
     esac
-  done <<<"$strict"
+  done < <(printf '%s\n' "$strict")
 
   if [[ $has_gh -eq 1 && ($count -gt 1 || $redirect -eq 1) ]]; then
     block "\`gh\` chained with other commands, a redirect or a heredoc stays sandboxed (excludedCommands needs the whole call to match \`gh *\`), where gh fails TLS verification and can't read its config. Run it as its own Bash call: cd in an earlier call, filter output with --jq/--template instead of a pipe, and write a --body-file in an earlier call instead of a heredoc or redirect."

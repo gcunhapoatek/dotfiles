@@ -17,7 +17,7 @@ path="$(printf '%s' "$payload" | jq -r '.tool_input.file_path // empty')"
 
 dialect=""
 case "$path" in
-*.zsh) dialect="zsh" ;;
+*.zsh | */.zshrc | */.zprofile | */.zshenv | */.zlogin | */.zlogout) dialect="zsh" ;;
 *.sh | *.bash) dialect="bash" ;;
 esac
 # A shebang overrides the extension.

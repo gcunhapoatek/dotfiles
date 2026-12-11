@@ -23,11 +23,11 @@ block() {
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
 # Collapse `.`/`..` lexically, then resolve symlinks on the longest existing
-# prefix; the file itself may not exist yet (Write creates it).
+# prefix; the file itself may not exist yet (Write creates it). Write/Edit
+# always pass an absolute file_path.
 canonical() {
   perl -MCwd=abs_path -e '
     my $p = shift;
-    $p = "$ENV{PWD}/$p" unless $p =~ m{^/};
     my @parts;
     for (split m{/}, $p) {
       next if $_ eq "" || $_ eq ".";
@@ -57,8 +57,12 @@ check() {
 
   # Credential stores and per-machine secret overrides.
   case "$p" in
-  "$home"/.ssh/* | "$home"/.gnupg/* | "$home"/.aws/credentials* | "$home"/.aws/config | \
-    "$home"/.config/gh/hosts.yml | "$home"/.docker/config.json | "$home"/.npmrc | "$home"/.kube/*)
+  "$home"/.ssh/* | "$home"/.gnupg/* | "$home"/.aws/* | "$home"/.okta/* | \
+    "$home"/.config/gcloud/* | "$home"/.azure/* | "$home"/.kube/* | \
+    "$home"/.config/gh/hosts.yml | "$home"/.docker/config.json | "$home"/.npmrc | \
+    "$home"/.git-credentials | "$home"/.config/git/credentials | "$home"/.pgpass | \
+    "$home"/.vault-token | "$home"/.terraform.d/credentials.tfrc.json | \
+    "$home"/.claude/.credentials.json*)
     block "edit to credential store"
     ;;
   "$home"/.zshrc.local | "$home"/.zprofile.local | "$home"/.gitconfig.local)
@@ -69,11 +73,12 @@ check() {
     ;;
   esac
 
-  # Private key file extensions / known names.
+  # Private key file extensions / known names. Docs that merely mention a key
+  # name (id_rsa_rotation.md) are fine.
   case "$base" in
-  *.pem | *.key | *.p12 | *.pfx | *id_rsa* | *id_ed25519* | *id_ecdsa* | *id_dsa*)
-    block "edit to private key file"
-    ;;
+  *.pem | *.key | *.p12 | *.pfx) block "edit to private key file" ;;
+  *.md | *.txt | *.rst | *.adoc) ;;
+  *id_rsa* | *id_ed25519* | *id_ecdsa* | *id_dsa*) block "edit to private key file" ;;
   esac
 
   # Nested-secret directories.
@@ -94,7 +99,7 @@ check() {
   # Env / secret data files. Source files that merely mention secrets in
   # their name (secrets.ts, credentials.py) are fine.
   case "$base" in
-  .env | .env.* | *.env | *.secret | *.secrets | *.kdbx)
+  .env | .env.* | *.env | .envrc | *.secret | *.secrets | *.kdbx)
     block "edit to env/secrets file"
     ;;
   secrets.* | credentials.*)
