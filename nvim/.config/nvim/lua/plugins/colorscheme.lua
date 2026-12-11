@@ -10,7 +10,7 @@ return {
 				-- transparent_background only clears Normal/Pmenu; this also clears
 				-- NormalFloat/FloatBorder/FloatTitle, which snacks picker, explorer,
 				-- notifier and input link to. Selection groups keep their colors.
-				float = { transparent = true, solid = false },
+				float = { transparent = true },
 			})
 			vim.cmd.colorscheme("catppuccin-mocha")
 		end,
