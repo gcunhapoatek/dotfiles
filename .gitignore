@@ -30,3 +30,6 @@ claude/.claude/**/*.log
 claude/.claude/**/.claude/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Neovim runtime log (stow would symlink it)
+nvim/.config/nvim/nvim.log
