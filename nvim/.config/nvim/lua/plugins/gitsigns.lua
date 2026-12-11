@@ -17,8 +17,6 @@ return {
 			topdelete = { text = "" },
 			changedelete = { text = "▎" },
 		},
-		signs_staged_enable = true,
-		current_line_blame = false,
 		current_line_blame_opts = { delay = 500 },
 		on_attach = function(buf)
 			local gs = require("gitsigns")
