@@ -76,15 +76,26 @@ Per-feature: `TypeOrmModule.forFeature([User])` in the feature module; inject wi
 
 ## Prisma
 
-No first-party Nest module — wrap the client in an injectable service:
+No first-party Nest module — wrap the client in an injectable service. Prisma 7 (match the project's major; 6.x still uses `@prisma/client` with no adapter):
+
+- The client is generated into the repo: the `generator client` block uses `provider = "prisma-client"` with a required `output` (e.g. `"../src/generated/prisma"`); `prisma-client-js` is deprecated.
+- A driver adapter is required, e.g. `@prisma/adapter-pg` for Postgres.
+- The connection URL lives in `prisma.config.ts` for the CLI (not in the schema `datasource`); at runtime the adapter supplies it.
 
 ```ts
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/client'; // add `.js` under ESM
+
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit {
+export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+  constructor(config: ConfigService) {
+    super({ adapter: new PrismaPg({ connectionString: config.getOrThrow<string>('DATABASE_URL') }) });
+  }
   async onModuleInit() { await this.$connect(); }
+  async onModuleDestroy() { await this.$disconnect(); }
 }
 ```
-Export it from a `PrismaModule` (often `@Global()`); inject `PrismaService` into feature services. Schema lives in `prisma/schema.prisma`; run `prisma migrate dev` / `prisma generate`.
+Export it from a `PrismaModule` (often `@Global()`); inject `PrismaService` into feature services. Schema lives in `prisma/schema.prisma`; run `prisma migrate dev` / `prisma generate`. Pin `prisma@7`/`@prisma/client@7` when installing.
 
 ## Mongoose — `@nestjs/mongoose`
 

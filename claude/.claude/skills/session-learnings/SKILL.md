@@ -31,6 +31,8 @@ Pick the narrowest scope that still captures the lesson:
 | Learning shape                                                | Destination                                                       |
 | ------------------------------------------------------------- | ----------------------------------------------------------------- |
 | User personal preference, applies across all projects         | `~/.claude/CLAUDE.md` (append one-line rule under right section)  |
+| Personal preference scoped to certain file types or paths     | `~/.claude/rules/<topic>.md` with `paths:` frontmatter            |
+| "Always/never do X before Y" that instructions keep missing   | A hook in `~/.claude/settings.json` (PreToolUse deny/ask) — CLAUDE.md can't enforce |
 | Project convention, applies across all sessions in this repo  | `<project>/CLAUDE.md` (append; respect existing structure)        |
 | Repeatable workflow for a tool used in this project           | `<project>/.claude/skills/<name>/SKILL.md` (new or extend)        |
 | A skill you *used* this session misled, lacked a step, or mis-triggered | That skill's `SKILL.md` — fix the body, or tune the `description` if it's a trigger problem. **Resolve the real source first** (see restraint rules): a stowed/global skill under `~/.claude/skills/` is a symlink into its dotfiles package — edit there, not a copy |
@@ -52,7 +54,7 @@ When in doubt: narrower scope wins. A rule in project `CLAUDE.md` is cheaper to 
    - Edits to `CLAUDE.md` files: append under the most relevant existing section, one line, imperative.
    - Edits to skills: extend the existing `SKILL.md` or create a new one with the standard frontmatter.
    - Skill-quality fixes (input #6): correct the stale body, add the missing step, or tune the `description` for trigger problems. Resolve the real source file first (see restraint rules).
-   - Auto-memory: follow the format described in the auto memory section of the system prompt (frontmatter `name` slug + `description` + `metadata.type`, body, link via `[[name]]`, update `MEMORY.md` index). The type lives in frontmatter, not the filename.
+   - Auto-memory: follow the format in the auto memory section of the system prompt, including the `MEMORY.md` index line. Don't restate it here; that section is the source of truth.
 5. **Confirm.** Report what was written, where, and one-line summary per change.
 
 ## Rules of restraint
@@ -65,7 +67,7 @@ When in doubt: narrower scope wins. A rule in project `CLAUDE.md` is cheaper to 
 - **Only edit a skill you actually invoked this session** (per step 0). Don't rewrite skills you merely read about or that weren't exercised.
 - **Verify a skill-fix against the live repo before writing it.** If the skill named a file/flag/API that "moved", confirm the new value by reading the current code — don't swap in a value you only inferred from one failure. Skills are durable and shared; a wrong fix misleads every future session.
 - **Don't rewrite a skill on a single data point.** One miss tunes; a pattern (same gap hit twice, or a clearly stale reference) rewrites. When unsure, propose a narrower note over a structural change.
-- **Edit the skill's real source, not a symlink copy.** Project skills live at `<project>/.claude/skills/<name>/SKILL.md`. Global skills under `~/.claude/skills/<name>/` are usually per-file symlinks into a dotfiles package (resolve with `readlink -f` / `ls -l`) — edit the package source, since that's the tracked file. Editing through the symlink writes the same bytes but the *change is a git diff in that dotfiles repo*: surface it (which repo, needs commit + re-stow), don't present it as a local-only tweak.
+- **Edit the real source, not a symlink.** Project skills live at `<project>/.claude/skills/<name>/SKILL.md`. Under `~/.claude/`, most tracked files — `CLAUDE.md`, `settings.json`, hooks, `statusline.sh`, and global skills — are per-file symlinks into a dotfiles package (resolve with `readlink -f` / `ls -l`); edit the package source, since that's the tracked file. Third-party skills symlink into `~/.agents/skills/` and get overwritten by `skills update`: don't edit them, put overrides in CLAUDE.md instead. A dotfiles edit is a git diff in that repo: surface it (which repo, needs commit, and re-stow for new files), don't present it as a local-only tweak.
 
 ## Anti-examples (do not save)
 
