@@ -6,10 +6,8 @@ How I work. Defaults for any project. Project-level rules override these.
 
 - **Clarity first.** Code is read more than written. Optimize for the next reader.
 - **Single responsibility.** Each function/module does one thing. Split when a name needs "and".
-- **Open/closed, Liskov, interface segregation, dependency inversion.** Apply when seams already exist; don't invent seams speculatively.
 - **YAGNI / KISS.** Build for current requirements, not hypothetical ones. Three similar lines beats a premature abstraction.
 - **Idiomatic over clever.** Follow the host language's conventions, formatter, and standard library before reaching for patterns from another ecosystem. Match the style already in the repo. Respect the project's formatter / linter / EditorConfig as configured — don't override settings to suit personal preference.
-- **Boy Scout rule.** Leave touched code marginally cleaner — but don't bundle drive-by refactors into unrelated changes.
 - **Surface assumptions.** State assumptions before coding. If multiple interpretations exist, present them — don't silently pick one. If something's unclear, stop and ask.
 - **Goal-driven execution.** Turn vague tasks into verifiable success criteria before looping ("make it work" → "write a test for X, then make it pass"). Loop until the criteria pass.
 
@@ -23,7 +21,6 @@ How I work. Defaults for any project. Project-level rules override these.
 - **No WIP merges.** If a change requires follow-up, either scope it down to something shippable or open a tracking issue. Don't leave half-finished code in a merged branch.
 - **No backwards-compat shims for code that hasn't shipped or has no real consumers.** Don't add compat for hypothetical callers.
 - **`TODO` / `FIXME` must name an owner or a removal condition** (e.g. `TODO(gabriel): remove after migration X`). No orphan TODOs.
-- **Prefer editing existing files to creating new ones.** Don't create README/docs/example files unless explicitly asked.
 
 ## Writing for humans
 
@@ -41,13 +38,13 @@ Applies to prose someone else will read: Slack messages, emails, PR/issue descri
 
 ## Scope discipline
 
-- Don't expand scope mid-task. Refactors, renames, dependency bumps, and style cleanups stay out of a feature/bug PR unless the user asked for them.
+- Don't expand scope mid-task. Refactors, renames, dependency bumps, and style cleanups stay out of a feature/bug PR unless the user asked for them. Small cleanups inside lines you're already changing are fine.
 - If a touched file is broken in ways unrelated to the task, flag it — don't silently fix it inline.
 - One logical change per branch and per commit.
 
 ## Plan mode
 
-- **Enter plan mode** before implementation when the change touches more than two files, includes an irreversible or shared-state step, the user's ask is ambiguous about scope, or the work involves unfamiliar third-party config / API surface. Skip it for single-file edits, trivial bug fixes, and read-only tasks.
+- **Plan before implementing** (enter plan mode, or propose a plan and wait for approval) when the change touches more than two files, includes an irreversible or shared-state step, the user's ask is ambiguous about scope, or the work involves unfamiliar third-party config / API surface. Skip it for single-file edits, trivial bug fixes, and read-only tasks.
 - Project rules override these defaults.
 
 ## Sources of truth
@@ -94,7 +91,7 @@ Applies to prose someone else will read: Slack messages, emails, PR/issue descri
 
 ## Testing
 
-- Run the relevant test/lint/typecheck command for every touched file before declaring a change done. If a project skill (e.g. `test-runner`) codifies the matrix, follow it; otherwise infer from the toolchain.
+- Run the relevant test/lint/typecheck command for every touched file before declaring a change done. If the project's CLAUDE.md or a project skill codifies the matrix, follow it; otherwise infer from the toolchain.
 - Prefer adding a failing test first when fixing a bug, then making it pass. Skip only when the bug is config/infra (no meaningful unit to assert on).
 - Manual verification beats "looks right" for UI/CLI work — run the thing.
 - Test a GitHub Actions `run:` block by extracting it and running it under `bash` with the runner's options (`set -euo pipefail`), not in zsh.
@@ -102,7 +99,7 @@ Applies to prose someone else will read: Slack messages, emails, PR/issue descri
 ## Git
 
 - Conventional commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `perf:`, `build:`, `ci:`).
-- **Prefer single-line commits:** `<type>(<scope>): <concise description>`. Include the scope and keep the description tight.
+- **Prefer subject-only commits:** `<type>(<scope>): <concise description>`, plus the `Co-Authored-By` trailer Claude Code adds. Include the scope and keep the description tight.
 - Subject ≤ 50 chars, imperative mood, no trailing period. Add a body **only when critically necessary** — when the "why" can't be inferred from the diff or subject; wrap at ~72.
 - One logical change per commit. Squash noise locally before pushing.
 - Never force-push to `main`/`master`. Force-push to feature branches only with `--force-with-lease`.
@@ -112,13 +109,12 @@ Applies to prose someone else will read: Slack messages, emails, PR/issue descri
 
 ## Working in any repository
 
-- Read the repo's `CLAUDE.md` and any files under `.claude/` before acting. **Project rules override these defaults.**
+- The repo's `CLAUDE.md`, rules and skills load automatically. **Project rules override these defaults.** Read `.claude/` settings and hooks only when the task touches them.
 - Prefer reading existing patterns over generating new abstractions. Consistency with what's already in the repo wins.
 
 ## Session learnings (feedback loop)
 
-- At session end (or when the user invokes `/session-learnings`), capture corrections, repeated mistakes, validated successes, and missing context, then propose durable updates (memory / global CLAUDE.md / project CLAUDE.md). Propose only; let the user accept.
-- Destinations and full workflow live in `~/.claude/skills/session-learnings/SKILL.md` — that skill is the source of truth.
+- At session end, run the `session-learnings` skill. It proposes updates only; I accept them.
 
 ## Editor / OS
 
