@@ -1,6 +1,7 @@
 ---
 name: session-learnings
-description: Capture what was learned in the current session — corrections, repeated mistakes, validated successes, missing context, and how well the skills you invoked actually performed — then propose durable updates to global CLAUDE.md, project CLAUDE.md, project skills (including the ones used this session), or auto-memory. Trigger at session end, or whenever the user types `/session-learnings`, `/learnings`, "capture learnings", or asks to "improve the setup from this session".
+description: Capture what was learned in the current session — corrections, repeated mistakes, validated successes, missing context, and how well the skills you invoked actually performed — then propose durable updates to global CLAUDE.md, project CLAUDE.md, project skills (including the ones used this session), or auto-memory. Runs only when the user types `/session-learnings`.
+disable-model-invocation: true
 ---
 
 # Session learnings
@@ -9,9 +10,7 @@ Goal: turn each session into a small, durable improvement to the setup. Every co
 
 ## When to run
 
-- At natural session end (user says "done", "thanks", "that's it", or the work is clearly complete).
-- When user explicitly invokes the skill.
-- After a sequence of corrections inside the same session (don't wait for the end; capture while fresh).
+Only when the user invokes `/session-learnings`, at session end or mid-session after a run of corrections.
 
 ## Inputs to scan
 
