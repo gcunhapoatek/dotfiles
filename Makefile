@@ -102,8 +102,8 @@ check: ## Dry-run stow + check Brewfile dependencies
 		|| { printf "  $(FAIL) aerospace.toml and sketchybar workspaces.sh differ\n"; exit 1; }
 	$(call banner,Agent skills)
 	@$(DOTFILES_DIR)/scripts/agent-skills.sh check \
-		&& printf "  $(OK) installed agent skills match scripts/agent-skills.txt\n" \
-		|| printf "  $(YELLOW)!$(C_RESET) agent skills differ — run $(C_BOLD)make skills$(C_RESET) or update the manifest\n"
+		&& printf "  $(OK) every locked agent skill is installed\n" \
+		|| printf "  $(YELLOW)!$(C_RESET) locked agent skills missing — run $(C_BOLD)make skills$(C_RESET)\n"
 
 status: ## List discovered packages
 	$(call banner,Status)
@@ -124,7 +124,7 @@ clean: ## Unstow every package (removes all symlinks)
 		fi; \
 	done
 
-skills: ## Install third-party agent skills from scripts/agent-skills.txt (needs Node)
+skills: ## Install the third-party agent skills in the tracked skills lock (needs Node)
 	$(call banner,Agent skills)
 	@$(DOTFILES_DIR)/scripts/agent-skills.sh install \
 		&& printf "  $(OK) agent skills installed\n" \

@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# Third-party agent skills listed in scripts/agent-skills.txt.
-#   install  add each one globally for Claude Code via the `skills` CLI
-#   check    fail if the manifest and the global lock disagree
-# The skills CLI has no restore-from-global-lock command, hence the manifest.
+# Third-party agent skills recorded in the tracked global skills lock
+# (agents/.agents/.skill-lock.json, stowed to ~/.agents/.skill-lock.json).
+#   install  add every locked skill globally for Claude Code
+#   check    fail if a locked skill isn't installed in ~/.agents/skills/
+# The skills CLI only restores project locks (`skills install`), not the
+# global one, so this replays `skills add` per entry.
 
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MANIFEST="$DOTFILES_DIR/scripts/agent-skills.txt"
-LOCK="$HOME/.agents/.skill-lock.json"
+LOCK="$DOTFILES_DIR/agents/.agents/.skill-lock.json"
+SKILLS_DIR="$HOME/.agents/skills"
 
-entries() { grep -Ev '^[[:space:]]*(#|$)' "$MANIFEST"; }
+# "<source> <name>" per locked skill.
+entries() { jq -r '.skills | to_entries[] | "\(.value.source) \(.key)"' "$LOCK"; }
 
 install() {
   command -v npx >/dev/null || { echo "npx not found: install Node first" >&2; exit 1; }
@@ -22,15 +25,14 @@ install() {
 }
 
 check() {
-  [[ -f "$LOCK" ]] || { echo "no global skills lock at $LOCK" >&2; exit 1; }
-  local want have
-  want="$(entries | awk '{print $2}' | sort)"
-  have="$(jq -r '.skills | keys[]' "$LOCK" | sort)"
-  if [[ "$want" != "$have" ]]; then
-    echo "manifest vs installed (< manifest only, > installed only):" >&2
-    diff <(printf '%s\n' "$want") <(printf '%s\n' "$have") | grep '^[<>]' >&2 || true
-    exit 1
-  fi
+  local src name missing=0
+  while read -r src name; do
+    if [[ ! -f "$SKILLS_DIR/$name/SKILL.md" ]]; then
+      echo "missing: $name ($src)" >&2
+      missing=1
+    fi
+  done < <(entries)
+  return "$missing"
 }
 
 case "${1:-}" in

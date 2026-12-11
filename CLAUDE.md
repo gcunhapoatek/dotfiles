@@ -30,7 +30,7 @@ make restow         # Re-symlink every package (idempotent)
 make stow PKG=nvim  # Stow a single package
 make unstow PKG=nvim
 make check          # Dry-run: stow -n every package + brew bundle check + agent-skills check (no changes)
-make skills         # Install third-party agent skills from scripts/agent-skills.txt (needs Node)
+make skills         # Install the third-party agent skills in agents/.agents/.skill-lock.json (needs Node)
 make status         # Show discovered packages and target dir
 make clean          # Unstow everything (removes all managed symlinks)
 ```
@@ -76,7 +76,7 @@ A change is done when **all** of these hold:
 
 - `gh/hosts.yml` — contains auth tokens; only `config.yml` is stowed
 - `yazi/` — config being reworked, to be added back as a stow package when ready
-- Third-party agent skills — installed by the `skills` CLI into `~/.agents/skills/`. Only the list is tracked (`scripts/agent-skills.txt`); add new ones there and to the machine with `make skills`
+- Third-party agent skill contents — the `skills` CLI installs them into `~/.agents/skills/`. Only its global lock is tracked (`agents/.agents/.skill-lock.json`, stowed); `make skills` reinstalls everything in it
 
 ## Per-machine overrides
 
