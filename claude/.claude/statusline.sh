@@ -33,8 +33,17 @@ IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE R
 		.workspace.git_worktree // "",
 		(.cost.total_lines_added // 0),
 		(.cost.total_lines_removed // 0)
-	] | map(tostring) | join("")'
+	] | map(tostring) | join("")' 2>/dev/null
 )
+
+# Malformed or empty input leaves fields blank; keep the arithmetic below quiet.
+int_or_zero() { case "$1" in '' | *[!0-9]*) echo 0 ;; *) echo "$1" ;; esac; }
+IN_TOK=$(int_or_zero "${IN_TOK:-}")
+CTX_SIZE=$(int_or_zero "${CTX_SIZE:-}")
+DUR_MS=$(int_or_zero "${DUR_MS%.*}")
+LINES_ADD=$(int_or_zero "${LINES_ADD:-}")
+LINES_DEL=$(int_or_zero "${LINES_DEL:-}")
+: "${COST_USD:=0}" "${MODEL:=claude}" "${CWD:=}" "${SESSION_ID:=no-session}" "${RL5:=-1}" "${RL7:=-1}"
 
 DIR="${CWD##*/}"
 PCT_INT=0
@@ -49,19 +58,33 @@ if [ -f "$CACHE_FILE" ]; then
   [ $(($(date +%s) - mtime)) -le "$CACHE_TTL" ] && stale=0
 fi
 if [ "$stale" -eq 1 ]; then
-  BRANCH=""
-  STAGED=0
-  MODIFIED=0
-  UNTRACKED=0
-  if [ -n "$CWD" ] && git -C "$CWD" rev-parse --git-dir >/dev/null 2>&1; then
-    BRANCH=$(git -C "$CWD" branch --show-current 2>/dev/null)
-    # Detached HEAD (rebase, bisect, checked-out SHA) → fall back to short SHA.
-    [ -z "$BRANCH" ] && BRANCH=$(git -C "$CWD" rev-parse --short HEAD 2>/dev/null)
-    STAGED=$(git -C "$CWD" diff --cached --numstat 2>/dev/null | wc -l | tr -d ' ')
-    MODIFIED=$(git -C "$CWD" diff --numstat 2>/dev/null | wc -l | tr -d ' ')
-    UNTRACKED=$(git -C "$CWD" ls-files --others --exclude-standard 2>/dev/null | wc -l | tr -d ' ')
+  # One git call. --no-optional-locks: a status refresh must never take
+  # index.lock away from a git command running at the same time.
+  # porcelain v2: "1/2 XY …" changed (X staged, Y worktree), "u …" unmerged,
+  # "? path" untracked; detached HEAD falls back to the short commit id.
+  status_line=""
+  if [ -n "$CWD" ]; then
+    status_line=$(git -C "$CWD" --no-optional-locks status --porcelain=v2 --branch --untracked-files=all 2>/dev/null |
+      awk '
+        $1 == "#" && $2 == "branch.oid"  { oid = substr($3, 1, 7) }
+        $1 == "#" && $2 == "branch.head" { head = $3 }
+        $1 == "1" || $1 == "2" {
+          if (substr($2, 1, 1) != ".") staged++
+          if (substr($2, 2, 1) != ".") modified++
+        }
+        $1 == "u" { modified++ }
+        $1 == "?" { untracked++ }
+        END {
+          if (head == "") exit
+          if (head == "(detached)") head = oid
+          printf "%s\037%d\037%d\037%d", head, staged, modified, untracked
+        }')
   fi
-  printf '%s\x1f%s\x1f%s\x1f%s\n' "$BRANCH" "$STAGED" "$MODIFIED" "$UNTRACKED" >"$CACHE_FILE"
+  [ -n "$status_line" ] || status_line=$'\x1f0\x1f0\x1f0'
+  # Write then rename: Claude Code cancels an in-flight run when a new update
+  # arrives, which must not leave a truncated cache behind.
+  tmp_cache="${CACHE_FILE}.$$"
+  printf '%s\n' "$status_line" >"$tmp_cache" && mv -f "$tmp_cache" "$CACHE_FILE"
 fi
 IFS=$'\x1f' read -r BRANCH STAGED MODIFIED UNTRACKED <"$CACHE_FILE"
 : "${UNTRACKED:=0}"
