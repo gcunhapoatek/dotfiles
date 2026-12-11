@@ -25,6 +25,20 @@ How I work. Defaults for any project. Project-level rules override these.
 - **`TODO` / `FIXME` must name an owner or a removal condition** (e.g. `TODO(gabriel): remove after migration X`). No orphan TODOs.
 - **Prefer editing existing files to creating new ones.** Don't create README/docs/example files unless explicitly asked.
 
+## Writing for humans
+
+Applies to prose someone else will read: Slack messages, emails, PR/issue descriptions and review comments, design docs, READMEs and docs pages, commit bodies, code comments and docstrings. Not code, not fixed templates (handover, hook messages), not chat replies to me.
+
+- **Full skill** for Slack messages and emails (any length), PR/issue descriptions, design docs, docs pages, and any other prose over ~5 sentences: invoke the `no-ai-slop` skill before writing. Once per session is enough — it stays in context; don't re-invoke. Use it as a silent self-edit: draft, edit against its rules and `eval.md`, then output only the final text. Skip its "What changed" section and its questions unless the audience is genuinely unknown. A project's required format (e.g. "1–3 bullet summary + test plan") beats its formatting rules.
+- **Compact rules** for everything shorter (code comments, commit bodies, review comments):
+  - Lead with the point. No throat-clearing, no recap endings, no "it's worth noting".
+  - Concrete over abstract: names, numbers, `file:line`, the mechanism. Cut any sentence that would fit any project.
+  - Plain verbs (use, help, can, is). Never: delve, leverage, utilize, facilitate, robust, seamless, streamline, foster, empower, crucial, pivotal.
+  - No "not X, it's Y" contrasts, colon reveals ("The fix: …"), editorialising `-ing` tails ("…, highlighting X"), or lines telling the reader what matters.
+  - No em dashes. Bold and bullets only when the content is a list or the template asks.
+- **Slack:** draft only (a hook blocks direct sends). Match the reader: teammate = casual, no preamble; manager/leadership = outcome or ask in the first line, a few sentences. Hyperlink every ticket, PR, or doc mentioned (`[WIL-123](url)`), never a bare key or URL.
+- **Caveman mode**, when on, covers chat replies to me only — never the prose above.
+
 ## Scope discipline
 
 - Don't expand scope mid-task. Refactors, renames, dependency bumps, and style cleanups stay out of a feature/bug PR unless the user asked for them.

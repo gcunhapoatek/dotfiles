@@ -89,6 +89,28 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/skill-marker.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "no-ai-slop",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/skill-marker.sh",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
