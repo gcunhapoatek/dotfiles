@@ -17,7 +17,6 @@
 
 [fetch]
 	prune = true
-	fsckObjects = true
 	writeCommitGraph = true
 
 [push]
@@ -26,10 +25,10 @@
 	followTags = true
 
 [branch]
-	autosetupmerge = always
 	sort = -committerdate
 
 [rebase]
+	autoSquash = true
 	autoStash = true
 	updateRefs = true
 	missingCommitsCheck = error
@@ -64,9 +63,6 @@
 	ui = auto
 
 [transfer]
-	fsckObjects = true
-
-[receive]
 	fsckObjects = true
 
 [grep]
@@ -156,7 +152,6 @@
 	ci = commit
 	unstage = reset HEAD --
 	last = log -1 HEAD
-	visual = !gitk
 	logs = log --oneline --graph --decorate --all
 	lg = log --graph --abbrev-commit --pretty=format:'%C(auto)%h%d %s %C(dim)(%cr) <%an>'
 	staged = diff --staged
@@ -165,14 +160,12 @@
 	root = rev-parse --show-toplevel
 	amend = commit --amend --no-edit
 	undo = reset --soft HEAD~1
-	wip = commit -am "chore: wip"
 	fixup = commit --fixup
 	autosquash = rebase -i --autosquash --autostash
 	current = branch --show-current
 	untrack = rm --cached --
 	please = push --force-with-lease --force-if-includes
-	cleanup = "!git branch --merged | \
-		grep -v '^\\*' | \
-		sed 's/^..//' | \
-		grep -vE '^(main|master|develop)$' | \
-		xargs -n 1 git branch -d"
+	cleanup = "!git fetch --prune && \
+		git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | \
+		awk '/\\[gone\\]/ {print $1}' | \
+		xargs -n 1 git branch -D"
