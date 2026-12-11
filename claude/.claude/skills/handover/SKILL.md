@@ -70,7 +70,7 @@ last commit: <short sha + subject, or "-">
 ## Procedure
 
 1. Collect the header: `pwd`, `git rev-parse --abbrev-ref HEAD`, `git log -1 --format='%h %s'`, and `date -u +%Y-%m-%dT%H:%M:%SZ`.
-2. Collect touched files: `git status --short` for uncommitted work, plus `git diff --stat <sha>..HEAD` for work committed this session, where `<sha>` is the `last:` commit the SessionStart hook put in context (skip if absent).
+2. Collect touched files: `git status --short` for uncommitted work, plus `git diff --stat <sha>..HEAD` for work committed this session. `<sha>` is the parent of this session's first commit: take it from the commits made in the conversation, or from the `Recent commits` in the gitStatus snapshot at the top of the context. If neither survives (e.g. after compaction), run `git log --oneline -20` and pick this session's commits by subject. Skip the diff if nothing was committed.
 3. Collect from the conversation: goal, state, decisions, blockers, next step, dead ends.
 4. Print the block in one shot, per **Output**. Do not loop on the user for approvals — the user invoked this expecting the handover.
 
