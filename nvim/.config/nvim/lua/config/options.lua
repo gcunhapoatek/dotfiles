@@ -10,7 +10,6 @@ opt.signcolumn = "yes"
 opt.cursorline = true
 opt.scrolloff = 8
 opt.sidescrolloff = 8
-opt.termguicolors = true
 opt.showmode = false
 opt.laststatus = 3
 opt.pumheight = 10
@@ -74,7 +73,6 @@ opt.foldmethod = "expr"
 opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 opt.foldlevel = 99
 opt.foldlevelstart = 99
-opt.foldenable = true
 
 -- Per-project config: nvim 0.11+ prompts to trust .nvim.lua / .nvimrc / .exrc
 -- on first load and remembers the choice via :trust.
