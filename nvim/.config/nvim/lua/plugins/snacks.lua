@@ -45,9 +45,6 @@ return {
 		scroll = { enabled = true },
 		statuscolumn = { enabled = true },
 		words = { enabled = true },
-		scratch = {},
-		dim = {},
-		profiler = {},
 	},
 	keys = {
 		-- Explorer
