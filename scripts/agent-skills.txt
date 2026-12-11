@@ -1,0 +1,9 @@
+# Third-party agent skills, installed globally for Claude Code by
+# `make skills` (scripts/agent-skills.sh). One per line: <source> <skill-name>.
+# They live in ~/.agents/skills/ (symlinked into ~/.claude/skills/), outside
+# this repo; `skills update -g` keeps them current.
+vercel-labs/skills find-skills
+anthropics/skills frontend-design
+angular/angular angular-developer
+vercel-labs/agent-skills vercel-react-best-practices
+petergyang/no-ai-slop no-ai-slop

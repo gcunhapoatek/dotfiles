@@ -36,7 +36,7 @@ define count
 endef
 
 .DEFAULT_GOAL := help
-.PHONY: help install brew restow stow unstow check status clean sketchybar-icon-map
+.PHONY: help install brew restow stow unstow check status clean skills sketchybar-icon-map
 
 help: ## Show this help
 	@printf "$(C_BOLD)Usage:$(C_RESET) make $(C_BLUE)<target>$(C_RESET)\n\n$(C_BOLD)Targets:$(C_RESET)\n"
@@ -100,6 +100,10 @@ check: ## Dry-run stow + check Brewfile dependencies
 	@$(DOTFILES_DIR)/scripts/check-aerospace-workspaces.sh \
 		&& printf "  $(OK) aerospace persistent-workspaces match sketchybar pills\n" \
 		|| { printf "  $(FAIL) aerospace.toml and sketchybar workspaces.sh differ\n"; exit 1; }
+	$(call banner,Agent skills)
+	@$(DOTFILES_DIR)/scripts/agent-skills.sh check \
+		&& printf "  $(OK) installed agent skills match scripts/agent-skills.txt\n" \
+		|| printf "  $(YELLOW)!$(C_RESET) agent skills differ — run $(C_BOLD)make skills$(C_RESET) or update the manifest\n"
 
 status: ## List discovered packages
 	$(call banner,Status)
@@ -119,6 +123,12 @@ clean: ## Unstow every package (removes all symlinks)
 			printf "$(C_DIM)%s$(C_RESET)\n" "$$err" | sed 's/^/      /'; \
 		fi; \
 	done
+
+skills: ## Install third-party agent skills from scripts/agent-skills.txt (needs Node)
+	$(call banner,Agent skills)
+	@$(DOTFILES_DIR)/scripts/agent-skills.sh install \
+		&& printf "  $(OK) agent skills installed\n" \
+		|| { printf "  $(FAIL) skills install failed\n"; exit 1; }
 
 sketchybar-icon-map: ## Refresh sketchybar app-font icon map from latest upstream release
 	$(call banner,Refresh sketchybar icon map)

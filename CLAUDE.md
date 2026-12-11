@@ -29,7 +29,8 @@ make install        # Full bootstrap: brew bundle + restow every package
 make restow         # Re-symlink every package (idempotent)
 make stow PKG=nvim  # Stow a single package
 make unstow PKG=nvim
-make check          # Dry-run: stow -n every package + brew bundle check (no changes)
+make check          # Dry-run: stow -n every package + brew bundle check + agent-skills check (no changes)
+make skills         # Install third-party agent skills from scripts/agent-skills.txt (needs Node)
 make status         # Show discovered packages and target dir
 make clean          # Unstow everything (removes all managed symlinks)
 ```
@@ -60,7 +61,7 @@ A change is done when **all** of these hold:
 
 ## Repo expectations
 
-- **Branches:** `kebab-case`, type-prefixed (`feat/`, `fix/`, `chore/`, `refactor/`). `main` is protected — never force-push to it.
+- **Branches:** commit directly on local `main`; no feature branches in this repo. Never force-push `main`.
 - **Commits:** Conventional Commits (`feat(nvim): ...`). One logical change per commit. Subject ≤ 50 chars, imperative, lower-case, no trailing period.
 - **PR titles:** mirror the commit style. ≤ 70 chars. The PR body holds the detail.
 - **PR body:** 1–3 bullet summary of *what* and *why*, then a short test-plan checklist of what to verify after stowing.
@@ -75,6 +76,7 @@ A change is done when **all** of these hold:
 
 - `gh/hosts.yml` — contains auth tokens; only `config.yml` is stowed
 - `yazi/` — config being reworked, to be added back as a stow package when ready
+- Third-party agent skills — installed by the `skills` CLI into `~/.agents/skills/`. Only the list is tracked (`scripts/agent-skills.txt`); add new ones there and to the machine with `make skills`
 
 ## Per-machine overrides
 
