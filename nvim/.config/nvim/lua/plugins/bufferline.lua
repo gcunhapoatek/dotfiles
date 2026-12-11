@@ -43,11 +43,6 @@ return {
 						filetype = "snacks_layout_box",
 					},
 				},
-				---@param opts bufferline.IconFetcherOpts
-				get_element_icon = function(opts)
-					local icon, hl = require("mini.icons").get("filetype", opts.filetype)
-					return icon, hl
-				end,
 			},
 			highlights = require("catppuccin.special.bufferline").get_theme({
 				styles = { "italic", "bold" },
