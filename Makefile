@@ -36,7 +36,7 @@ define count
 endef
 
 .DEFAULT_GOAL := help
-.PHONY: help install brew restow stow unstow check status clean skills sketchybar-icon-map
+.PHONY: help install brew restow stow unstow check status clean skills skills-update sketchybar-icon-map
 
 help: ## Show this help
 	@printf "$(C_BOLD)Usage:$(C_RESET) make $(C_BLUE)<target>$(C_RESET)\n\n$(C_BOLD)Targets:$(C_RESET)\n"
@@ -129,6 +129,13 @@ skills: ## Install the third-party agent skills in the tracked skills lock (need
 	@$(DOTFILES_DIR)/scripts/agent-skills.sh install \
 		&& printf "  $(OK) agent skills installed\n" \
 		|| { printf "  $(FAIL) skills install failed\n"; exit 1; }
+
+skills-update: ## Update the third-party agent skills and the tracked lock (needs Node)
+	$(call banner,Agent skills update)
+	@command -v npx >/dev/null || { printf "  $(FAIL) npx not found: install Node first\n"; exit 1; }
+	@npx -y skills update -g \
+		&& printf "  $(OK) agent skills updated — commit agents/.agents/.skill-lock.json if it changed\n" \
+		|| { printf "  $(FAIL) skills update failed\n"; exit 1; }
 
 sketchybar-icon-map: ## Refresh sketchybar app-font icon map from latest upstream release
 	$(call banner,Refresh sketchybar icon map)

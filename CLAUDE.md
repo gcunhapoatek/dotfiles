@@ -31,6 +31,7 @@ make stow PKG=nvim  # Stow a single package
 make unstow PKG=nvim
 make check          # Dry-run: stow -n every package + brew bundle check + agent-skills check (no changes)
 make skills         # Install the third-party agent skills in agents/.agents/.skill-lock.json (needs Node)
+make skills-update  # Update them (`skills update -g`); commit the lock diff it leaves
 make status         # Show discovered packages and target dir
 make clean          # Unstow everything (removes all managed symlinks)
 ```
