@@ -13,10 +13,10 @@
 #   - curl/wget piped (directly or through other pipe stages, via sudo/env or
 #     an absolute path), process-substituted, or `$(…)`-substituted into a
 #     shell interpreter (`bash -c "$(curl …)"`)
-#   - `git commit` / `gh` in a call that sandbox.excludedCommands won't match:
-#     chained with other commands, with a file redirect or heredoc, or
-#     `git <options> commit` (the exclusion only applies when the whole call
-#     matches its pattern, so these run sandboxed and GPG signing or gh fails)
+#   - `gh` in a call that sandbox.excludedCommands won't match: chained with
+#     other commands, or with a file redirect or heredoc (the exclusion only
+#     applies when the whole call matches `gh *`; sandboxed gh fails TLS
+#     verification and can't read its config)
 # Exits 2 (blocks tool call) and prints reason on stderr.
 #
 # Backslash-newline continuations are joined first. Checks then run against a
@@ -243,11 +243,11 @@ while IFS= read -r seg; do
   done
 done <<<"$segments"
 
-# --- Sandbox-excluded commands must run alone -------------------------------
-# `git commit *` and `gh *` are in sandbox.excludedCommands, which applies only
-# when the whole call matches: `git add x && git commit …`, `cd … && gh …`, a
-# pipe, a $(…) substitution, a file redirect or a heredoc all keep the call
-# sandboxed. Skipped when the call already opts out of the sandbox.
+# --- gh must run alone ------------------------------------------------------
+# `gh *` is in sandbox.excludedCommands, which applies only when the whole call
+# matches: `cd … && gh …`, a pipe, a $(…) substitution, a file redirect or a
+# heredoc all keep the call sandboxed. Skipped when the call already opts out
+# of the sandbox.
 
 sandbox_off="$(printf '%s' "$payload" | jq -r '.tool_input.dangerouslyDisableSandbox // false')"
 if [[ "$sandbox_off" != true ]]; then
@@ -274,8 +274,7 @@ if [[ "$sandbox_off" != true ]]; then
   [[ "$strict" == *[\<\>]* ]] && redirect=1
 
   count=0
-  excluded=""
-  git_opts=0
+  has_gh=0
   while IFS= read -r seg; do
     [[ -z "${seg//[[:space:]]/}" ]] && continue
     count=$((count + 1))
@@ -289,33 +288,12 @@ if [[ "$sandbox_off" != true ]]; then
       esac
     done
     case "${toks[$k]:-}" in
-    gh | */gh) excluded="gh" ;;
-    git | */git)
-      j=$((k + 1))
-      while [[ "${toks[$j]:-}" == -* ]]; do
-        case "${toks[$j]}" in
-        -C | -c) j=$((j + 2)) ;;
-        *) j=$((j + 1)) ;;
-        esac
-      done
-      if [[ "${toks[$j]:-}" == commit ]]; then
-        excluded="git commit"
-        [[ $j -gt $((k + 1)) ]] && git_opts=1
-      fi
-      ;;
+    gh | */gh) has_gh=1 ;;
     esac
   done <<<"$strict"
 
-  if [[ $git_opts -eq 1 ]]; then
-    block "\`git <options> commit\` doesn't match sandbox.excludedCommands (\"git commit *\"), so it runs sandboxed and GPG signing fails. cd to the repo in an earlier call, then run plain \`git commit\`."
-  fi
-
-  if [[ -n "$excluded" && ($count -gt 1 || $redirect -eq 1) ]]; then
-    case "$excluded" in
-    gh) hint="filter output with --jq/--template instead of a pipe, and write a --body-file in an earlier call instead of a heredoc or redirect" ;;
-    *) hint="stage or cd in an earlier call, and pass the message with repeated -m flags instead of \$(...), a heredoc or a redirect" ;;
-    esac
-    block "\`$excluded\` chained with other commands, a redirect or a heredoc stays sandboxed (excludedCommands needs the whole call to match), so GPG/gh credentials are unreachable. Run it as its own Bash call: ${hint}."
+  if [[ $has_gh -eq 1 && ($count -gt 1 || $redirect -eq 1) ]]; then
+    block "\`gh\` chained with other commands, a redirect or a heredoc stays sandboxed (excludedCommands needs the whole call to match \`gh *\`), where gh fails TLS verification and can't read its config. Run it as its own Bash call: cd in an earlier call, filter output with --jq/--template instead of a pipe, and write a --body-file in an earlier call instead of a heredoc or redirect."
   fi
 fi
 

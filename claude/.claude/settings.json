@@ -136,16 +136,27 @@
   },
   "sandbox": {
     "enabled": true,
+    "failIfUnavailable": true,
     "filesystem": {
       "denyRead": [
-        "~/.ssh",
-        "~/.aws",
         "~/.config/gh"
+      ],
+      "allowRead": [
+        "~/.gnupg/gpg.conf",
+        "~/.gnupg/common.conf",
+        "~/.gnupg/pubring.kbx",
+        "~/.gnupg/S.gpg-agent",
+        "~/.gnupg/S.keyboxd"
+      ]
+    },
+    "network": {
+      "allowUnixSockets": [
+        "~/.gnupg/S.gpg-agent",
+        "~/.gnupg/S.keyboxd"
       ]
     },
     "excludedCommands": [
-      "gh *",
-      "git commit *"
+      "gh *"
     ]
   },
   "cleanupPeriodDays": 14,

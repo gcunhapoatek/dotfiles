@@ -38,6 +38,9 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 export MANPAGER="bat -plman"
 export GPG_TTY=$TTY
+# Start gpg-agent outside any sandbox: Claude Code's sandboxed `git commit`
+# can reach the agent socket but can't spawn the agent itself.
+gpgconf --launch gpg-agent
 
 # --- fzf ---------------------------------------------------------------------
 
