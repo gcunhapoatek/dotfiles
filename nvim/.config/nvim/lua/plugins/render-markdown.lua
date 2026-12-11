@@ -14,7 +14,6 @@ return {
 	---@module 'render-markdown'
 	---@type render.md.UserConfig
 	opts = {
-		file_types = { "markdown" },
 		completions = { lsp = { enabled = true } },
 		code = {
 			sign = false,
@@ -26,7 +25,6 @@ return {
 			icons = { "󰉫 ", "󰉬 ", "󰉭 ", "󰉮 ", "󰉯 ", "󰉰 " },
 		},
 		checkbox = {
-			enabled = true,
 			unchecked = { icon = "󰄱 " },
 			checked = { icon = "󰱒 " },
 		},
