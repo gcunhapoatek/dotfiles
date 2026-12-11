@@ -1,42 +1,38 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "env": {
     "PAGER": "cat",
     "GIT_PAGER": "cat",
     "LESS": "-FRX",
     "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
-    "CAVEMAN_DEFAULT_MODE": "off"
+    "CAVEMAN_DEFAULT_MODE": "off",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "core.fsmonitor",
+    "GIT_CONFIG_VALUE_0": "false"
   },
   "permissions": {
     "allow": [
-      "Bash(file:*)",
-      "Bash(tree:*)",
-      "Bash(jq:*)",
-      "Bash(rg:*)",
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git show:*)",
-      "Bash(git branch)",
-      "Bash(git branch -a)",
-      "Bash(git branch -vv)",
-      "Bash(git branch --list *)",
-      "Bash(git branch --show-current)",
-      "Bash(git remote)",
-      "Bash(git remote -v)",
-      "Bash(git rev-parse:*)",
-      "Bash(git blame:*)",
-      "Bash(git stash list:*)"
+      "Bash(tree *)",
+      "Bash(jq *)",
+      "Bash(rg *)"
     ],
     "ask": [
-      "Bash(rg *--pre*)"
+      "Bash(rg *--pre*)",
+      "Bash(gh alias *)",
+      "Bash(gh extension *)"
     ],
     "deny": [
-      "Bash(sudo:*)",
+      "Bash(sudo *)",
       "Bash(chmod *777*)",
-      "Bash(eval:*)",
+      "Bash(eval *)",
       "Read(~/.ssh/**)",
       "Read(~/.gnupg/**)",
-      "Read(~/.aws/credentials*)",
+      "Read(~/.aws/**)",
+      "Read(~/.okta/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.vault-token)",
+      "Read(~/.terraform.d/credentials.tfrc.json)",
       "Read(~/.zshrc.local)",
       "Read(~/.zprofile.local)",
       "Read(//**/.env)",
