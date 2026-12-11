@@ -1,27 +1,32 @@
 #!/usr/bin/env bash
-# Global PreToolUse hook (matcher: Bash). Blocks:
+# Global PreToolUse hook (matcher: Bash|Monitor). Blocks:
 #   - rm with recursive + force flags whose target IS root or home
-#     (/, /*, ~, ~/*, $HOME, the literal home path) — not paths under them
+#     (/, /*, /., ~, ~/*, $HOME, ${HOME:?}, the literal home path) — not paths
+#     under them; `\rm` and `/bin/rm` count as rm
 #   - classic fork bomb
-#   - mkfs invocations
-#   - dd writing to /dev
+#   - disk formatting/wiping: mkfs*, newfs_*, diskutil erase*/zeroDisk/
+#     secureErase/partitionDisk, dd writing to a device node other than
+#     /dev/null, /dev/zero, /dev/std* or /dev/fd/*
 #   - force-push to protected branches (main/master/release/prod[uction]),
 #     including a bare `git push -f` while one of them is checked out
 #   - deleting a protected branch via push (`--delete`/`-d`, `:branch`)
-#   - curl/wget piped, process-substituted, or `$(…)`-substituted into a
+#   - curl/wget piped (directly or through other pipe stages, via sudo/env or
+#     an absolute path), process-substituted, or `$(…)`-substituted into a
 #     shell interpreter (`bash -c "$(curl …)"`)
-#   - `git commit` / `gh` chained with other commands in a sandboxed call, and
-#     `git <options> commit` (sandbox.excludedCommands only matches when every
-#     command in the call matches its pattern, so either form runs sandboxed
-#     and GPG signing fails)
+#   - `git commit` / `gh` in a call that sandbox.excludedCommands won't match:
+#     chained with other commands, with a file redirect or heredoc, or
+#     `git <options> commit` (the exclusion only applies when the whole call
+#     matches its pattern, so these run sandboxed and GPG signing or gh fails)
 # Exits 2 (blocks tool call) and prints reason on stderr.
 #
-# Checks run against a sanitized copy of the command with heredoc bodies
-# stripped, so dangerous tokens inside commit messages or other `<<EOF` data
-# don't false-positive. Quotes are removed but quoted strings are kept, so
-# `bash -c "rm -rf /"` is still caught. The rm and git push checks run per
-# simple command (split on ; && || | & newlines and subshell delimiters) so
-# flags from one command don't leak into another.
+# Backslash-newline continuations are joined first. Checks then run against a
+# copy of the command with heredoc bodies stripped, so dangerous tokens inside
+# commit messages or other `<<EOF` data don't false-positive — unless the
+# heredoc feeds a shell interpreter, in which case the body is the script and
+# is scanned. Quotes are removed but quoted strings are kept, so
+# `bash -c "rm -rf /"` is still caught. The rm, dd, disk and git push checks
+# run per simple command (split on ; && || | & newlines and subshell
+# delimiters) so flags from one command don't leak into another.
 #
 # Must stay bash 3.2 compatible: macOS /bin/bash is what `env bash` resolves to.
 
@@ -31,11 +36,22 @@ payload="$(cat)"
 cmd="$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')"
 [[ -z "$cmd" ]] && exit 0
 
-# Strip heredoc bodies (<<DELIM ... DELIM, including <<'DELIM', <<"DELIM",
-# and <<-DELIM with tab-indented terminators).
-scan="$(printf '%s' "$cmd" | perl -0777 -pe '
-  s/<<-?\s*([\x27"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(\n|\z)//smg;
-' 2>/dev/null)" || scan="$cmd"
+shells='(sh|bash|zsh|ksh|fish|dash)'
+
+# Join backslash-newline continuations so `rm -rf \⏎ ~` reads as one command.
+joined="$(printf '%s' "$cmd" | perl -0777 -pe 's/\\\n//g')"
+
+# A heredoc fed to a shell (`bash <<EOF`, `<<EOF … | sh`) carries the script
+# itself, so keep its body. Otherwise strip heredoc bodies (<<DELIM … DELIM,
+# including <<'DELIM', <<"DELIM", and <<-DELIM with tab-indented terminators).
+heredoc_to_shell_re="(^|[[:space:];&|(/])${shells}([[:space:]][^|;&]*)?<<|<<-?[[:space:]]*[\"']?[[:alnum:]_]+[\"']?[^|]*\|[[:space:]]*([^|[:space:]]*/)?${shells}([[:space:]]|$)"
+if grep -Eq "$heredoc_to_shell_re" <<<"$joined"; then
+  scan="$joined"
+else
+  scan="$(printf '%s' "$joined" | perl -0777 -pe '
+    s/<<-?\s*([\x27"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(\n|\z)//smg;
+  ' 2>/dev/null)" || scan="$joined"
+fi
 
 block() {
   printf 'Blocked by ~/.claude/hooks/pre-tool-use.sh: %s\n' "$1" >&2
@@ -48,40 +64,40 @@ lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 home_lc="$(lower "${HOME%/}")"
 
 # --- Whole-command checks ---------------------------------------------------
+# Here-strings, not `printf | grep -q`: under pipefail, grep exiting on the
+# first match SIGPIPEs printf on large input and the `if` reads as no match.
 
-if printf '%s' "$scan" | grep -Eq ':[[:space:]]*\(\)[[:space:]]*\{[[:space:]]*:[[:space:]]*\|[[:space:]]*:[[:space:]]*&[[:space:]]*\}[[:space:]]*;[[:space:]]*:'; then
+if grep -Eq ':[[:space:]]*\(\)[[:space:]]*\{[[:space:]]*:[[:space:]]*\|[[:space:]]*:[[:space:]]*&[[:space:]]*\}[[:space:]]*;[[:space:]]*:' <<<"$scan"; then
   block "fork bomb pattern detected"
 fi
 
-if printf '%s' "$scan" | grep -Eq '(^|[[:space:]])mkfs([[:space:]]|\.)'; then
-  block "mkfs invocation"
-fi
-
-if printf '%s' "$scan" | grep -Eq 'dd[[:space:]]+if=.*[[:space:]]+of=/dev/'; then
-  block "dd writing to a device node"
-fi
-
-shells='(sh|bash|zsh|ksh|fish|dash)'
-if printf '%s' "$scan" | grep -Eq "(curl|wget)[[:space:]][^|]*\|[[:space:]]*(sudo[[:space:]]+)?${shells}([[:space:]]|\$|-)"; then
+# curl/wget, then any pipe stages, then a shell — optionally behind sudo/env
+# (with their flags) or an absolute path.
+fetch='(curl|wget)[[:space:]][^|;&]*(\|[^|;&]+)*'
+shell_cmd="((sudo|env)([[:space:]]+-[^[:space:]|]*)*[[:space:]]+)?([^|[:space:]]*/)?${shells}"
+if grep -Eq "${fetch}\|[[:space:]]*${shell_cmd}([[:space:]]|\$|-)" <<<"$scan"; then
   block "curl/wget piped into a shell interpreter"
 fi
-if printf '%s' "$scan" | grep -Eq "(^|[[:space:]])(${shells}|source|\.)[[:space:]]+<\([[:space:]]*(curl|wget)[[:space:]]"; then
+if grep -Eq "(^|[[:space:]])(${shells}|source|\.)[[:space:]]+<\([[:space:]]*(curl|wget)[[:space:]]" <<<"$scan"; then
   block "curl/wget process-substituted into a shell interpreter"
 fi
 # shellcheck disable=SC2016 # matching a literal $( or backtick
 subst_re='(\$\(|`)[[:space:]]*(curl|wget)[[:space:]]'
-if printf '%s' "$scan" | grep -Eq "(^|[[:space:]/])${shells}[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*-[[:alnum:]]*c[[:space:]]+[\"']?${subst_re}"; then
+if grep -Eq "(^|[[:space:]/])${shells}[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*-[[:alnum:]]*c[[:space:]]+[\"']?${subst_re}" <<<"$scan"; then
   block "curl/wget output run by a shell via -c \"\$(…)\""
 fi
 
 # --- Per-command checks -----------------------------------------------------
 
 # True when an rm operand names root or home itself (optionally with a
-# trailing / or /*), not something beneath it.
+# trailing /, /. or /*), not something beneath it.
 is_root_or_home() {
   local t="$1"
   t="${t%/\*}"
-  while [[ "$t" == */ && "$t" != "/" ]]; do t="${t%/}"; done
+  while [[ "$t" != "/" && ("$t" == */ || "$t" == */.) ]]; do
+    t="${t%/}"
+    t="${t%/.}"
+  done
   # shellcheck disable=SC2016 # matching the literal, unexpanded token
   case "$t" in
   "" | / | "~" | '$HOME') return 0 ;;
@@ -112,6 +128,22 @@ check_rm() {
   fi
 }
 
+check_dd() {
+  local tok
+  for tok in "$@"; do
+    case "$tok" in
+    of=/dev/null | of=/dev/zero | of=/dev/stdout | of=/dev/stderr | of=/dev/fd/*) ;;
+    of=/dev/*) block "dd writing to a device node" ;;
+    esac
+  done
+}
+
+check_diskutil() {
+  case "$(lower "${1:-}")" in
+  erase* | zerodisk | secureerase | partitiondisk) block "diskutil ${1} wipes a disk or volume" ;;
+  esac
+}
+
 is_protected() {
   local ref="${1#+}"
   ref="${ref#refs/heads/}"
@@ -130,7 +162,7 @@ check_push() {
       continue
     fi
     case "$tok" in
-    -f | --force | --force-with-lease* | --force-if-includes) force=1 ;;
+    -f | --force | --force-with-lease*) force=1 ;;
     --all | --mirror) all=1 ;;
     -d | --delete) delete=1 ;;
     -o | --push-option | --repo | --receive-pack | --exec) skip=1 ;;
@@ -168,9 +200,9 @@ check_push() {
   return 0
 }
 
-# Quotes removed, ${VAR} → $VAR (so braces can delimit groups), then one
-# simple command per line.
-segments="$(printf '%s' "$scan" | tr -d "\"'" | perl -pe 's/\$\{(\w+)\}/\$$1/g; s/\|\||&&|[;|&(){}`]|\$\(/\n/g')"
+# Quotes removed, ${VAR}/${VAR:?…}/${VAR:-…} → $VAR (so braces can delimit
+# groups), then one simple command per line.
+segments="$(printf '%s' "$scan" | tr -d "\"'" | perl -pe 's/\$\{(\w+)(?::?[-?=+][^}]*)?\}/\$$1/g; s/\|\||&&|[;|&(){}`]|\$\(/\n/g')"
 
 while IFS= read -r seg; do
   [[ -z "${seg//[[:space:]]/}" ]] && continue
@@ -178,11 +210,16 @@ while IFS= read -r seg; do
   n=${#toks[@]}
   i=0
   while [[ $i -lt $n ]]; do
-    word="${toks[$i]##*/}"
+    # `\rm` bypasses aliases; `/bin/rm` is still rm.
+    word="${toks[$i]#\\}"
+    word="${word##*/}"
     rest=("${toks[@]:$((i + 1))}")
-    if [[ "$word" == rm ]]; then
-      [[ ${#rest[@]} -gt 0 ]] && check_rm "${rest[@]}"
-    elif [[ "$word" == git ]]; then
+    case "$word" in
+    rm) [[ ${#rest[@]} -gt 0 ]] && check_rm "${rest[@]}" ;;
+    dd) [[ ${#rest[@]} -gt 0 ]] && check_dd "${rest[@]}" ;;
+    diskutil) [[ ${#rest[@]} -gt 0 ]] && check_diskutil "${rest[@]}" ;;
+    mkfs | mkfs.* | newfs_*) block "$word formats a filesystem" ;;
+    git)
       # Skip git's own options (-C dir, -c k=v, --no-pager, ...) to find the subcommand.
       j=$((i + 1))
       while [[ $j -lt $n ]]; do
@@ -200,7 +237,8 @@ while IFS= read -r seg; do
           check_push
         fi
       fi
-    fi
+      ;;
+    esac
     i=$((i + 1))
   done
 done <<<"$segments"
@@ -208,15 +246,16 @@ done <<<"$segments"
 # --- Sandbox-excluded commands must run alone -------------------------------
 # `git commit *` and `gh *` are in sandbox.excludedCommands, which applies only
 # when the whole call matches: `git add x && git commit …`, `cd … && gh …`, a
-# pipe, or a $(…) substitution all keep the call sandboxed. Skipped when the
-# call already opts out of the sandbox.
+# pipe, a $(…) substitution, a file redirect or a heredoc all keep the call
+# sandboxed. Skipped when the call already opts out of the sandbox.
 
 sandbox_off="$(printf '%s' "$payload" | jq -r '.tool_input.dangerouslyDisableSandbox // false')"
 if [[ "$sandbox_off" != true ]]; then
   # Unlike $segments, blank quoted strings first so `-m "fix(scope): a && b"`
   # stays one command; a quoted $(…) or backtick still counts as a command.
-  # Redirections like 2>&1 and &> are not separators.
-  strict="$(printf '%s' "$scan" | perl -0777 -ne '
+  # fd duplications like 2>&1 become "R"; any other < or > left over is a
+  # redirection (including &> and heredocs).
+  strict="$(printf '%s' "$joined" | perl -0777 -ne '
     my ($s, $o) = ($_, "");
     while (length $s) {
       if    ($s =~ s/^\x27[^\x27]*\x27//)          { $o .= "Q" }
@@ -224,10 +263,15 @@ if [[ "$sandbox_off" != true ]]; then
       elsif ($s =~ s/^\\.//s)                      { $o .= "E" }
       else  { $s =~ s/^(.)//s; $o .= $1 }
     }
-    $o =~ s/[0-9]*[<>]&[0-9-]*|&>>?/ R /g;
+    $o =~ s/[0-9]*[<>]&[0-9]*-?(?![\w\/.~\$])/ R /g;
+    # Cut each heredoc at its operator: the body is data, not commands.
+    $o =~ s/<<.*//s and $o .= " < ";
     $o =~ s/\|\||&&|\|&|[;|&(){}`\n]|\$\(/\n/g;
     print $o;
   ')"
+
+  redirect=0
+  [[ "$strict" == *[\<\>]* ]] && redirect=1
 
   count=0
   excluded=""
@@ -266,8 +310,12 @@ if [[ "$sandbox_off" != true ]]; then
     block "\`git <options> commit\` doesn't match sandbox.excludedCommands (\"git commit *\"), so it runs sandboxed and GPG signing fails. cd to the repo in an earlier call, then run plain \`git commit\`."
   fi
 
-  if [[ -n "$excluded" && $count -gt 1 ]]; then
-    block "\`$excluded\` chained with other commands stays sandboxed (excludedCommands needs the whole call to match), so GPG/gh credentials are unreachable. Run it as its own Bash call: stage or cd in an earlier call, and pass the message with repeated -m flags instead of \$(...)."
+  if [[ -n "$excluded" && ($count -gt 1 || $redirect -eq 1) ]]; then
+    case "$excluded" in
+    gh) hint="filter output with --jq/--template instead of a pipe, and write a --body-file in an earlier call instead of a heredoc or redirect" ;;
+    *) hint="stage or cd in an earlier call, and pass the message with repeated -m flags instead of \$(...), a heredoc or a redirect" ;;
+    esac
+    block "\`$excluded\` chained with other commands, a redirect or a heredoc stays sandboxed (excludedCommands needs the whole call to match), so GPG/gh credentials are unreachable. Run it as its own Bash call: ${hint}."
   fi
 fi
 
