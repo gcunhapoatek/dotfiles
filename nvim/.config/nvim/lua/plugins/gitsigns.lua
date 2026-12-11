@@ -23,7 +23,7 @@ return {
 		on_attach = function(buf)
 			local gs = require("gitsigns")
 			local function map(mode, lhs, rhs, desc)
-				vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc, silent = true })
+				vim.keymap.set(mode, lhs, rhs, { buf = buf, desc = desc, silent = true })
 			end
 
 			-- Hunk navigation. No diff-mode fallback: `]h`/`[h` have no native

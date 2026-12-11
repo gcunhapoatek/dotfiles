@@ -228,7 +228,7 @@ return {
 					local buf = args.buf
 					local client = vim.lsp.get_client_by_id(args.data.client_id)
 					local function map(mode, lhs, rhs, desc, opts)
-						opts = vim.tbl_extend("force", { buffer = buf, desc = desc, silent = true }, opts or {})
+						opts = vim.tbl_extend("force", { buf = buf, desc = desc, silent = true }, opts or {})
 						vim.keymap.set(mode, lhs, rhs, opts)
 					end
 
@@ -270,7 +270,7 @@ return {
 					if client and client.name == "eslint" then
 						vim.api.nvim_create_autocmd("BufWritePre", {
 							group = vim.api.nvim_create_augroup("user_eslint_fix_" .. buf, { clear = true }),
-							buffer = buf,
+							buf = buf,
 							command = "LspEslintFixAll",
 						})
 					end
