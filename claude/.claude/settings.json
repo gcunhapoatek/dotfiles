@@ -15,7 +15,11 @@
     "allow": [
       "Bash(tree *)",
       "Bash(jq *)",
-      "Bash(rg *)"
+      "Bash(rg *)",
+      "WebFetch(domain:code.claude.com)",
+      "WebFetch(domain:docs.anthropic.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)"
     ],
     "deny": [
       "Bash(sudo *)",
@@ -166,6 +170,14 @@
       ]
     },
     "network": {
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.githubusercontent.com",
+        "registry.npmjs.org",
+        "code.claude.com",
+        "docs.anthropic.com"
+      ],
       "allowUnixSockets": [
         "~/.gnupg/S.gpg-agent",
         "~/.gnupg/S.keyboxd"
