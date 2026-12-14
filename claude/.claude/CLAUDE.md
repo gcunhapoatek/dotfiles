@@ -17,7 +17,7 @@ How I work. Defaults for any project. Project-level rules override these.
 - Explicit types at module/public boundaries; let inference handle locals.
 - No dead code, no commented-out blocks. If it's not running, delete it.
 - Comments explain *why*, not *what*. Well-named identifiers do the rest.
-- **Ticket/issue/doc references in code (and field/API descriptions) only when they carry weight.** Reserve a ticket key, doc link, or spec section for a genuinely non-obvious or critical decision — where the comment captures the *why* and *where it came from* (e.g. a deliberate divergence from spec or legacy, an unintuitive workaround). Never use them as decoration: don't prefix every new field, type, or test with the ticket that happened to introduce it — the code already lives in that branch/PR. Default to no reference; add one only when a future reader would otherwise be unable to reconstruct the reasoning.
+- **Ticket/issue/doc references in code only when they carry weight.** Reference a ticket, doc or spec only when it records the why and origin of a non-obvious decision (a divergence from spec, an unintuitive workaround); never as decoration on every new field, type or test.
 - **No WIP merges.** If a change requires follow-up, either scope it down to something shippable or open a tracking issue. Don't leave half-finished code in a merged branch.
 - **No backwards-compat shims for code that hasn't shipped or has no real consumers.** Don't add compat for hypothetical callers.
 - **`TODO` / `FIXME` must name an owner or a removal condition** (e.g. `TODO(gabriel): remove after migration X`). No orphan TODOs.
@@ -44,27 +44,23 @@ How I work. Defaults for any project. Project-level rules override these.
 
 - Fail loud locally, recover at system boundaries (user input, external APIs, IPC).
 - No swallowed errors. No `catch (e) {}`-style blocks without a stated reason.
-- Validate untrusted input at the boundary; trust internal callers.
 - Surface the original error context — don't replace it with a generic message.
 
 ## Security defaults
 
 - Never commit secrets. Use the project's secret manager / env vars; if none exists, ask before introducing one.
-- Treat all external input as hostile until validated. Prefer parameterized queries, structured serializers, allowlists over denylists.
+- Treat all external input as hostile until validated at the boundary; trust internal callers. Prefer parameterized queries, structured serializers, allowlists over denylists.
 - Apply least privilege to tokens, service accounts, and file permissions.
 - Don't disable safety mechanisms (signature verification, hook execution, lint rules) without a written reason.
 
 ## Dependency hygiene
 
-- Prefer the standard library and existing project dependencies before adding new ones.
-- Justify every new dependency: what it provides, why it's worth the supply-chain and maintenance cost.
-- Pin versions in lockfiles. Avoid floating ranges in production manifests.
-- Prefer well-maintained, widely-used packages over novel single-maintainer ones.
+- Prefer the standard library and existing project dependencies before adding new ones; justify every new dependency (what it provides, why it's worth the supply-chain and maintenance cost).
+- Pin versions in lockfiles, no floating ranges in production manifests. Prefer well-maintained, widely-used packages over novel single-maintainer ones.
 
 ## Performance discipline
 
 - Measure before optimizing. Profile, don't guess.
-- Premature optimization is a style smell — clarity wins until a measurement says otherwise.
 - Note the hot path with a comment if you intentionally trade clarity for speed.
 - Avoid quadratic blowups, N+1 queries, and unbounded buffers in code that handles untrusted volume.
 
