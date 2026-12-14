@@ -59,7 +59,7 @@ Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 
 | Package | Stowed to | Contents |
 | --- | --- | --- |
-| `aerospace` | `~/.config/aerospace/` | AeroSpace tiling window manager |
+| `aerospace` | `~/.config/aerospace/` | AeroSpace tiling window manager; launches JankyBorders (`borders`) and SketchyBar's event bridge at startup |
 | `agents` | `~/.agents/` | Lock file for third-party agent skills (see [`make skills`](#commands)) |
 | `bat` | `~/.config/bat/` | `bat` config |
 | `btop` | `~/.config/btop/` | `btop` config and themes |
