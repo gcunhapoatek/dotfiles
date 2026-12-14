@@ -134,6 +134,11 @@ on-mode-changed = []
     alt-slash = 'layout tiles horizontal vertical'
     alt-comma = 'layout accordion horizontal vertical'
 
+    # Ghostty's window-decoration = none disables native fullscreen; use AeroSpace's.
+    # Keeps outer gaps so sketchybar stays visible.
+    # See: https://nikitabobko.github.io/AeroSpace/commands#fullscreen
+    alt-enter = 'fullscreen'
+
     # See: https://nikitabobko.github.io/AeroSpace/commands#focus
     alt-h = 'focus left'
     alt-j = 'focus down'
