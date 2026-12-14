@@ -42,7 +42,7 @@ Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 | `make install` | Bootstrap: `brew bundle` + restow everything |
 | `make restow` | Re-symlink every package (idempotent) |
 | `make stow PKG=nvim` / `make unstow PKG=nvim` | One package |
-| `make check` | Dry-run stow + `brew bundle check` |
+| `make check` | Dry-run stow + `brew bundle check` + Claude config and hook tests |
 | `make clean` | Unstow every package |
 
 ## Per-machine overrides (`*.local`)

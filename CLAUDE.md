@@ -29,7 +29,7 @@ make install        # Full bootstrap: brew bundle + restow every package
 make restow         # Re-symlink every package (idempotent)
 make stow PKG=nvim  # Stow a single package
 make unstow PKG=nvim
-make check          # Dry-run: stow -n every package + brew bundle check + agent-skills check (no changes)
+make check          # Dry-run: stow -n every package + brew bundle check + Claude config check + agent-skills check (no changes)
 make skills         # Install the third-party agent skills in agents/.agents/.skill-lock.json (needs Node)
 make skills-update  # Update them (`skills update -g`); commit the lock diff it leaves
 make status         # Show discovered packages and target dir
@@ -41,13 +41,14 @@ Per-file validation (run these on touched files before considering a change done
 | Touched file kind            | Validation                                       |
 | ---------------------------- | ------------------------------------------------ |
 | Bash script (`*.sh`)         | `bash -n <file>`                                 |
-| Lua under `nvim/`            | `stylua <file>` (formats; exits non-zero on diff) |
+| Lua under `nvim/`            | `stylua --check <file>` (exits non-zero on diff; drop `--check` to format) |
 | `Brewfile`                   | `brew bundle check --file=Brewfile`              |
 | JSON config                  | `jq empty <file>`                                |
+| `claude/.claude/` hooks, statusline, skills | `scripts/check-claude-config.sh` (runs `scripts/test-claude-hooks.sh`) |
 | `aerospace.toml`             | `aerospace reload-config` (when AeroSpace running)|
 | `zsh/.zshrc`, `zsh/.zprofile`| `zsh -n <file>`                                  |
 
-There is no traditional test suite; the table above is the validation matrix.
+There is no traditional test suite besides the hook regression tests (`scripts/test-claude-hooks.sh`); the table above is the validation matrix.
 
 ## Definition of done
 
@@ -55,7 +56,7 @@ A change is done when **all** of these hold:
 
 1. The relevant validation in the table above passes for every touched file.
 2. `make check` runs clean.
-3. No new TODO / FIXME / XXX comments have been added without a tracking note in the PR body.
+3. No new TODO / FIXME / XXX comments have been added without an owner or removal condition (e.g. `TODO(gabriel): remove after X`).
 4. No secrets (tokens, API keys, work hostnames) are committed. Secrets go in `*.local` overrides.
 5. New top-level directories are intentional stow packages; otherwise they should not exist.
 6. The commit message follows Conventional Commits (`<type>(<scope>): <subject>`) — see **Repo expectations** below.
@@ -78,6 +79,7 @@ A change is done when **all** of these hold:
 - `gh/hosts.yml` — contains auth tokens; only `config.yml` is stowed
 - `yazi/` — config being reworked, to be added back as a stow package when ready
 - Third-party agent skill contents — the `skills` CLI installs them into `~/.agents/skills/`. Only its global lock is tracked (`agents/.agents/.skill-lock.json`, stowed); `make skills` reinstalls everything in it
+- Exception: `.claude/skills/playwright-cli/` (repo root, not a stow package) is vendored on purpose. The playwright-cli tool generates it, it is project-scoped and not in the lock; don't hand-edit it, regenerating overwrites changes
 
 ## Per-machine overrides
 
