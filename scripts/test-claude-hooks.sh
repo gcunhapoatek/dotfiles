@@ -156,6 +156,14 @@ block @HOME@/project/.env
 block @HOME@/project/key.pem
 allow @HOME@/project/README.md
 allow @HOME@/project/src/main.ts
+block @HOME@/.claude/settings.json
+block @HOME@/.claude/settings.local.json
+block @HOME@/.claude/statusline.sh
+block @HOME@/.claude/hooks/pre-tool-use.sh
+block @HOME@/x/../.claude/settings.json
+allow @HOME@/Developer/dotfiles/claude/.claude/settings.json
+allow @HOME@/Developer/dotfiles/claude/.claude/hooks/pre-tool-use.sh
+allow @HOME@/.claude/projects/p/memory/note.md
 EOF
 
 # --- Internal errors must fail closed ---------------------------------------

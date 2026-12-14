@@ -4,6 +4,12 @@
 # per-machine *.local overrides, and any path nested under a secrets directory.
 # Read-side blocking lives in settings.json permissions.deny.
 #
+# Also blocks edits to the live Claude config under ~/.claude (settings.json,
+# settings.local.json, statusline.sh, hooks/) so a session can't switch off its
+# own guards. That rule uses the path as given with `..` collapsed but symlinks
+# NOT resolved: ~/.claude/hooks/* are symlinks into this repo, and edits belong
+# in the repo copy (claude/.claude/...), where git shows the change.
+#
 # Paths are checked both as given and canonicalized (`..` collapsed, symlinks
 # in the existing prefix resolved), and compared lowercased because APFS is
 # case-insensitive — otherwise `~/x/../.ssh/config` or `~/.SSH/config` slip by.
@@ -51,7 +57,28 @@ canonical() {
   ' "$1"
 }
 
+# Collapse `.`/`..` only; symlinks stay as written (see header).
+lexical() {
+  perl -e '
+    my @parts;
+    for (split m{/}, shift) {
+      next if $_ eq "" || $_ eq ".";
+      if ($_ eq "..") { pop @parts } else { push @parts, $_ }
+    }
+    print "/", join("/", @parts);
+  ' "$1"
+}
+
 home="$(lower "${HOME%/}")"
+
+check_live_config() {
+  case "$(lower "$1")" in
+  "$home"/.claude/settings.json | "$home"/.claude/settings.local.json | \
+    "$home"/.claude/statusline.sh | "$home"/.claude/hooks | "$home"/.claude/hooks/*)
+    block "edit to live Claude config; change the claude/.claude copy in the dotfiles repo"
+    ;;
+  esac
+}
 
 check() {
   local p base
@@ -116,6 +143,7 @@ check() {
   return 0
 }
 
+check_live_config "$(lexical "$path")"
 check "$path"
 check "$(canonical "$path")"
 exit 0
