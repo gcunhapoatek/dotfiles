@@ -2,26 +2,41 @@
 # Third-party agent skills recorded in the tracked global skills lock
 # (agents/.agents/.skill-lock.json, stowed to ~/.agents/.skill-lock.json).
 #   install  add every locked skill globally for Claude Code
+#   update   update installed skills and the lock (commit the lock diff)
 #   check    fail if a locked skill isn't installed in ~/.agents/skills/
 # The skills CLI only restores project locks (`skills install`), not the
 # global one, so this replays `skills add` per entry.
+#
+# The CLI version is pinned so every machine runs the same one; bump it
+# deliberately. The skills themselves are not pinned: `skills add` installs each
+# source's latest, and the lock only records what was installed.
 
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$DOTFILES_DIR/agents/.agents/.skill-lock.json"
+SKILLS_CLI="skills@1.10.1"
 SKILLS_DIR="$HOME/.agents/skills"
 
 # "<source> <name>" per locked skill.
 entries() { jq -r '.skills | to_entries[] | "\(.value.source) \(.key)"' "$LOCK"; }
 
-install() {
+require_npx() {
   command -v npx >/dev/null || { echo "npx not found: install Node first" >&2; exit 1; }
+}
+
+install() {
+  require_npx
   local src name
   while read -r src name; do
     echo "==> $name ($src)"
-    npx -y skills add "$src" --skill "$name" -g -a claude-code -y
+    npx -y "$SKILLS_CLI" add "$src" --skill "$name" -g -a claude-code -y
   done < <(entries)
+}
+
+update() {
+  require_npx
+  npx -y "$SKILLS_CLI" update -g
 }
 
 check() {
@@ -37,6 +52,7 @@ check() {
 
 case "${1:-}" in
 install) install ;;
+update) update ;;
 check) check ;;
-*) echo "usage: $0 install|check" >&2; exit 2 ;;
+*) echo "usage: $0 install|update|check" >&2; exit 2 ;;
 esac

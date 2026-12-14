@@ -154,8 +154,7 @@ skills: ## Install the third-party agent skills in the tracked skills lock (need
 
 skills-update: ## Update the third-party agent skills and the tracked lock (needs Node)
 	$(call banner,Agent skills update)
-	@command -v npx >/dev/null || { printf "  $(FAIL) npx not found: install Node first\n"; exit 1; }
-	@npx -y skills update -g \
+	@$(DOTFILES_DIR)/scripts/agent-skills.sh update \
 		&& printf "  $(OK) agent skills updated — commit agents/.agents/.skill-lock.json if it changed\n" \
 		|| { printf "  $(FAIL) skills update failed\n"; exit 1; }
 
