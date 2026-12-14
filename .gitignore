@@ -28,6 +28,8 @@ claude/.claude/**/*.log
 # Claude Code drops .claude/.cc-writes into any dir a session runs in; .stowrc
 # already skips nested .claude dirs, so git should too.
 claude/.claude/**/.claude/
+# Per-machine Claude Code overrides; a fresh clone must not rely on a global ignore.
+**/.claude/settings.local.json
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
 
