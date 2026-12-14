@@ -18,9 +18,9 @@
 #     shell or script interpreter (`bash -c "$(curl …)"`, `| python3`), or
 #     run through `eval "$(curl …)"`
 #   - `gh` in a call that sandbox.excludedCommands won't match: chained with
-#     other commands, or with a file redirect or heredoc (the exclusion only
-#     applies when the whole call matches `gh *`; sandboxed gh fails TLS
-#     verification and can't read its config)
+#     other commands, or with a file redirect or heredoc (an exclusion such as
+#     `gh pr *` only applies when the whole call matches it; sandboxed gh
+#     fails TLS verification and can't read its config)
 # Exits 2 (blocks tool call) and prints reason on stderr.
 #
 # Known limits (static analysis of one command): relative rm targets (`rm -rf .`
@@ -353,8 +353,8 @@ while IFS= read -r seg; do
 done < <(printf '%s\n' "$segments")
 
 # --- gh must run alone ------------------------------------------------------
-# `gh *` is in sandbox.excludedCommands, which applies only when the whole call
-# matches: `cd … && gh …`, a pipe, a $(…) substitution, a file redirect or a
+# The `gh <subcommand> *` entries in sandbox.excludedCommands apply only when
+# the whole call matches: `cd … && gh …`, a pipe, a $(…) substitution, a file redirect or a
 # heredoc all keep the call sandboxed. Skipped when the call already opts out
 # of the sandbox.
 
@@ -406,7 +406,7 @@ if [[ "$sandbox_off" != true ]]; then
   done < <(printf '%s\n' "$strict")
 
   if [[ $has_gh -eq 1 && ($count -gt 1 || $redirect -eq 1) ]]; then
-    block "\`gh\` chained with other commands, a redirect or a heredoc stays sandboxed (excludedCommands needs the whole call to match \`gh *\`), where gh fails TLS verification and can't read its config. Run it as its own Bash call: cd in an earlier call, filter output with --jq/--template instead of a pipe, and write a --body-file in an earlier call instead of a heredoc or redirect."
+    block "\`gh\` chained with other commands, a redirect or a heredoc stays sandboxed (excludedCommands needs the whole call to match \`gh <subcommand> *\`), where gh fails TLS verification and can't read its config. Run it as its own Bash call: cd in an earlier call, filter output with --jq/--template instead of a pipe, and write a --body-file in an earlier call instead of a heredoc or redirect."
   fi
 fi
 

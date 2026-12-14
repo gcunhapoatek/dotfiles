@@ -52,6 +52,7 @@
     "ask": [
       "Bash(rg *--pre*)",
       "Bash(gh alias *)",
+      "Bash(gh api *)",
       "Bash(gh extension *)"
     ]
   },
@@ -156,7 +157,15 @@
       ]
     },
     "excludedCommands": [
-      "gh *"
+      "gh api *",
+      "gh auth status *",
+      "gh issue *",
+      "gh pr *",
+      "gh release *",
+      "gh repo *",
+      "gh run *",
+      "gh search *",
+      "gh workflow *"
     ]
   },
   "modelSettings": {
