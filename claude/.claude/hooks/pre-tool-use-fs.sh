@@ -57,7 +57,9 @@ check() {
 
   # Credential stores and per-machine secret overrides.
   case "$p" in
-  "$home"/.ssh/* | "$home"/.gnupg/* | "$home"/.aws/* | "$home"/.okta/* | \
+  "$home"/.ssh | "$home"/.gnupg | "$home"/.aws | "$home"/.okta | \
+    "$home"/.config/gcloud | "$home"/.azure | "$home"/.kube | \
+    "$home"/.ssh/* | "$home"/.gnupg/* | "$home"/.aws/* | "$home"/.okta/* | \
     "$home"/.config/gcloud/* | "$home"/.azure/* | "$home"/.kube/* | \
     "$home"/.config/gh/hosts.yml | "$home"/.docker/config.json | "$home"/.npmrc | \
     "$home"/.git-credentials | "$home"/.config/git/credentials | "$home"/.pgpass | \

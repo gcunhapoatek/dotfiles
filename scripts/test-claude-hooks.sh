@@ -87,6 +87,9 @@ EOF
 # --- pre-tool-use-fs.sh (Write|Edit) ----------------------------------------
 run_table "$HOOKS/pre-tool-use-fs.sh" file_path <<'EOF'
 block @HOME@/.ssh/config
+block @HOME@/.ssh
+block @HOME@/.aws
+block @HOME@/.config/gcloud
 block @HOME@/project/.env
 block @HOME@/project/key.pem
 allow @HOME@/project/README.md
