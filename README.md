@@ -1,11 +1,31 @@
 # dotfiles
 
-Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
+Personal dotfiles for macOS, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 Each top-level directory is a **stow package** mirroring a path relative to
-`$HOME` (except `scripts/`, repo helpers, not stowed). Stowing symlinks a
-package's contents into `$HOME` — e.g. `stow aerospace` links
-`~/.config/aerospace/aerospace.toml` back into the repo.
+`$HOME`. Stowing symlinks a package's contents into `$HOME` — e.g.
+`make stow PKG=aerospace` links `~/.config/aerospace/aerospace.toml` back into
+the repo. `scripts/` holds repo helpers and is not a package; dot-directories
+(`.github/`, `.claude/`, …) are never treated as packages either.
+
+## Prerequisites
+
+- macOS with [Homebrew](https://brew.sh) and the Xcode command line tools
+  (they provide `make` and `git`).
+- **oh-my-zsh**, installed *before* `make install`. Its installer aborts when
+  `~/.oh-my-zsh` already exists, and stowing the `zsh` package creates that
+  directory (for `custom/`). Keep the installer away from the stowed `~/.zshrc`:
+
+  ```bash
+  KEEP_ZSHRC=yes RUNZSH=no CHSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+  rm -f ~/.zshrc   # if the installer wrote its template; stow won't overwrite a regular file
+  ```
+
+  Already stowed? `make unstow PKG=zsh`, run the installer, then `make stow PKG=zsh`.
+  Without oh-my-zsh, `.zshrc` prints a warning and falls back to a bare `compinit`.
+- **Node via nvm**, only needed for `make skills` and the playwright-cli skill —
+  see [Node](#node). Everything else (`stow`, `jq`, `shellcheck`, …) comes from
+  the `Brewfile`.
 
 ## Setup
 
@@ -15,10 +35,11 @@ cd ~/Developer/dotfiles
 make install   # brew bundle + symlink every package into $HOME
 ```
 
-Then drop personal identity and secrets into the gitignored `*.local` files
-(see below). `./install.sh` does the same as `make install` if you lack `make`.
+Then put personal identity and secrets in the gitignored
+[`*.local` overrides](#per-machine-overrides-local) and, once Node is set up,
+run `make skills`. `make check` confirms everything is wired.
 
-### Node (needed for `make skills` and the playwright-cli skill)
+### Node
 
 Node comes from nvm only; don't add a brew `node`. `zsh/.zshenv` and
 `zsh/.zshrc` already wire nvm up, so install it without letting its installer
@@ -33,33 +54,108 @@ make skills
 
 Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 
+## Packages
+
+| Package | Stowed to | Contents |
+| --- | --- | --- |
+| `aerospace` | `~/.config/aerospace/` | AeroSpace tiling window manager |
+| `agents` | `~/.agents/` | Lock file for third-party agent skills (see [`make skills`](#commands)) |
+| `bat` | `~/.config/bat/` | `bat` config |
+| `btop` | `~/.config/btop/` | `btop` config and themes |
+| `claude` | `~/.claude/` | Global Claude Code config: `CLAUDE.md`, `settings.json`, hooks, skills, status line |
+| `eza` | `~/.config/eza/` | `eza` theme |
+| `fastfetch` | `~/.config/fastfetch/` | `fastfetch` config |
+| `gh` | `~/.config/gh/` | GitHub CLI `config.yml` (not `hosts.yml`) |
+| `ghostty` | `~/.config/ghostty/` | Ghostty terminal config and themes |
+| `git` | `~/.gitconfig` | Git config; identity comes from `~/.gitconfig.local` |
+| `lazygit` | `~/.config/lazygit/` | `lazygit` config |
+| `nvim` | `~/.config/nvim/` | Neovim config (lazy.nvim) |
+| `sketchybar` | `~/.config/sketchybar/` | SketchyBar config and plugins |
+| `zsh` | `~/` | `.zshrc`, `.zprofile`, `.zshenv`, oh-my-zsh `custom/`, syntax-highlighting theme |
+
+`.stowrc` sets `--no-folding`, so every file gets its own symlink; this is safe
+for tools that write runtime files into `~/.config/<tool>/`. It also ignores
+nested `.claude` directories.
+
 ## Commands
 
-`make help` lists everything. Common targets:
+`make help` lists everything.
 
 | Target | What it does |
 | --- | --- |
 | `make install` | Bootstrap: `brew bundle` + restow everything |
+| `make brew` | Install or update Homebrew dependencies from the `Brewfile` |
 | `make restow` | Re-symlink every package (idempotent) |
 | `make stow PKG=nvim` / `make unstow PKG=nvim` | One package |
-| `make check` | Dry-run stow + `brew bundle check` + Claude config and hook tests |
+| `make status` | List discovered packages and the target directory |
+| `make check` | Run every check below; exits non-zero if any fails |
+| `make skills` | Install the third-party agent skills recorded in the lock (needs Node) |
+| `make skills-update` | Update those skills and the lock (needs Node); commit the lock diff |
+| `make sketchybar-icon-map` | Refresh SketchyBar's app-font icon map from the latest upstream release |
 | `make clean` | Unstow every package |
+
+`make check` runs, in order, and reports all failures before exiting:
+
+1. `stow -n` on every package (conflicts with existing files in `$HOME`)
+2. `brew bundle check` (missing Homebrew dependencies)
+3. `scripts/check-aerospace-workspaces.sh` (AeroSpace and SketchyBar workspace lists agree)
+4. `scripts/check-claude-config.sh` (settings and lock JSON, hook paths and exec bits, `bash -n` + `shellcheck` on scripts, skill frontmatter, hook regression tests)
+5. `scripts/agent-skills.sh check` (every locked skill is installed)
+
+## Claude Code config
+
+The `claude` package is the global Claude Code setup: sandbox and permission
+rules in `settings.json`, PreToolUse hooks that block destructive shell
+commands, credential edits and direct Slack sends, a shell-lint PostToolUse
+hook, and a status line. Hook behaviour is pinned by
+`scripts/test-claude-hooks.sh`.
+
+Edit the files under `claude/.claude/` in this repo, not the live `~/.claude/`
+copies: the file hook blocks Write/Edit on `~/.claude/settings.json`,
+`~/.claude/hooks/` and `~/.claude/statusline.sh`. After changing which files
+`settings.json` references, re-run `make stow PKG=claude` so the symlinks match.
 
 ## Per-machine overrides (`*.local`)
 
-Identity and secrets stay out of the repo. Tracked configs source these
-gitignored files when present:
+Identity and secrets stay out of the repo. `*.local` is gitignored, and the
+tracked configs source these files when present:
 
 | Override | Used by | For |
 | --- | --- | --- |
-| `~/.gitconfig.local` | `git/.gitconfig` | `[user]`, `commit.gpgSign`, work `includeIf` |
+| `~/.gitconfig.local` | `git/.gitconfig` | `[user]`, `commit.gpgSign`, work `includeIf` and per-client `repo` entries; included last, so it overrides tracked values |
 | `~/.zshrc.local` | `zsh/.zshrc` | private aliases, API keys, per-machine PATH |
 | `~/.zprofile.local` | `zsh/.zprofile` | login-shell secrets |
 
-## Notes
+## Not tracked (intentional)
 
-- `--no-folding` (in `.stowrc`) gives each file its own symlink, safe for
-  tools that write runtime files into `~/.config/<tool>/`.
-- Not brew-managed, install separately: oh-my-zsh, nvm (see [Node](#node-needed-for-make-skills-and-the-playwright-cli-skill)), sdkman.
-- `gh/hosts.yml` is excluded (auth tokens) — only `config.yml` is stowed.
-- `yazi/` is temporarily dropped while its config is reworked.
+- `gh/hosts.yml` — auth tokens; only `config.yml` is stowed.
+- `yazi/` — temporarily dropped while its config is reworked.
+- oh-my-zsh itself, nvm and sdkman — installed separately. Only
+  `zsh/.oh-my-zsh/custom/` is tracked.
+- Third-party agent skills — `make skills` installs them into
+  `~/.agents/skills/`. Only the lock (`agents/.agents/.skill-lock.json`) is
+  tracked. The skills CLI version is pinned in `scripts/agent-skills.sh`, but
+  skills themselves install each source's latest.
+- `claude/.claude/` is a whitelist in `.gitignore`: only `CLAUDE.md`,
+  `settings.json`, `hooks/`, `skills/` and `statusline.sh` are tracked; runtime
+  state and secrets are not.
+- Exception: `.claude/skills/playwright-cli/` at the repo root is vendored on
+  purpose. The playwright-cli tool generates it; regenerating overwrites edits.
+
+## Scripts
+
+| Script | Purpose |
+| --- | --- |
+| `scripts/agent-skills.sh` | `install`, `update` or `check` the locked agent skills |
+| `scripts/check-aerospace-workspaces.sh` | Fail if AeroSpace and SketchyBar workspace lists differ |
+| `scripts/check-claude-config.sh` | Validate the Claude config and run the hook tests |
+| `scripts/test-claude-hooks.sh` | Regression tests for the Claude hooks |
+| `scripts/refresh-sketchybar-icon-map.sh` | Download the latest SketchyBar app-font icon map |
+
+## CI
+
+`.github/workflows/lint.yml` runs on pull requests and pushes to `main`, on
+Linux: `shellcheck` (errors only, `zsh/` excluded), `bash -n` on tracked `*.sh`,
+`zsh -n` on the `zsh` package, `stylua --check` on the Neovim config, a stow
+dry-run plus `jq empty` on tracked JSON, workspace parity, and the Claude config
+check. The Homebrew and agent-skills checks only run locally.
