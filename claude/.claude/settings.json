@@ -55,7 +55,14 @@
       "Bash(rg *--pre*)",
       "Bash(gh alias *)",
       "Bash(gh api *)",
-      "Bash(gh extension *)"
+      "Bash(gh extension *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear *)"
     ]
   },
   "model": "opusplan",
