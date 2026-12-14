@@ -1,7 +1,6 @@
 # Personal identity, signing key, and per-client includeIf overrides
-# live in ~/.gitconfig.local (not tracked in the dotfiles repo).
-[include]
-	path = ~/.gitconfig.local
+# live in ~/.gitconfig.local (not tracked in the dotfiles repo); it is included
+# last, at the end of this file, so its values win over anything set here.
 
 [user]
 	# Refuse commit if user.email is not set anywhere — prevents
@@ -165,7 +164,13 @@
 	current = branch --show-current
 	untrack = rm --cached --
 	please = push --force-with-lease --force-if-includes
+	# -D, not -d: squash-merged branches never count as merged to git. Only
+	# branches whose upstream is gone are listed, so unpushed work is not hit.
 	cleanup = "!git fetch --prune && \
 		git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | \
 		awk '/\\[gone\\]/ {print $1}' | \
 		xargs -n 1 git branch -D"
+
+# Keep last: later values override earlier ones.
+[include]
+	path = ~/.gitconfig.local
