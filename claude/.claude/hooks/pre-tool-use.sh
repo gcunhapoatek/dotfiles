@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Global PreToolUse hook (matcher: Bash|Monitor). Blocks:
-#   - rm with recursive + force flags whose target is root, a top-level
+#   - recursive rm whose target is root, a top-level
 #     directory (/Users, /etc, ...), home or an ancestor of it, or a glob
 #     directly inside one of those (/*, ~/*, ~/.[!.]*). Operands are
 #     normalized first (~, $HOME, //, /./, /..); paths beneath them are fine.
@@ -11,7 +11,8 @@
 #     secureErase/partitionDisk, dd writing to a device node other than
 #     /dev/null, /dev/zero, /dev/std* or /dev/fd/*
 #   - force-push to protected branches (main/master/release/prod[uction]),
-#     including a bare `git push -f` while one of them is checked out
+#     including a bare `git push -f` while one of them is checked out, a
+#     glob refspec, and `--mirror`
 #   - deleting a protected branch via push (`--delete`/`-d`, `:branch`)
 #   - curl/wget piped (directly or through other pipe stages, via sudo/env or
 #     an absolute path), process-substituted, or `$(…)`-substituted into a
@@ -24,7 +25,9 @@
 # Exits 2 (blocks tool call) and prints reason on stderr.
 #
 # Known limits (static analysis of one command): relative rm targets (`rm -rf .`
-# after a `cd`), `xargs rm` fed from stdin, and download-to-file-then-run.
+# after a `cd`), `xargs rm` fed from stdin, variables assigned outside this
+# command, and download-to-file-then-run. `NAME=value` earlier in the same
+# command is resolved for rm/find operands.
 #
 # Backslash-newline continuations are joined first. Checks then run against a
 # copy of the command with heredoc bodies stripped, so dangerous tokens inside
@@ -78,8 +81,11 @@ heredoc_to_shell_re="(^|[[:space:];&|(/])${shells}([[:space:]][^|;&]*)?<<|<<-?[[
 if matches "$joined" "$heredoc_to_shell_re"; then
   scan="$joined"
 else
-  scan="$(printf '%s' "$joined" | perl -0777 -pe '
+  # Strip from the raw command: a body line ending in a backslash would
+  # otherwise join with its terminator and leave the heredoc unstripped.
+  scan="$(printf '%s' "$cmd" | perl -0777 -pe '
     s/<<-?\s*([\x27"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(\n|\z)//smg;
+    s/\\\n//g;
   ' 2>/dev/null)" || scan="$joined"
 fi
 
@@ -151,9 +157,15 @@ fi
 # /.. segments collapsed. Relative operands pass through unchanged. Long
 # operands are left alone: bash 3.2 string ops are quadratic.
 normalize_path() {
-  local p="$1" rest seg out=""
+  local p="$1" rest seg out="" name ref
   NORM="$p"
   [[ ${#p} -gt 1024 ]] && return 0
+  # `$name` or `$name/...` set earlier in this command (see record_assignment).
+  if [[ "$p" =~ ^\$([A-Za-z_][A-Za-z0-9_]*)(/.*)?$ ]]; then
+    name="${BASH_REMATCH[1]}"
+    ref="assigned_$name"
+    [[ -n "${!ref+x}" ]] && p="${!ref}${BASH_REMATCH[2]}"
+  fi
   # shellcheck disable=SC2016,SC2088 # matching the literal, unexpanded token
   case "$p" in
   "~" | "~/"*) p="${HOME%/}${p#\~}" ;;
@@ -173,6 +185,13 @@ normalize_path() {
   NORM="${out:-/}"
 }
 
+# record_assignment NAME VALUE — remember `NAME=VALUE` from this command so a
+# later `rm -rf "$NAME"` is checked against the real target. Names of variables
+# never assigned here stay unresolved and pass (the sandbox is the backstop).
+record_assignment() {
+  printf -v "assigned_$1" '%s' "$2"
+}
+
 # True for /, any top-level directory, /private/{var,etc,tmp}, and home or
 # one of its ancestors.
 is_protected_dir() {
@@ -185,6 +204,9 @@ is_protected_dir() {
 # True when an rm/find operand is a protected directory itself, or a glob
 # directly inside one. Relative operands are never flagged.
 is_dangerous_target() {
+  # ~root, ~+, ~-: another user's home or the cwd. Unresolvable, so refuse.
+  # shellcheck disable=SC2088 # matching the literal, unexpanded token
+  [[ "$1" == "~"?* && "$1" != */* ]] && return 0
   normalize_path "$1"
   local n="$NORM" parent
   [[ "$n" == /* ]] || return 1
@@ -197,25 +219,23 @@ is_dangerous_target() {
 }
 
 check_rm() {
-  local has_r=0 has_f=0 end_opts=0 tok danger=0
+  local has_r=0 end_opts=0 tok danger=0
   for tok in "$@"; do
     if [[ $end_opts -eq 0 ]]; then
       case "$tok" in
       --) end_opts=1; continue ;;
       --recursive) has_r=1; continue ;;
-      --force) has_f=1; continue ;;
       --*) continue ;;
       -*)
         [[ "$tok" == *[rR]* ]] && has_r=1
-        [[ "$tok" == *f* ]] && has_f=1
         continue
         ;;
       esac
     fi
     is_dangerous_target "$tok" && danger=1
   done
-  if [[ $has_r -eq 1 && $has_f -eq 1 && $danger -eq 1 ]]; then
-    block "rm -rf against root, home or a top-level directory"
+  if [[ $has_r -eq 1 && $danger -eq 1 ]]; then
+    block "recursive rm against root, home or a top-level directory"
   fi
 }
 
@@ -278,7 +298,8 @@ check_push() {
     fi
     case "$tok" in
     -f | --force | --force-with-lease*) force=1 ;;
-    --all | --mirror) all=1 ;;
+    --all) all=1 ;;
+    --mirror) all=1; force=1 ;; # mirror overwrites and deletes remote refs
     -d | --delete) delete=1 ;;
     -o | --push-option | --repo | --receive-pack | --exec) skip=1 ;;
     --*) ;;
@@ -298,6 +319,9 @@ check_push() {
     for tok in "${refspecs[@]}"; do
       named=1
       dst="${tok##*:}"
+      if [[ ( $force -eq 1 || "$tok" == +* ) && "$dst" == *[*?[]* ]]; then
+        block "forced push with a glob refspec can overwrite protected branches"
+      fi
       [[ "$tok" == +* ]] && is_protected "$dst" && block "force-push (+refspec) to a protected branch"
       [[ "$tok" == :* ]] && is_protected "$dst" && block "deleting a protected branch (:refspec)"
       [[ "$dst" == HEAD ]] && dst="$(git branch --show-current 2>/dev/null || true)"
@@ -333,6 +357,10 @@ while IFS= read -r seg; do
   i=0
   for tok in "${toks[@]}"; do
     i=$((i + 1))
+    if [[ "$tok" =~ ^([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+      record_assignment "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+      continue
+    fi
     # No command name is this long, and bash 3.2's ${x##*/} is quadratic, so
     # a huge token (a pasted blob) would blow the hook timeout.
     [[ ${#tok} -gt 256 ]] && continue

