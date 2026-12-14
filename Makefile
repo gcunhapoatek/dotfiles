@@ -100,6 +100,10 @@ check: ## Dry-run stow + check Brewfile dependencies
 	@$(DOTFILES_DIR)/scripts/check-aerospace-workspaces.sh \
 		&& printf "  $(OK) aerospace persistent-workspaces match sketchybar pills\n" \
 		|| { printf "  $(FAIL) aerospace.toml and sketchybar workspaces.sh differ\n"; exit 1; }
+	$(call banner,Claude config)
+	@$(DOTFILES_DIR)/scripts/check-claude-config.sh \
+		&& printf "  $(OK) claude settings, hooks, skills and hook tests valid\n" \
+		|| { printf "  $(FAIL) claude config invalid — see above\n"; exit 1; }
 	$(call banner,Agent skills)
 	@$(DOTFILES_DIR)/scripts/agent-skills.sh check \
 		&& printf "  $(OK) every locked agent skill is installed\n" \
