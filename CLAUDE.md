@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). Every top-level directory (other than `.git`, `.github`, `scripts`) is a **stow package** that mirrors the target path structure relative to `$HOME`. Stowing a package creates symlinks inside `$HOME` pointing back into the repo.
+Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). Every top-level directory except `scripts/` is a **stow package** that mirrors the target path structure relative to `$HOME`; dot-directories (`.git`, `.github`, `.claude`) are never globbed, so they are never packages. Stowing a package creates symlinks inside `$HOME` pointing back into the repo. The package list, setup steps and command reference live in `README.md`.
 
 Primary languages: Bash (scripts), Lua (Neovim config), TOML (AeroSpace), YAML/JSON (everything else). Runtime: macOS workstation; Homebrew is the package manager for everything declared in `Brewfile`.
 
@@ -12,7 +12,7 @@ Primary languages: Bash (scripts), Lua (Neovim config), TOML (AeroSpace), YAML/J
 
 - **Stow packages.** Every top-level directory is a stow package. To add config for a new tool, create `<tool>/.config/<tool>/...` so the symlinked target under `$HOME/.config/<tool>/` is correct. Files that target `$HOME` directly (like `.zshrc`) live at the package root — see `zsh/` as the reference.
 - **`--no-folding` is mandatory.** `.stowrc` enforces it so every file gets its own symlink. Don't write tooling that relies on a single symlinked parent directory.
-- **`Makefile` is the dispatch.** It auto-discovers packages by listing top-level directories minus the `EXCLUDE` list (`.git`, `.github`, `scripts`). Adding a directory at the root automatically registers a stow package — only do that intentionally.
+- **`Makefile` is the dispatch.** It auto-discovers packages by globbing top-level directories (`*/`) minus `EXCLUDE` (`scripts`). Adding a directory at the root automatically registers a stow package — only do that intentionally. There is no separate install script: `make install` is the bootstrap.
 - **No secrets in the repo.** Per-machine identity and tokens go in `~/.gitconfig.local`, `~/.zshrc.local`, `~/.zprofile.local`. The tracked configs source these when they exist.
 - **Where new content goes:**
 
@@ -29,7 +29,7 @@ make install        # Full bootstrap: brew bundle + restow every package
 make restow         # Re-symlink every package (idempotent)
 make stow PKG=nvim  # Stow a single package
 make unstow PKG=nvim
-make check          # Dry-run: stow -n every package + brew bundle check + Claude config check + agent-skills check (no changes)
+make check          # Stow dry-run + brew bundle check + workspace parity + Claude config check + agent-skills check; no changes, exits non-zero if any fails
 make skills         # Install the third-party agent skills in agents/.agents/.skill-lock.json (needs Node)
 make skills-update  # Update them (`skills update -g`); commit the lock diff it leaves
 make status         # Show discovered packages and target dir
@@ -40,7 +40,7 @@ Per-file validation (run these on touched files before considering a change done
 
 | Touched file kind            | Validation                                       |
 | ---------------------------- | ------------------------------------------------ |
-| Bash script (`*.sh`)         | `bash -n <file>`                                 |
+| Bash script (`*.sh`)         | `bash -n <file>` and `shellcheck -S error <file>` |
 | Lua under `nvim/`            | `stylua --check <file>` (exits non-zero on diff; drop `--check` to format) |
 | `Brewfile`                   | `brew bundle check --file=Brewfile`              |
 | JSON config                  | `jq empty <file>`                                |
@@ -74,22 +74,11 @@ A change is done when **all** of these hold:
 
 **When adding a new tool/package:** confirm the tool isn't already in `Brewfile` and that its config path matches the target layout under `$HOME` before stowing.
 
-## Not tracked (intentional)
+## Not tracked, and per-machine overrides
 
-- `gh/hosts.yml` — contains auth tokens; only `config.yml` is stowed
-- `yazi/` — config being reworked, to be added back as a stow package when ready
-- Third-party agent skill contents — the `skills` CLI installs them into `~/.agents/skills/`. Only its global lock is tracked (`agents/.agents/.skill-lock.json`, stowed); `make skills` reinstalls everything in it
-- Exception: `.claude/skills/playwright-cli/` (repo root, not a stow package) is vendored on purpose. The playwright-cli tool generates it, it is project-scoped and not in the lock; don't hand-edit it, regenerating overwrites changes
+Both are documented in `README.md` ("Not tracked (intentional)" and "Per-machine overrides"): `gh/hosts.yml` and `yazi/` are not stowed, third-party agent skills install via `make skills` with only the lock tracked, and identity and secrets live in the gitignored `~/.gitconfig.local`, `~/.zshrc.local` and `~/.zprofile.local`.
 
-## Per-machine overrides
-
-Secrets and identity are never committed. The tracked configs source these gitignored files when they exist:
-
-| File                  | Purpose                                                |
-| --------------------- | ------------------------------------------------------ |
-| `~/.gitconfig.local`  | `[user]` block, `commit.gpgSign`, work `includeIf`     |
-| `~/.zshrc.local`      | Private aliases, API keys, per-machine PATH            |
-| `~/.zprofile.local`   | Login-shell secrets                                    |
+One rule for agents: `.claude/skills/playwright-cli/` (repo root, not a stow package) is vendored on purpose. The playwright-cli tool generates it, it is project-scoped and not in the lock; don't hand-edit it, regenerating overwrites changes.
 
 ## Nvim config layout
 
