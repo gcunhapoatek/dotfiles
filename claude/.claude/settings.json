@@ -47,7 +47,9 @@
       "Read(//**/.netrc)",
       "Read(~/.npmrc)",
       "Read(~/.kube/**)",
-      "Read(~/.docker/config.json)"
+      "Read(~/.docker/config.json)",
+      "Read(~/.git-credentials)",
+      "Read(~/.pgpass)"
     ],
     "ask": [
       "Bash(rg *--pre*)",
@@ -139,6 +141,16 @@
     "enabled": true,
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
+    "credentials": {
+      "files": [
+        { "path": "~/.npmrc", "mode": "deny" },
+        { "path": "~/.kube", "mode": "deny" },
+        { "path": "~/.docker/config.json", "mode": "deny" },
+        { "path": "~/.netrc", "mode": "deny" },
+        { "path": "~/.pgpass", "mode": "deny" },
+        { "path": "~/.git-credentials", "mode": "deny" }
+      ]
+    },
     "network": {
       "allowUnixSockets": [
         "~/.gnupg/S.gpg-agent",
