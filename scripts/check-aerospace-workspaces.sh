@@ -15,6 +15,8 @@ toml_list="$(awk '/^persistent-workspaces[[:space:]]*=/,/\]/' "$TOML" |
 
 # shellcheck source=../sketchybar/.config/sketchybar/workspaces.sh
 source "$WORKSPACES_SH"
+# WORKSPACES is a space-separated list; the word splitting is the point.
+# shellcheck disable=SC2086
 bar_list="$(printf '%s\n' $WORKSPACES | sort)"
 
 if [ -z "$toml_list" ]; then
