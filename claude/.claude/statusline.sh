@@ -84,12 +84,16 @@ if [ "$stale" -eq 1 ]; then
   fi
   [ -n "$status_line" ] || status_line=$'\x1f0\x1f0\x1f0'
   # Write then rename: Claude Code cancels an in-flight run when a new update
-  # arrives, which must not leave a truncated cache behind.
+  # arrives, which must not leave a truncated cache behind. Best-effort: an
+  # unwritable cache dir only costs a recompute on the next run.
   tmp_cache="${CACHE_FILE}.$$"
-  printf '%s\n' "$status_line" >"$tmp_cache" && mv -f "$tmp_cache" "$CACHE_FILE"
+  { printf '%s\n' "$status_line" >"$tmp_cache" && mv -f "$tmp_cache" "$CACHE_FILE"; } 2>/dev/null ||
+    rm -f "$tmp_cache" 2>/dev/null
+else
+  status_line=$(<"$CACHE_FILE")
 fi
-IFS=$'\x1f' read -r BRANCH STAGED MODIFIED UNTRACKED <"$CACHE_FILE"
-: "${UNTRACKED:=0}"
+IFS=$'\x1f' read -r BRANCH STAGED MODIFIED UNTRACKED < <(printf '%s\n' "$status_line")
+: "${BRANCH:=}" "${STAGED:=0}" "${MODIFIED:=0}" "${UNTRACKED:=0}"
 
 # --- Colors + thresholds ---------------------------------------------------
 CYAN=$'\033[36m'

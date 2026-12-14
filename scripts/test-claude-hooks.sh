@@ -116,5 +116,13 @@ for hook in pre-tool-use pre-tool-use-fs pre-tool-use-slack; do
   run_raw "$HOOKS/$hook.sh" block 'not json'
 done
 
+# --- statusline.sh ----------------------------------------------------------
+# An unwritable cache dir must degrade to uncached git status, not crash.
+rc=0
+out="$(printf '{"workspace":{"current_dir":"%s"},"session_id":"t"}' "$DOTFILES_DIR" |
+  TMPDIR=/nonexistent/claude-test bash "$DOTFILES_DIR/claude/.claude/statusline.sh" 2>&1)" || rc=$?
+[[ "$out" == *"unbound variable"* ]] && rc=1
+record allow "$rc" "statusline.sh with an unwritable TMPDIR"
+
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [[ $fail -eq 0 ]]
