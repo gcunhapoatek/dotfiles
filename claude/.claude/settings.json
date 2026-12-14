@@ -112,7 +112,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.claude/hooks/session-end-rotate.sh",
+            "command": "$HOME/.claude/hooks/session-end-cleanup.sh",
             "timeout": 10
           }
         ]
