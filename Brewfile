@@ -4,7 +4,7 @@
 
 # ----- Taps -----
 tap "nikitabobko/tap"               # provides the aerospace cask
-tap "FelixKratz/formulae"           # provides sketchybar
+tap "FelixKratz/formulae"           # provides sketchybar and borders
 
 # ----- Core dotfile management -----
 brew "stow"                         # symlink farm — drives this repo
