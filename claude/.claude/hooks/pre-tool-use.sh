@@ -30,8 +30,9 @@
 # copy of the command with heredoc bodies stripped, so dangerous tokens inside
 # commit messages or other `<<EOF` data don't false-positive — unless the
 # heredoc feeds a shell interpreter, in which case the body is the script and
-# is scanned. Quotes are removed but quoted strings are kept, so
-# `bash -c "rm -rf /"` is still caught. The rm, dd, disk and git push checks
+# is scanned. Quoted text that is data (a -m/--body/--title argument, or
+# anything quoted in echo/printf) is blanked; other quoted strings are kept
+# with the quotes removed, so `bash -c "rm -rf /"` is still caught. The rm, dd, disk and git push checks
 # run per simple command (split on ; && || | & newlines and subshell
 # delimiters) so flags from one command don't leak into another.
 #
@@ -69,6 +70,26 @@ else
     s/<<-?\s*([\x27"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(\n|\z)//smg;
   ' 2>/dev/null)" || scan="$joined"
 fi
+
+# Blank quoted text that is data, not a command: the argument of a message-style
+# flag (-m, --body, --title, ...) or anything quoted in an echo/printf. Other
+# quoted strings stay, since they may be a real argument (`git push -f origin
+# "main"`) or code (`bash -c "..."`, `ssh host "..."`).
+data_re='(?:^|\s)(?:-[a-zA-Z]*m|-[tb]|--(?:message|body|title|notes|subject|description|comment|reason))(?:=|\s*)$|^\s*(?:echo|printf)\s'
+scan="$(printf '%s' "$scan" | DATA_RE="$data_re" perl -0777 -ne '
+  my $data = qr/$ENV{DATA_RE}/; my ($o, $seg) = ("", "");
+  while (/\G(?:(\x27[^\x27]*\x27)|("(?:[^"\\]|\\.)*")|(\\.)|(.))/gcs) {
+    my ($sq, $dq, $esc, $ch) = ($1, $2, $3, $4);
+    my $c;
+    if    (defined $sq)  { $c = $seg =~ $data ? "Q" : $sq }
+    elsif (defined $dq)  { $c = ($seg =~ $data && $dq !~ /\$\(|`/) ? "Q" : $dq }
+    elsif (defined $esc) { $c = $esc }
+    else                 { $c = $ch }
+    $o .= $c;
+    $seg = (defined $ch && $ch =~ /[;&|\n(){}`]/) ? "" : $seg . $c;
+  }
+  print $o;
+' 2>/dev/null)" || scan="$joined"
 
 block() {
   printf 'Blocked by ~/.claude/hooks/pre-tool-use.sh: %s\n' "$1" >&2
