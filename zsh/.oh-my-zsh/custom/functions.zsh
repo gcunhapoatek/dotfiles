@@ -342,3 +342,14 @@ wifipass() {
   sudo security find-generic-password -D "$kind" -wa "$ssid" /Library/Keychains/System.keychain 2>/dev/null \
     || security find-generic-password -D "$kind" -wa "$ssid"
 }
+
+# y [yazi args] — yazi wrapper that cds the shell to where you left off.
+# q quits and changes directory; Q quits without changing it.
+y() {
+  local tmp cwd
+  tmp=$(mktemp -t "yazi-cwd.XXXXXX")
+  command yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [[ -n $cwd && $cwd != "$PWD" && -d $cwd ]] && builtin cd -- "$cwd"
+  command rm -f -- "$tmp"
+}
