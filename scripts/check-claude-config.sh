@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Validate the Claude Code config tracked in this repo: JSON parses, hook and
-# statusline scripts pass bash -n and shellcheck, every SKILL.md has the
+# Validate the Claude Code config tracked in this repo: JSON parses, every file
+# settings.json points at exists (and hooks are executable), hook, statusline
+# and repo scripts pass bash -n and shellcheck, every SKILL.md has the
 # frontmatter Claude Code needs, and the hook regression tests pass.
 
 set -uo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLAUDE_DIR="$DOTFILES_DIR/claude/.claude"
+SETTINGS="$CLAUDE_DIR/settings.json"
 
 fail=0
 problem() {
@@ -14,14 +16,36 @@ problem() {
   fail=1
 }
 
-for f in "$CLAUDE_DIR/settings.json" "$DOTFILES_DIR/agents/.agents/.skill-lock.json"; do
+for f in "$SETTINGS" "$DOTFILES_DIR/agents/.agents/.skill-lock.json"; do
   jq empty "$f" 2>/dev/null || problem "invalid JSON: ${f#"$DOTFILES_DIR"/}"
 done
 
-for f in "$CLAUDE_DIR"/hooks/*.sh "$CLAUDE_DIR/statusline.sh"; do
+# Every $HOME/.claude/<path> that settings.json runs must exist in the stow
+# package; hooks are executed directly, so they need the exec bit too.
+refs="$(jq -r '[.hooks[][].hooks[].command, .statusLine.command] | .[] | select(. != null)' "$SETTINGS" 2>/dev/null |
+  grep -o '\$HOME/\.claude/[^" ]*')"
+while IFS= read -r ref; do
+  [[ -n "$ref" ]] || continue
+  rel="${ref#\$HOME/.claude/}"
+  if [[ ! -f "$CLAUDE_DIR/$rel" ]]; then
+    problem "settings.json references a missing file: $ref"
+  elif [[ "$rel" == hooks/* && ! -x "$CLAUDE_DIR/$rel" ]]; then
+    problem "hook is not executable: claude/.claude/$rel"
+  fi
+done <<<"$refs"
+
+have_shellcheck=1
+command -v shellcheck >/dev/null 2>&1 || {
+  have_shellcheck=0
+  problem "shellcheck is not installed (brew bundle installs it)"
+}
+
+for f in "$CLAUDE_DIR"/hooks/*.sh "$CLAUDE_DIR/statusline.sh" "$DOTFILES_DIR"/scripts/*.sh; do
   rel="${f#"$DOTFILES_DIR"/}"
   bash -n "$f" 2>/dev/null || problem "syntax error: $rel"
-  shellcheck -S error "$f" >/dev/null 2>&1 || problem "shellcheck error: $rel"
+  if [[ $have_shellcheck -eq 1 ]]; then
+    shellcheck -S error "$f" >/dev/null 2>&1 || problem "shellcheck error: $rel"
+  fi
 done
 
 # Frontmatter is the block between the first two `---` lines.
