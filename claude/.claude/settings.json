@@ -24,6 +24,8 @@
     "deny": [
       "Bash(sudo *)",
       "Bash(chmod *777*)",
+      "Bash(chmod *a+rwx*)",
+      "Bash(chmod *o+w*)",
       "Bash(eval *)",
       "Read(~/.ssh/**)",
       "Read(~/.gnupg/**)",
@@ -60,14 +62,24 @@
       "Read(~/.kube/**)",
       "Read(~/.docker/config.json)",
       "Read(~/.git-credentials)",
-      "Read(~/.pgpass)"
+      "Read(~/.pgpass)",
+      "Read(~/.claude.json)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.config/git/credentials)",
+      "Read(~/.terraformrc)"
     ],
     "ask": [
       "Bash(rg *--pre*)",
+      "Bash(rg *--hostname-bin*)",
       "Bash(gh alias *)",
       "Bash(gh api *)",
       "Bash(gh extension *)",
       "Bash(git reset --hard *)",
+      "Bash(git -C * reset --hard)",
+      "Bash(git -C * reset --hard *)",
+      "Bash(git checkout -f *)",
+      "Bash(git checkout .)",
+      "Bash(git checkout . *)",
       "Bash(git clean *)",
       "Bash(git branch -D *)",
       "Bash(git checkout -- *)",
@@ -166,7 +178,9 @@
         { "path": "~/.docker/config.json", "mode": "deny" },
         { "path": "~/.netrc", "mode": "deny" },
         { "path": "~/.pgpass", "mode": "deny" },
-        { "path": "~/.git-credentials", "mode": "deny" }
+        { "path": "~/.git-credentials", "mode": "deny" },
+        { "path": "~/.config/git/credentials", "mode": "deny" },
+        { "path": "~/.terraformrc", "mode": "deny" }
       ]
     },
     "network": {
