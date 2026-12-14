@@ -5,12 +5,13 @@ config-version = 2
 # You can use it to add commands that run after AeroSpace startup.
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 # JankyBorders draws focused-window borders. Catppuccin Mocha lavender / surface1.
+# style=square matches Ghostty's square corners (window-decoration = none).
 # aerospace_events.sh bridges `aerospace subscribe` (workspace, focus, window,
 # monitor events) to sketchybar triggers — it replaces the exec-on-workspace-change,
 # on-focus-changed and on-window-detected callbacks. Not re-run by reload-config;
 # restart AeroSpace after changing it.
 after-startup-command = [
-    'exec-and-forget borders active_color=0xffb4befe inactive_color=0xff45475a width=1.0 style=round',
+    'exec-and-forget borders active_color=0xffb4befe inactive_color=0xff45475a width=1.0 style=square',
     'exec-and-forget ~/.config/sketchybar/plugins/aerospace_events.sh',
 ]
 
