@@ -48,15 +48,24 @@ cmd="$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')"
 [[ -z "$cmd" ]] && exit 0
 
 shells='(sh|bash|zsh|ksh|fish|dash)'
-interps='(sh|bash|zsh|ksh|fish|dash|python[0-9.]*|perl|ruby|node|php)'
+interps='(sh|bash|zsh|ksh|fish|dash|python[0-9.]*|perl|ruby|node|deno|bun|php|lua|pwsh|osascript|Rscript)'
 
 # matches TEXT ERE — true when any line of TEXT matches (grep -E semantics).
 # perl slurps all input before deciding, so `printf | …` can't SIGPIPE under
 # pipefail, and there's no here-string temp file to fail on an unwritable
 # TMPDIR; either would turn a match into a silent pass.
+#
+# perl exits 0 (match) or 1 (no match); anything else means the regex engine
+# itself failed, which must not read as "no match" and let a command through.
 matches() {
+  local rc=0
   printf '%s' "$1" | perl -e 'my $re = shift; local $/; my $in = <STDIN> // "";
-    for (split /\n/, $in) { exit 0 if /$re/ } exit 1' "$2"
+    for (split /\n/, $in) { exit 0 if /$re/ } exit 1' "$2" || rc=$?
+  if [[ $rc -gt 1 ]]; then
+    echo "pre-tool-use.sh: regex engine failed (exit $rc), failing closed" >&2
+    exit 2
+  fi
+  return "$rc"
 }
 
 # Join backslash-newline continuations so `rm -rf \⏎ ~` reads as one command.
@@ -110,11 +119,18 @@ if matches "$scan" ':[[:space:]]*\(\)[[:space:]]*\{[[:space:]]*:[[:space:]]*\|[[
   block "fork bomb pattern detected"
 fi
 
-# curl/wget, then any pipe stages, then a shell — optionally behind sudo/env
-# (with their flags) or an absolute path.
-fetch='(curl|wget)[[:space:]][^|;&]*(\|[^|;&]+)*'
-shell_cmd="((sudo|env)([[:space:]]+-[^[:space:]|]*)*[[:space:]]+)?([^|[:space:]]*/)?${interps}"
-if matches "$scan" "${fetch}\|[[:space:]]*${shell_cmd}([[:space:]]|\$|-)"; then
+# curl/wget, then any pipe stages, then a shell — optionally behind wrappers
+# (sudo/env/xargs/..., their flags, flag arguments and VAR=val), a subshell
+# paren or an absolute path. Quoted strings in the fetch part may contain
+# `&`, `;` or `|` (URL query strings); a lone quote (the tail of `"$(curl …)"`)
+# is tolerated. \x27 is a single quote. The interpreter
+# may be followed by whitespace, end of line or a shell metacharacter.
+fetch='(curl|wget)[[:space:]]([^|;&\x27"]|\x27[^\x27]*\x27|"[^"]*"|[\x27"])*(\|[^|;&]+)*'
+wrappers='(sudo|env|xargs|command|nice|nohup|busybox|exec|time)'
+wrapper_args='([[:space:]]+(-[^[:space:]|]*[[:space:]]+[^-[:space:]|][^[:space:]|]*|-[^[:space:]|]*|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]|]*))*'
+shell_cmd="(${wrappers}${wrapper_args}[[:space:]]+)*(\\(?[[:space:]]*)?([^|[:space:]]*/)?${interps}"
+shell_end='([[:space:];&|)}<>"\x27-]|$)'
+if matches "$scan" "${fetch}\|[[:space:]]*${shell_cmd}${shell_end}"; then
   block "curl/wget piped into a shell or script interpreter"
 fi
 if matches "$scan" "(^|[[:space:]])(${interps}|source|\.)[[:space:]]+<\([[:space:]]*(curl|wget)[[:space:]]"; then
