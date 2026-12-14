@@ -1,6 +1,7 @@
 ---
 name: handover
 description: Print a curated, ready-to-copy handover of the current session so it can be pasted into a fresh session to resume without quality loss. Trigger when the user types `/handover`, "handover", "write handover", "context filling up — handover". Prefer running this before context compaction starts; compaction is lossy summarization, handover is curated state.
+disable-model-invocation: true
 ---
 
 # Session handover
