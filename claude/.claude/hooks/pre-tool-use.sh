@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Global PreToolUse hook (matcher: Bash|Monitor). Blocks:
-#   - rm with recursive + force flags whose target IS root or home
-#     (/, /*, /., ~, ~/*, $HOME, ${HOME:?}, the literal home path) — not paths
-#     under them; `\rm` and `/bin/rm` count as rm
+#   - rm with recursive + force flags whose target is root, a top-level
+#     directory (/Users, /etc, ...), home or an ancestor of it, or a glob
+#     directly inside one of those (/*, ~/*, ~/.[!.]*). Operands are
+#     normalized first (~, $HOME, //, /./, /..); paths beneath them are fine.
+#     `\rm` and `/bin/rm` count as rm
+#   - find with -delete or -exec rm whose search root is such a directory
 #   - classic fork bomb
 #   - disk formatting/wiping: mkfs*, newfs_*, diskutil erase*/zeroDisk/
 #     secureErase/partitionDisk, dd writing to a device node other than
@@ -12,12 +15,16 @@
 #   - deleting a protected branch via push (`--delete`/`-d`, `:branch`)
 #   - curl/wget piped (directly or through other pipe stages, via sudo/env or
 #     an absolute path), process-substituted, or `$(…)`-substituted into a
-#     shell interpreter (`bash -c "$(curl …)"`)
+#     shell or script interpreter (`bash -c "$(curl …)"`, `| python3`), or
+#     run through `eval "$(curl …)"`
 #   - `gh` in a call that sandbox.excludedCommands won't match: chained with
 #     other commands, or with a file redirect or heredoc (the exclusion only
 #     applies when the whole call matches `gh *`; sandboxed gh fails TLS
 #     verification and can't read its config)
 # Exits 2 (blocks tool call) and prints reason on stderr.
+#
+# Known limits (static analysis of one command): relative rm targets (`rm -rf .`
+# after a `cd`), `xargs rm` fed from stdin, and download-to-file-then-run.
 #
 # Backslash-newline continuations are joined first. Checks then run against a
 # copy of the command with heredoc bodies stripped, so dangerous tokens inside
@@ -37,6 +44,7 @@ cmd="$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')"
 [[ -z "$cmd" ]] && exit 0
 
 shells='(sh|bash|zsh|ksh|fish|dash)'
+interps='(sh|bash|zsh|ksh|fish|dash|python[0-9.]*|perl|ruby|node|php)'
 
 # matches TEXT ERE — true when any line of TEXT matches (grep -E semantics).
 # perl slurps all input before deciding, so `printf | …` can't SIGPIPE under
@@ -81,35 +89,71 @@ fi
 # curl/wget, then any pipe stages, then a shell — optionally behind sudo/env
 # (with their flags) or an absolute path.
 fetch='(curl|wget)[[:space:]][^|;&]*(\|[^|;&]+)*'
-shell_cmd="((sudo|env)([[:space:]]+-[^[:space:]|]*)*[[:space:]]+)?([^|[:space:]]*/)?${shells}"
+shell_cmd="((sudo|env)([[:space:]]+-[^[:space:]|]*)*[[:space:]]+)?([^|[:space:]]*/)?${interps}"
 if matches "$scan" "${fetch}\|[[:space:]]*${shell_cmd}([[:space:]]|\$|-)"; then
-  block "curl/wget piped into a shell interpreter"
+  block "curl/wget piped into a shell or script interpreter"
 fi
-if matches "$scan" "(^|[[:space:]])(${shells}|source|\.)[[:space:]]+<\([[:space:]]*(curl|wget)[[:space:]]"; then
-  block "curl/wget process-substituted into a shell interpreter"
+if matches "$scan" "(^|[[:space:]])(${interps}|source|\.)[[:space:]]+<\([[:space:]]*(curl|wget)[[:space:]]"; then
+  block "curl/wget process-substituted into an interpreter"
 fi
 # shellcheck disable=SC2016 # matching a literal $( or backtick
 subst_re='(\$\(|`)[[:space:]]*(curl|wget)[[:space:]]'
-if matches "$scan" "(^|[[:space:]/])${shells}[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*-[[:alnum:]]*c[[:space:]]+[\"']?${subst_re}"; then
-  block "curl/wget output run by a shell via -c \"\$(…)\""
+if matches "$scan" "(^|[[:space:]/])${interps}[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*-[[:alnum:]]*[ce][[:space:]]+[\"']?${subst_re}"; then
+  block "curl/wget output run by an interpreter via -c/-e \"\$(…)\""
+fi
+if matches "$scan" "(^|[[:space:];&|(])eval[[:space:]]+[\"']?${subst_re}"; then
+  block "curl/wget output run through eval"
 fi
 
 # --- Per-command checks -----------------------------------------------------
 
-# True when an rm operand names root or home itself (optionally with a
-# trailing /, /. or /*), not something beneath it.
-is_root_or_home() {
-  local t="$1"
-  t="${t%/\*}"
-  while [[ "$t" != "/" && ("$t" == */ || "$t" == */.) ]]; do
-    t="${t%/}"
-    t="${t%/.}"
-  done
-  # shellcheck disable=SC2016 # matching the literal, unexpanded token
-  case "$t" in
-  "" | / | "~" | '$HOME') return 0 ;;
+# Sets NORM to an absolute operand with ~ and $HOME expanded and //, /./ and
+# /.. segments collapsed. Relative operands pass through unchanged. Long
+# operands are left alone: bash 3.2 string ops are quadratic.
+normalize_path() {
+  local p="$1" rest seg out=""
+  NORM="$p"
+  [[ ${#p} -gt 1024 ]] && return 0
+  # shellcheck disable=SC2016,SC2088 # matching the literal, unexpanded token
+  case "$p" in
+  "~" | "~/"*) p="${HOME%/}${p#\~}" ;;
+  '$HOME' | '$HOME/'*) p="${HOME%/}${p#\$HOME}" ;;
   esac
-  [[ "$(lower "$t")" == "$home_lc" ]]
+  [[ "$p" == /* ]] || return 0
+  rest="${p#/}"
+  while [[ -n "$rest" ]]; do
+    seg="${rest%%/*}"
+    if [[ "$rest" == */* ]]; then rest="${rest#*/}"; else rest=""; fi
+    case "$seg" in
+    "" | .) ;;
+    ..) out="${out%/*}" ;;
+    *) out="$out/$seg" ;;
+    esac
+  done
+  NORM="${out:-/}"
+}
+
+# True for /, any top-level directory, /private/{var,etc,tmp}, and home or
+# one of its ancestors.
+is_protected_dir() {
+  local n="$1"
+  [[ "$n" == / || "$n" =~ ^/[^/]+$ || "$n" =~ ^/private/(var|etc|tmp)$ ]] && return 0
+  n="$(lower "$n")"
+  [[ "$n" == "$home_lc" || "$home_lc" == "$n"/* ]]
+}
+
+# True when an rm/find operand is a protected directory itself, or a glob
+# directly inside one. Relative operands are never flagged.
+is_dangerous_target() {
+  normalize_path "$1"
+  local n="$NORM" parent
+  [[ "$n" == /* ]] || return 1
+  is_protected_dir "$n" && return 0
+  if [[ "${n##*/}" == *[*?[]* ]]; then
+    parent="${n%/*}"
+    is_protected_dir "${parent:-/}" && return 0
+  fi
+  return 1
 }
 
 check_rm() {
@@ -128,10 +172,34 @@ check_rm() {
         ;;
       esac
     fi
-    is_root_or_home "$tok" && danger=1
+    is_dangerous_target "$tok" && danger=1
   done
   if [[ $has_r -eq 1 && $has_f -eq 1 && $danger -eq 1 ]]; then
-    block "rm -rf against root or home directory"
+    block "rm -rf against root, home or a top-level directory"
+  fi
+}
+
+check_find() {
+  local tok in_roots=1 danger_root=0 destructive=0 in_exec=0
+  for tok in "$@"; do
+    if [[ $in_roots -eq 1 ]]; then
+      case "$tok" in
+      -H | -L | -P) continue ;;
+      -* | "!" | "(") in_roots=0 ;;
+      *)
+        is_dangerous_target "$tok" && danger_root=1
+        continue
+        ;;
+      esac
+    fi
+    case "$tok" in
+    -delete) destructive=1 ;;
+    -exec | -execdir | -ok | -okdir) in_exec=1 ;;
+    rm | */rm) [[ $in_exec -eq 1 ]] && destructive=1 ;;
+    esac
+  done
+  if [[ $danger_root -eq 1 && $destructive -eq 1 ]]; then
+    block "find deleting from root, home or a top-level directory; use a narrower root"
   fi
 }
 
@@ -232,10 +300,11 @@ while IFS= read -r seg; do
     word="${tok#\\}"
     word="${word##*/}"
     case "$word" in
-    rm | dd | diskutil) [[ $i -lt $n ]] || continue ;;
+    rm | dd | diskutil | find) [[ $i -lt $n ]] || continue ;;
     esac
     case "$word" in
     rm) check_rm "${toks[@]:$i}" ;;
+    find) check_find "${toks[@]:$i}" ;;
     dd) check_dd "${toks[@]:$i}" ;;
     diskutil) check_diskutil "${toks[@]:$i}" ;;
     mkfs | mkfs.* | newfs_*) block "$word formats a filesystem" ;;
