@@ -67,3 +67,11 @@ jobs:
             fi
           done < <(git ls-files '*.json')
           exit $fail
+
+  claude-config:
+    name: claude config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate Claude config and hook tests
+        run: scripts/check-claude-config.sh
