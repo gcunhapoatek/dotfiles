@@ -1,14 +1,18 @@
 name: lint
 
 # Mirrors the local validation matrix (CLAUDE.md "Build & test"):
-# shellcheck for *.sh, stylua for nvim Lua, stow dry-run + jq for the rest.
-# Runs on Linux runners — brew/cask checks (`make check`) are intentionally
-# omitted since GUI casks can't install in CI.
+# shellcheck + bash -n for *.sh, zsh -n for zsh/, stylua for nvim Lua, stow
+# dry-run + jq for the rest, plus the aerospace/sketchybar workspace parity and
+# Claude config checks from `make check`. Runs on Linux runners — the brew and
+# agent-skills checks are intentionally omitted (GUI casks can't install in CI).
 
 on:
   pull_request:
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   shellcheck:
@@ -50,7 +54,8 @@ jobs:
           fail=0
           for pkg in */; do
             pkg="${pkg%/}"
-            case "$pkg" in .git | .github | .claude | scripts) continue ;; esac
+            # `*/` never matches dot-directories, so only scripts/ needs skipping.
+            case "$pkg" in scripts) continue ;; esac
             if ! stow -n --no-folding --target="$target" --dir="$PWD" --restow "$pkg"; then
               echo "::error::stow conflict in package: $pkg"
               fail=1
@@ -75,3 +80,32 @@ jobs:
       - uses: actions/checkout@v5
       - name: Validate Claude config and hook tests
         run: scripts/check-claude-config.sh
+
+  syntax:
+    name: syntax + parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: bash -n on tracked shell scripts
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            if ! bash -n "$f"; then
+              echo "::error::syntax error: $f"
+              fail=1
+            fi
+          done < <(git ls-files '*.sh')
+          exit $fail
+      - name: zsh -n on the zsh package
+        run: |
+          sudo apt-get update && sudo apt-get install -y zsh
+          fail=0
+          while IFS= read -r f; do
+            if ! zsh -n "$f"; then
+              echo "::error::syntax error: $f"
+              fail=1
+            fi
+          done < <(git ls-files zsh)
+          exit $fail
+      - name: aerospace / sketchybar workspace parity
+        run: scripts/check-aerospace-workspaces.sh
