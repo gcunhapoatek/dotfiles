@@ -29,7 +29,15 @@ SAVEHIST=100000
 # Before oh-my-zsh: it only sets its plain LS_COLORS default when this is empty.
 export LS_COLORS="$(vivid generate catppuccin-mocha)"
 
-source "$ZSH/oh-my-zsh.sh"
+# Not in the Brewfile (its installer needs a clean $ZSH), so check it: a missing
+# install must degrade to a warning, not a shell that errors on every prompt.
+# Later sections call compdef, which oh-my-zsh's compinit normally provides.
+if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  print -u2 "oh-my-zsh not found at $ZSH: install it as described in the README prerequisites"
+  autoload -Uz compinit && compinit
+fi
 
 # oh-my-zsh sets list-colors to '' (zsh defaults); use LS_COLORS in completion.
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
