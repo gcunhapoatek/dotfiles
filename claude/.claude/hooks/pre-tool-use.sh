@@ -8,8 +8,10 @@
 #   - find with -delete or -exec rm whose search root is such a directory
 #   - classic fork bomb
 #   - disk formatting/wiping: mkfs*, newfs_*, diskutil erase*/zeroDisk/
-#     secureErase/partitionDisk, dd writing to a device node other than
-#     /dev/null, /dev/zero, /dev/std* or /dev/fd/*
+#     secureErase/partitionDisk/delete{Volume,Container} (any argument
+#     position), hdiutil erase*, dd writing to a device node other than
+#     /dev/null, /dev/zero, /dev/std* or /dev/fd/*, and `>`, tee or shred
+#     into a raw disk node
 #   - force-push to protected branches (main/master/release/prod[uction]),
 #     including a bare `git push -f` while one of them is checked out, a
 #     glob refspec, and `--mirror`
@@ -123,6 +125,11 @@ home_lc="$(lower "${HOME%/}")"
 
 if matches "$scan" ':[[:space:]]*\(\)[[:space:]]*\{[[:space:]]*:[[:space:]]*\|[[:space:]]*:[[:space:]]*&[[:space:]]*\}[[:space:]]*;[[:space:]]*:'; then
   block "fork bomb pattern detected"
+fi
+
+# A shell redirect into a raw disk node overwrites it like dd would.
+if matches "$scan" '>[[:space:]]*/dev/(r?disk[0-9]|sd[a-z]|nvme[0-9])'; then
+  block "redirect into a device node"
 fi
 
 # curl/wget, then any pipe stages, then a shell — optionally behind wrappers
@@ -273,10 +280,37 @@ check_dd() {
   done
 }
 
+# Any argument counts, not just the first: `diskutil -v eraseDisk …` and
+# `diskutil apfs deleteVolume …` put the verb later.
 check_diskutil() {
-  case "$(lower "${1:-}")" in
-  erase* | zerodisk | secureerase | partitiondisk) block "diskutil ${1} wipes a disk or volume" ;;
-  esac
+  local arg
+  for arg in "$@"; do
+    case "$(lower "$arg")" in
+    erase* | zerodisk | secureerase | partitiondisk | deletevolume | deletecontainer)
+      block "diskutil ${arg} wipes a disk or volume"
+      ;;
+    esac
+  done
+}
+
+check_hdiutil() {
+  local arg
+  for arg in "$@"; do
+    [[ "$(lower "$arg")" == erase* ]] && block "hdiutil ${arg} wipes a disk image or device"
+  done
+  return 0
+}
+
+# check_device_writer CMD ARG... — tee/shred writing to a raw disk node.
+check_device_writer() {
+  local cmd="$1" arg
+  shift
+  for arg in "$@"; do
+    case "$arg" in
+    /dev/disk* | /dev/rdisk* | /dev/sd* | /dev/nvme*) block "$cmd writing to a device node" ;;
+    esac
+  done
+  return 0
 }
 
 is_protected() {
@@ -368,13 +402,15 @@ while IFS= read -r seg; do
     word="${tok#\\}"
     word="${word##*/}"
     case "$word" in
-    rm | dd | diskutil | find) [[ $i -lt $n ]] || continue ;;
+    rm | dd | diskutil | hdiutil | tee | shred | find) [[ $i -lt $n ]] || continue ;;
     esac
     case "$word" in
     rm) check_rm "${toks[@]:$i}" ;;
     find) check_find "${toks[@]:$i}" ;;
     dd) check_dd "${toks[@]:$i}" ;;
     diskutil) check_diskutil "${toks[@]:$i}" ;;
+    hdiutil) check_hdiutil "${toks[@]:$i}" ;;
+    tee | shred) check_device_writer "$word" "${toks[@]:$i}" ;;
     mkfs | mkfs.* | newfs_*) block "$word formats a filesystem" ;;
     git)
       # Skip git's own options (-C dir, -c k=v, --no-pager, ...) to find the subcommand.

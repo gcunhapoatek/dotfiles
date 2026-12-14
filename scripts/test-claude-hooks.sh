@@ -126,6 +126,21 @@ allow d=/tmp/x; rm -rf "$d"
 allow rm -rf "$UNSET_VAR"
 allow rm -r ./build
 allow git push --mirror-ish-branch-name-is-not-a-flag origin
+block diskutil -v eraseDisk APFS X disk2
+block diskutil apfs deleteVolume disk3s1
+block diskutil apfs deleteContainer disk3
+block hdiutil erase -rm x
+block shred -n1 /dev/disk0
+block cat x > /dev/disk2
+block cat x >/dev/rdisk2
+block cat x | tee /dev/disk2
+block cat x | sudo tee -a /dev/rdisk2
+allow diskutil list
+allow diskutil info disk0
+allow hdiutil attach x.dmg
+allow cat x > /dev/null
+allow echo x | tee /dev/null
+allow shred -u ./secret.txt
 EOF
 
 # A heredoc body line ending in a backslash must not swallow its terminator.
