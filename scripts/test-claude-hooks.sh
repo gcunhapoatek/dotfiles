@@ -12,17 +12,30 @@ HOOKS="$DOTFILES_DIR/claude/.claude/hooks"
 pass=0
 fail=0
 
-# run_case HOOK JQ_FILTER_ARG EXPECT INPUT — INPUT is the command or file path.
-run_case() {
-  local hook="$1" field="$2" expect="$3" input="$4" payload rc=0
-  payload="$(jq -n --arg v "$input" "{tool_input: {${field}: \$v}}")"
-  printf '%s' "$payload" | "$hook" >/dev/null 2>&1 || rc=$?
+# record EXPECT RC LABEL — tally one result; block means exit 2, allow means 0.
+record() {
+  local expect="$1" rc="$2" label="$3"
   if { [[ "$expect" == block && $rc -eq 2 ]]; } || { [[ "$expect" == allow && $rc -eq 0 ]]; }; then
     pass=$((pass + 1))
   else
     fail=$((fail + 1))
-    printf 'FAIL (want %s, got exit %s): %s\n' "$expect" "$rc" "$input" >&2
+    printf 'FAIL (want %s, got exit %s): %s\n' "$expect" "$rc" "$label" >&2
   fi
+}
+
+# run_case HOOK FIELD EXPECT INPUT — INPUT is the command or file path.
+run_case() {
+  local hook="$1" field="$2" expect="$3" input="$4" payload rc=0
+  payload="$(jq -n --arg v "$input" "{tool_input: {${field}: \$v}}")"
+  printf '%s' "$payload" | "$hook" >/dev/null 2>&1 || rc=$?
+  record "$expect" "$rc" "$input"
+}
+
+# run_raw HOOK EXPECT PAYLOAD — feeds PAYLOAD to the hook verbatim.
+run_raw() {
+  local hook="$1" expect="$2" payload="$3" rc=0
+  printf '%s' "$payload" | "$hook" >/dev/null 2>&1 || rc=$?
+  record "$expect" "$rc" "${hook##*/} with payload: $payload"
 }
 
 run_table() {
@@ -95,6 +108,13 @@ block @HOME@/project/key.pem
 allow @HOME@/project/README.md
 allow @HOME@/project/src/main.ts
 EOF
+
+# --- Internal errors must fail closed ---------------------------------------
+# A malformed payload makes jq fail; only exit 2 blocks, so each hook must map
+# internal failures to 2 itself instead of relying on settings.json onFailure.
+for hook in pre-tool-use pre-tool-use-fs pre-tool-use-slack; do
+  run_raw "$HOOKS/$hook.sh" block 'not json'
+done
 
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [[ $fail -eq 0 ]]

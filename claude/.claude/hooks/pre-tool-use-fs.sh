@@ -9,6 +9,9 @@
 # case-insensitive — otherwise `~/x/../.ssh/config` or `~/.SSH/config` slip by.
 
 set -euo pipefail
+# Only exit 2 blocks. Map any internal failure (bad payload, missing jq, a
+# crashed helper) to it so the call fails closed even without onFailure.
+trap 'echo "pre-tool-use-fs.sh: internal error, failing closed" >&2; exit 2' ERR
 
 payload="$(cat)"
 path="$(printf '%s' "$payload" | jq -r '.tool_input.file_path // .tool_input.notebook_path // empty')"

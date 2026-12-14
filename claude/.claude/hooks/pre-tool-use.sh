@@ -39,6 +39,9 @@
 # Must stay bash 3.2 compatible: macOS /bin/bash is what `env bash` resolves to.
 
 set -euo pipefail
+# Only exit 2 blocks. Map any internal failure (bad payload, missing jq, a
+# crashed helper) to it so the call fails closed even without onFailure.
+trap 'echo "pre-tool-use.sh: internal error, failing closed" >&2; exit 2' ERR
 
 payload="$(cat)"
 cmd="$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')"
