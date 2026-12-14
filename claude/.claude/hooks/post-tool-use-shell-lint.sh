@@ -7,8 +7,13 @@
 # stdout (exit 0). PostToolUse at exit 0 parses stdout JSON; stderr is NOT fed
 # to the model (only exit 2 does that), so additionalContext is the reliable
 # channel for lint feedback that must reach Claude.
+# Advisory only: without jq (needed to read the payload and emit the report) or
+# without the file's shell on PATH, it exits 0 silently rather than reporting a
+# false error.
 
 set -uo pipefail
+
+command -v jq >/dev/null 2>&1 || exit 0
 
 payload="$(cat)"
 path="$(printf '%s' "$payload" | jq -r '.tool_input.file_path // empty')"
@@ -28,6 +33,7 @@ case "$shebang" in
 '#!'*[/\ ]sh | '#!'*[/\ ]sh\ * | '#!'*[/\ ]dash*) dialect="sh" ;;
 esac
 [[ -n "$dialect" ]] || exit 0
+command -v "$dialect" >/dev/null 2>&1 || exit 0
 
 report() {
   jq -nc --arg c "$1" '{hookSpecificOutput:{hookEventName:"PostToolUse", additionalContext:$c}}'
