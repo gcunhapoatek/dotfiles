@@ -12,6 +12,9 @@ HOOKS="$DOTFILES_DIR/claude/.claude/hooks"
 pass=0
 fail=0
 
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/claude-hooks-test.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+
 # record EXPECT RC LABEL — tally one result; block means exit 2, allow means 0.
 record() {
   local expect="$1" rc="$2" label="$3"
@@ -141,7 +144,31 @@ allow hdiutil attach x.dmg
 allow cat x > /dev/null
 allow echo x | tee /dev/null
 allow shred -u ./secret.txt
+block cd x && gh pr list
+block gh pr list; echo done
+block echo $(gh pr list)
+block git push --delete origin main
+block git push origin :main
+block git push -f origin HEAD:main
+block git -C /tmp push -f origin main
+allow git push origin HEAD:feature
+allow dd if=/dev/zero of=/dev/null count=1
+allow diskutil list | grep disk
 EOF
+
+# The gh check is skipped when the call already runs outside the sandbox.
+run_raw "$HOOKS/pre-tool-use.sh" allow '{"tool_input":{"command":"cd x && gh pr list","dangerouslyDisableSandbox":true}}'
+
+# A bare force push depends on the checked-out branch.
+git init -q -b main "$tmp/repo"
+payload="$(jq -n '{tool_input: {command: "git push -f"}}')"
+rc=0
+(cd "$tmp/repo" && printf '%s' "$payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
+record block "$rc" "bare git push -f while main is checked out"
+git -C "$tmp/repo" checkout -q -b feature
+rc=0
+(cd "$tmp/repo" && printf '%s' "$payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
+record allow "$rc" "bare git push -f on a feature branch"
 
 # A heredoc body line ending in a backslash must not swallow its terminator.
 run_case "$HOOKS/pre-tool-use.sh" command allow $'git commit -F - <<EOF\nnote: rm -rf ~ \\\nEOF'
@@ -164,7 +191,95 @@ block @HOME@/x/../.claude/settings.json
 allow @HOME@/Developer/dotfiles/claude/.claude/settings.json
 allow @HOME@/Developer/dotfiles/claude/.claude/hooks/pre-tool-use.sh
 allow @HOME@/.claude/projects/p/memory/note.md
+block @HOME@/.SSH/config
+block @HOME@/x/../.ssh/id
+block @HOME@/project/.env.local
+block @HOME@/project/prod.env
+block @HOME@/project/secrets/a.txt
+block @HOME@/.netrc
+block @HOME@/.zshrc.local
+block @HOME@/project/credentials.json
+allow @HOME@/project/.env.example
+allow @HOME@/project/id_rsa_rotation.md
+allow @HOME@/project/credentials.ts
+allow @HOME@/project/secrets.ts
+allow @HOME@/project/.github/config/build.env
 EOF
+
+run_case "$HOOKS/pre-tool-use-fs.sh" notebook_path block "$HOME/project/.env"
+
+# A symlink into a secrets directory is resolved before checking.
+mkdir -p "$tmp/secrets"
+ln -s "$tmp/secrets" "$tmp/innocent"
+run_case "$HOOKS/pre-tool-use-fs.sh" file_path block "$tmp/innocent/x.txt"
+
+# --- pre-tool-use-slack.sh --------------------------------------------------
+# slack_case WANT TOOL — WANT is the permissionDecision, or "none" for a
+# silent pass-through.
+slack_case() {
+  local want="$1" tool="$2" out got
+  out="$(jq -n --arg t "$tool" '{tool_name: $t}' | "$HOOKS/pre-tool-use-slack.sh" 2>/dev/null)" || true
+  got="$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // empty' 2>/dev/null)"
+  record_decision "$want" "${got:-none}" "slack hook: $tool"
+}
+
+record_decision() {
+  if [[ "$1" == "$2" ]]; then
+    pass=$((pass + 1))
+  else
+    fail=$((fail + 1))
+    printf 'FAIL (want %s, got %s): %s\n' "$1" "$2" "$3" >&2
+  fi
+}
+
+slack_case deny mcp__claude_ai_Slack__slack_send_message
+slack_case deny mcp__claude_ai_Slack__slack_schedule_message
+slack_case ask mcp__claude_ai_Slack__slack_send_message_draft
+slack_case ask mcp__claude_ai_Slack__slack_create_canvas
+slack_case ask mcp__claude_ai_Slack__slack_update_canvas
+slack_case ask mcp__claude_ai_Slack__slack_add_reaction
+slack_case none mcp__claude_ai_Slack__slack_read_channel
+slack_case none Bash
+
+# --- post-tool-use-shell-lint.sh --------------------------------------------
+# lint_case WANT FILE — WANT is "report" (additionalContext emitted) or "silent".
+lint_case() {
+  local want="$1" file="$2" out got=silent
+  out="$(jq -n --arg f "$file" '{tool_input: {file_path: $f}}' | "$HOOKS/post-tool-use-shell-lint.sh" 2>/dev/null)" || true
+  [[ -n "$out" ]] && got=report
+  record_decision "$want" "$got" "lint hook: ${file#"$tmp"/}"
+}
+
+printf '#!/usr/bin/env bash\necho ok\n' >"$tmp/good.sh"
+printf '#!/usr/bin/env bash\nif then\n' >"$tmp/bad.sh"
+printf 'for f in *(.); do echo "$f"; done\n' >"$tmp/zsh-only.zsh"
+printf 'for f in *(.); do echo "$f"; done\n' >"$tmp/zsh-only.sh"
+printf '#!/usr/bin/env bash\nif then\n' >"$tmp/shebang.txt"
+printf 'not a shell script (\n' >"$tmp/notes.txt"
+lint_case silent "$tmp/good.sh"
+lint_case report "$tmp/bad.sh"
+lint_case silent "$tmp/zsh-only.zsh"
+lint_case report "$tmp/zsh-only.sh"
+lint_case report "$tmp/shebang.txt"
+lint_case silent "$tmp/notes.txt"
+lint_case silent "$tmp/does-not-exist.sh"
+
+# --- session-end-cleanup.sh -------------------------------------------------
+cache="$tmp/cache"
+mkdir -p "$cache/claude-statusline-git-"
+touch "$cache/claude-statusline-git-abc123" "$cache/claude-statusline-git-abc123.4242" \
+  "$cache/claude-statusline-git-other" "$cache/claude-statusline-git-stale" "$cache/victim"
+touch -t 200001010000 "$cache/claude-statusline-git-stale"
+jq -n '{session_id: "abc123"}' | TMPDIR="$cache" "$HOOKS/session-end-cleanup.sh"
+cleanup_state() { [[ -e "$cache/$1" ]] && echo present || echo gone; }
+record_decision gone "$(cleanup_state claude-statusline-git-abc123)" "cleanup: own cache removed"
+record_decision gone "$(cleanup_state claude-statusline-git-abc123.4242)" "cleanup: interrupted temp file removed"
+record_decision present "$(cleanup_state claude-statusline-git-other)" "cleanup: other session's fresh cache kept"
+record_decision gone "$(cleanup_state claude-statusline-git-stale)" "cleanup: stale cache swept"
+# A traversal id must not reach files outside the cache-name prefix.
+jq -n '{session_id: "/../victim"}' | TMPDIR="$cache" "$HOOKS/session-end-cleanup.sh"
+record_decision present "$(cleanup_state victim)" "cleanup: session_id with .. ignored"
+
 
 # --- Internal errors must fail closed ---------------------------------------
 # A malformed payload makes jq fail; only exit 2 blocks, so each hook must map
