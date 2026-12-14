@@ -5,8 +5,10 @@
 #   Line 2: <bar> pct% | tokens_used/window_size | $cost | +added/-removed | Mm Ss | 5h% 7d%
 #
 # The bar and pct% are tokens_used / window_size, the same measure as the
-# token counter. `context_window.used_percentage` is deliberately not used:
-# it is measured against the auto-compact window, so the two would disagree.
+# token counter. tokens_used is `context_window.total_input_tokens`: the
+# current context, not tokens summed over the session.
+# `context_window.used_percentage` is deliberately not used: it is measured
+# against the auto-compact window, so the two would disagree.
 #
 # Field paths track the current Claude Code statusLine JSON schema
 # (code.claude.com/docs/en/statusline). Git status is cached per session_id
