@@ -33,6 +33,7 @@ the repo. `scripts/` holds repo helpers and is not a package; dot-directories
 git clone <this-repo> ~/Developer/dotfiles
 cd ~/Developer/dotfiles
 make install   # brew bundle + symlink every package into $HOME
+ya pkg install # fetch the yazi flavor locked in package.toml
 ```
 
 Then put personal identity and secrets in the gitignored
@@ -71,6 +72,7 @@ Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 | `lazygit` | `~/.config/lazygit/` | `lazygit` config |
 | `nvim` | `~/.config/nvim/` | Neovim config (lazy.nvim) |
 | `sketchybar` | `~/.config/sketchybar/` | SketchyBar config and plugins |
+| `yazi` | `~/.config/yazi/` | `yazi` config and flavor lock (Catppuccin Mocha) |
 | `zsh` | `~/` | `.zshrc`, `.zprofile`, `.zshenv`, oh-my-zsh `custom/`, syntax-highlighting theme |
 
 `.stowrc` sets `--no-folding`, so every file gets its own symlink; this is safe
@@ -129,7 +131,8 @@ tracked configs source these files when present:
 ## Not tracked (intentional)
 
 - `gh/hosts.yml` — auth tokens; only `config.yml` is stowed.
-- `yazi/` — temporarily dropped while its config is reworked.
+- `~/.config/yazi/flavors/` — installed by `ya pkg install` from the tracked
+  `yazi/.config/yazi/package.toml`, not vendored.
 - oh-my-zsh itself, nvm and sdkman — installed separately. Only
   `zsh/.oh-my-zsh/custom/` is tracked.
 - Third-party agent skills — `make skills` installs them into

@@ -76,7 +76,7 @@ A change is done when **all** of these hold:
 
 ## Not tracked, and per-machine overrides
 
-Both are documented in `README.md` ("Not tracked (intentional)" and "Per-machine overrides"): `gh/hosts.yml` and `yazi/` are not stowed, third-party agent skills install via `make skills` with only the lock tracked, and identity and secrets live in the gitignored `~/.gitconfig.local`, `~/.zshrc.local` and `~/.zprofile.local`.
+Both are documented in `README.md` ("Not tracked (intentional)" and "Per-machine overrides"): `gh/hosts.yml` is not stowed, yazi flavors install via `ya pkg install` with only `package.toml` tracked, third-party agent skills install via `make skills` with only the lock tracked, and identity and secrets live in the gitignored `~/.gitconfig.local`, `~/.zshrc.local` and `~/.zprofile.local`.
 
 One rule for agents: `.claude/skills/playwright-cli/` (repo root, not a stow package) is vendored on purpose. The playwright-cli tool generates it, it is project-scoped and not in the lock; don't hand-edit it, regenerating overwrites changes.
 
