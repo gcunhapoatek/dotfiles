@@ -26,6 +26,12 @@ brew "lazygit"                      # → lazygit/ package
 brew "neovim"                       # → nvim/ package, also $EDITOR
 brew "tree-sitter-cli"              # CLI used by nvim-treesitter main branch to build parsers
 brew "ripgrep"                      # required by snacks.picker grep + vim grepprg
+brew "yazi"                         # → yazi/ package (ships `ya`, the flavor package manager)
+
+# ----- yazi preview backends (optional; each enables one preview type) -----
+brew "ffmpeg"                       # video thumbnails
+brew "poppler"                      # PDF previews
+brew "sevenzip"                     # archive previews and extraction
 
 # ----- CLI helpers called by zsh custom functions -----
 brew "zstd"                         # .zst/.tar.zst for `extract` (bsdtar shells out to it)
