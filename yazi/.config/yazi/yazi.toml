@@ -1,0 +1,4 @@
+[mgr]
+show_symlink = true
+# Configs live under hidden ~/.config; same reasoning as the snacks pickers.
+show_hidden  = true

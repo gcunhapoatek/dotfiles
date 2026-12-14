@@ -33,5 +33,8 @@ claude/.claude/**/.claude/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
 
+# yazi flavors are installed by `ya pkg install` from package.toml
+yazi/.config/yazi/flavors/
+
 # Neovim runtime log (stow would symlink it)
 nvim/.config/nvim/nvim.log
