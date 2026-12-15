@@ -10,8 +10,10 @@ TOML="$DOTFILES_DIR/aerospace/.config/aerospace/aerospace.toml"
 WORKSPACES_SH="$DOTFILES_DIR/sketchybar/.config/sketchybar/workspaces.sh"
 
 # The array may span lines: take from the key to the first closing bracket.
+# `|| true`: grep exits 1 on no match, which would abort under pipefail before
+# the empty-list error below can explain what went wrong.
 toml_list="$(awk '/^persistent-workspaces[[:space:]]*=/,/\]/' "$TOML" |
-  grep -o '"[^"]*"' | tr -d '"' | sort)"
+  { grep -o '"[^"]*"' || true; } | tr -d '"' | sort)"
 
 # shellcheck source=../sketchybar/.config/sketchybar/workspaces.sh
 source "$WORKSPACES_SH"
