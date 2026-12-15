@@ -2,8 +2,8 @@
 -- configured; per-buffer / global flags let you disable autoformat via
 -- :FormatDisable and :FormatEnable.
 
--- prettierd when installed, else prettier; shared by every web/data filetype.
-local prettier = { "prettierd", "prettier", stop_after_first = true }
+-- Shared by every web/data filetype.
+local prettier = { "prettierd" }
 
 return {
 	"stevearc/conform.nvim",
@@ -37,7 +37,6 @@ return {
 			scss = prettier,
 			markdown = prettier,
 			go = { "goimports", "gofumpt" },
-			rust = { "rustfmt", lsp_format = "fallback" },
 			sh = { "shfmt" },
 			bash = { "shfmt" },
 			zsh = { "shfmt" },

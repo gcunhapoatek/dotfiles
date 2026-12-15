@@ -102,7 +102,7 @@ local servers = {
 				gofumpt = true,
 				usePlaceholders = true,
 				completeUnimported = true,
-				staticcheck = true,
+				-- No `staticcheck`: golangci-lint (plugins/lint.lua) owns it.
 				hints = {
 					assignVariableTypes = true,
 					compositeLiteralFields = true,
@@ -280,9 +280,8 @@ return {
 					end
 
 					-- Route `gq` through conform when it has a formatter for this ft.
-					if package.loaded["conform"] or pcall(require, "conform") then
-						vim.bo[buf].formatexpr = "v:lua.require'conform'.formatexpr()"
-					end
+					-- Only evaluated on `gq`, so conform stays lazy until then.
+					vim.bo[buf].formatexpr = "v:lua.require'conform'.formatexpr()"
 				end,
 			})
 		end,
