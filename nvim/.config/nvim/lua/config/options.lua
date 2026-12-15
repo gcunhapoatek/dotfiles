@@ -83,7 +83,6 @@ opt.clipboard = "unnamedplus"
 opt.mouse = "a"
 opt.mousemoveevent = true
 opt.virtualedit = "block"
-opt.formatoptions = "jcroqlnt"
 
 -- Diff
 opt.diffopt:append("linematch:60")

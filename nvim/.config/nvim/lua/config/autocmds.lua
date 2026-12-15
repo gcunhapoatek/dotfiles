@@ -99,7 +99,7 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- Check for file changes when nvim regains focus / buffer is entered
+-- Check for file changes when nvim regains focus or a terminal closes/is left
 vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
 	group = augroup("checktime"),
 	callback = function()

@@ -303,6 +303,7 @@ return {
 	},
 	init = function()
 		vim.api.nvim_create_autocmd("User", {
+			group = vim.api.nvim_create_augroup("user_snacks_toggles", { clear = true }),
 			pattern = "VeryLazy",
 			callback = function()
 				-- Toggle suite — registers <leader>u-prefixed keys

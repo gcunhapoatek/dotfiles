@@ -15,6 +15,8 @@ return {
 	---@type render.md.UserConfig
 	opts = {
 		completions = { lsp = { enabled = true } },
+		-- No latex parser or converter installed.
+		latex = { enabled = false },
 		code = {
 			sign = false,
 			width = "block",
