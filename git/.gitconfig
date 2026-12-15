@@ -5,7 +5,8 @@
 [user]
 	# Refuse commit if user.email is not set anywhere — prevents
 	# committing as $USER@$HOSTNAME on a fresh machine before
-	# ~/.gitconfig.local exists.
+	# ~/.gitconfig.local exists. Also fails commit, stash, merge and rebase
+	# when the email lives only in an includeIf that does not match.
 	useConfigOnly = true
 
 [init]
@@ -30,6 +31,7 @@
 	autoSquash = true
 	autoStash = true
 	updateRefs = true
+	# Deleting a todo line aborts the rebase; use `drop` instead.
 	missingCommitsCheck = error
 
 [merge]
@@ -41,9 +43,6 @@
 [tag]
 	sort = version:refname
 
-[status]
-	showUntrackedFiles = all
-
 [log]
 	date = relative
 
@@ -52,7 +51,6 @@
 	colorMoved = default
 	colorMovedWS = allow-indentation-change
 	mnemonicPrefix = true
-	renames = copies
 
 [rerere]
 	enabled = true
@@ -60,9 +58,6 @@
 
 [column]
 	ui = auto
-
-[transfer]
-	fsckObjects = true
 
 [grep]
 	lineNumber = true
@@ -72,12 +67,8 @@
 	coloring = highlightRecent
 	markIgnoredLines = true
 	markUnblamables = true
-	# Per-repo file listing refactor SHAs to skip during blame.
-	# Missing file is non-fatal on recent git.
-	ignoreRevsFile = .git-blame-ignore-revs
-
-[apply]
-	whitespace = fix
+	# Not set globally: a missing ignoreRevsFile is fatal for `git blame`.
+	# Opt in per repo: git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 [maintenance]
 	# Default strategy applied to repos registered via
@@ -85,9 +76,6 @@
 	# (installs launchd timer on macOS) + register per repo.
 	# Per-machine `repo = <abs-path>` lines live in ~/.gitconfig.local.
 	strategy = incremental
-
-[gc]
-	writeCommitGraph = true
 
 [core]
 	autocrlf = input
@@ -102,7 +90,8 @@
 [delta]
 	navigate = true
 	line-numbers = true
-	side-by-side = true
+	# Falls back to unified below 140 columns (narrow splits, tmux panes).
+	side-by-side = 140
 	hyperlinks = true
 	dark = true
 	blame-palette = "#1e1e2e #181825 #11111b #313244 #45475a"
@@ -134,9 +123,6 @@
 	# Should match the name of the bat theme
 	syntax-theme = Catppuccin Mocha
 
-[color]
-	ui = auto
-
 [help]
 	autocorrect = prompt
 
@@ -144,12 +130,14 @@
 	helper = osxkeychain
 
 [alias]
-	s = status --short
-	st = stash
+	s = status --short --branch
+	sh = stash
 	co = checkout
+	sw = switch
+	rs = restore
 	br = branch
 	ci = commit
-	unstage = reset HEAD --
+	unstage = restore --staged --
 	last = log -1 HEAD
 	logs = log --oneline --graph --decorate --all
 	lg = log --graph --abbrev-commit --pretty=format:'%C(auto)%h%d %s %C(dim)(%cr) <%an>'
@@ -165,12 +153,15 @@
 	untrack = rm --cached --
 	please = push --force-with-lease --force-if-includes
 	# -D, not -d: squash-merged branches never count as merged to git. Only
-	# branches whose upstream is gone are listed, so unpushed work is not hit.
-	cleanup = "!git fetch --prune && \
+	# branches whose upstream is gone are listed, but that includes ones with
+	# unpushed local commits: check `git branch -vv` before running. Pruning
+	# comes from fetch.prune.
+	cleanup = "!git fetch && \
 		git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | \
 		awk '/\\[gone\\]/ {print $1}' | \
 		xargs -n 1 git branch -D"
 
-# Keep last: later values override earlier ones.
+# Keep last: later values override earlier ones. Multi-valued keys such as
+# credential.helper accumulate instead, so ~/.gitconfig.local adds to them.
 [include]
 	path = ~/.gitconfig.local
