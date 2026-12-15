@@ -52,6 +52,10 @@ return {
 		-- it at the `angular` parser so the FileType autocmd below starts it.
 		vim.treesitter.language.register("angular", "htmlangular")
 
+		-- There is no zsh grammar and nvim maps `zsh` to a `zsh` parser, so
+		-- zsh files get no highlighting unless pointed at bash's.
+		vim.treesitter.language.register("bash", "zsh")
+
 		vim.api.nvim_create_autocmd("FileType", {
 			group = vim.api.nvim_create_augroup("user_treesitter_start", { clear = true }),
 			callback = function(args)
