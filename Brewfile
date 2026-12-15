@@ -41,6 +41,9 @@ brew "shellcheck"                   # shell script linter, per CLAUDE.md validat
 brew "stylua"                       # lua formatter for nvim/ — `stylua --check`
 brew "lua-language-server"          # on PATH for Claude Code's lua-lsp plugin (nvim uses mason's copy)
 
+# ----- Language toolchains (needed by mason to build nvim tools) -----
+brew "go"                           # mason builds goimports/gofumpt with it
+
 # ----- Git stack -----
 brew "gh"                           # github cli, → gh/ package
 brew "git-delta"                    # diff pager (referenced by [core] pager = delta)
