@@ -70,7 +70,7 @@ Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 | `ghostty` | `~/.config/ghostty/` | Ghostty terminal config and themes |
 | `git` | `~/.gitconfig` | Git config; identity comes from `~/.gitconfig.local` |
 | `lazygit` | `~/.config/lazygit/` | `lazygit` config |
-| `nvim` | `~/.config/nvim/` | Neovim config (lazy.nvim) |
+| `nvim` | `~/.config/nvim/` | Neovim config (lazy.nvim, needs nvim 0.13+) |
 | `sketchybar` | `~/.config/sketchybar/` | SketchyBar config and plugins |
 | `yazi` | `~/.config/yazi/` | `yazi` config and flavor lock (Catppuccin Mocha) |
 | `zsh` | `~/` | `.zshrc`, `.zprofile`, `.zshenv`, oh-my-zsh `custom/`, syntax-highlighting theme |
