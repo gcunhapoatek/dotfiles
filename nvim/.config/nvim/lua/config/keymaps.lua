@@ -58,9 +58,6 @@ map("v", "<A-k>", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
 -- without `"_dP`'s off-by-one when the selection ends at end of line.
 map("x", "p", "P", { desc = "Paste without yanking selection" })
 
--- Yank to system clipboard explicitly (clipboard=unnamedplus already does, but kept for muscle memory)
-map({ "n", "v" }, "<leader>y", '"+y', { desc = "Yank to system clipboard" })
-map("n", "<leader>Y", '"+Y', { desc = "Yank line to system clipboard" })
 map({ "n", "v" }, "<leader>d", '"_d', { desc = "Delete without yanking" })
 
 -- `]d`/`[d` (diagnostics) and `]q`/`[q` (quickfix) are nvim 0.11+ defaults

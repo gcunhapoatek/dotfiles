@@ -93,13 +93,6 @@ return {
 			desc = "Buffers",
 		},
 		{
-			"<leader>fg",
-			function()
-				Snacks.picker.grep()
-			end,
-			desc = "Live grep",
-		},
-		{
 			"<leader>/",
 			function()
 				Snacks.picker.grep()
@@ -222,6 +215,15 @@ return {
 			desc = "Toggle terminal",
 			-- Also in terminal mode so one press closes it: Snacks.terminal() is
 			-- toggle(), which hides the window when called from inside it.
+			mode = { "n", "t" },
+		},
+		{
+			-- Many terminals send `<C-_>` for `<C-/>`.
+			"<C-_>",
+			function()
+				Snacks.terminal()
+			end,
+			desc = "which_key_ignore",
 			mode = { "n", "t" },
 		},
 		{
