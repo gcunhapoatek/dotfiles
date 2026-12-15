@@ -96,13 +96,16 @@ nested `.claude` directories.
 | `make sketchybar-icon-map` | Refresh SketchyBar's app-font icon map from the latest upstream release |
 | `make clean` | Unstow every package |
 
-`make check` runs, in order, and reports all failures before exiting:
+`make check` runs, in order, and reports all failures before exiting. Each step
+is also its own target (`make check-stow`, `check-brew`, `check-parity`,
+`check-claude`, `check-skills`, `check-syntax`):
 
 1. `stow -n` on every package (conflicts with existing files in `$HOME`)
 2. `brew bundle check` (missing Homebrew dependencies)
 3. `scripts/check-aerospace-workspaces.sh` (AeroSpace and SketchyBar workspace lists agree)
 4. `scripts/check-claude-config.sh` (settings and lock JSON, hook paths and exec bits, `bash -n` + `shellcheck` on scripts, skill frontmatter, hook regression tests)
 5. `scripts/agent-skills.sh check` (every locked skill is installed)
+6. `bash -n`, `zsh -n`, `stylua --check` and `jq empty` over tracked files, mirroring CI
 
 ## Claude Code config
 
