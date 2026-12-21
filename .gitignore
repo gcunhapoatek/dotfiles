@@ -30,8 +30,12 @@ claude/.claude/**/*.log
 claude/.claude/**/.claude/
 # Per-machine Claude Code overrides; a fresh clone must not rely on a global ignore.
 **/.claude/settings.local.json
+# Same, for the repo root (not covered by the claude/.claude rule above).
+.claude/.cc-writes/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+# Playwright output dir
+.playwright/
 
 # yazi flavors are installed by `ya pkg install` from package.toml
 yazi/.config/yazi/flavors/

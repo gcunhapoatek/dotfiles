@@ -3,7 +3,7 @@
 
 DOTFILES_DIR := $(CURDIR)
 # Every top-level directory is a stow package except these. `*/` never matches
-# dot-directories (.git, .github, .claude, .playwright-cli), so they need no entry.
+# dot-directories (.git, .github, .claude, .playwright, .playwright-cli), so they need no entry.
 EXCLUDE      := scripts
 PACKAGES     := $(filter-out $(EXCLUDE),$(patsubst %/,%,$(wildcard */)))
 
