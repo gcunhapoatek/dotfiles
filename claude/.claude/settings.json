@@ -165,24 +165,18 @@
         "source": "github",
         "repo": "JuliusBrussee/caveman"
       }
+    },
+    "chassis": {
+      "source": {
+        "source": "github",
+        "repo": "willowtreeapps/chassis"
+      }
     }
   },
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
-    "credentials": {
-      "files": [
-        { "path": "~/.npmrc", "mode": "deny" },
-        { "path": "~/.kube", "mode": "deny" },
-        { "path": "~/.docker/config.json", "mode": "deny" },
-        { "path": "~/.netrc", "mode": "deny" },
-        { "path": "~/.pgpass", "mode": "deny" },
-        { "path": "~/.git-credentials", "mode": "deny" },
-        { "path": "~/.config/git/credentials", "mode": "deny" },
-        { "path": "~/.terraformrc", "mode": "deny" }
-      ]
-    },
     "network": {
       "allowedDomains": [
         "github.com",
@@ -207,6 +201,42 @@
         "~/.gnupg/pubring.kbx",
         "~/.gnupg/S.gpg-agent",
         "~/.gnupg/S.keyboxd"
+      ]
+    },
+    "credentials": {
+      "files": [
+        {
+          "path": "~/.npmrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.kube",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.docker/config.json",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.netrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.pgpass",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.git-credentials",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/git/credentials",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.terraformrc",
+          "mode": "deny"
+        }
       ]
     },
     "excludedCommands": [
