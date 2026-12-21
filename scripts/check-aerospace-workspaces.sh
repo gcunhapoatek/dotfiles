@@ -10,16 +10,22 @@ TOML="$DOTFILES_DIR/aerospace/.config/aerospace/aerospace.toml"
 WORKSPACES_SH="$DOTFILES_DIR/sketchybar/.config/sketchybar/workspaces.sh"
 
 # The array may span lines: take from the key to the first closing bracket.
+# Comments are stripped first so quoted words in them aren't counted.
 # `|| true`: grep exits 1 on no match, which would abort under pipefail before
 # the empty-list error below can explain what went wrong.
-toml_list="$(awk '/^persistent-workspaces[[:space:]]*=/,/\]/' "$TOML" |
+toml_list="$(awk '/^persistent-workspaces[[:space:]]*=/,/\]/' "$TOML" | sed 's/#.*//' |
   { grep -o '"[^"]*"' || true; } | tr -d '"' | sort)"
 
-# shellcheck source=../sketchybar/.config/sketchybar/workspaces.sh
-source "$WORKSPACES_SH"
-# WORKSPACES is a space-separated list; the word splitting is the point.
+# Parse WORKSPACES rather than sourcing the file, so a side effect or unset
+# variable in workspaces.sh can't break this check. It is a space-separated list.
+workspaces="$(sed -n 's/^export WORKSPACES="\(.*\)"/\1/p' "$WORKSPACES_SH")"
+if [ -z "$workspaces" ]; then
+  echo "ERROR: no WORKSPACES found in $WORKSPACES_SH" >&2
+  exit 1
+fi
+# The word splitting is the point.
 # shellcheck disable=SC2086
-bar_list="$(printf '%s\n' $WORKSPACES | sort)"
+bar_list="$(printf '%s\n' $workspaces | sort)"
 
 if [ -z "$toml_list" ]; then
   echo "ERROR: no persistent-workspaces found in $TOML" >&2
