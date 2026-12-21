@@ -23,7 +23,7 @@ alias flushdns='sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder'
 # Utility aliases
 alias path='print -rl -- $path'
 alias now="date +'%Y-%m-%d %H:%M:%S'"
-alias weather="curl https://wttr.in"
+alias weather="curl -m 10 https://wttr.in"
 alias brewup='brew update && brew upgrade && brew cleanup'
 alias watchlog='log stream --style syslog | bat --paging=never -l log'
 
