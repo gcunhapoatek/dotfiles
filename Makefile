@@ -167,12 +167,32 @@ check-syntax: ## shellcheck, bash -n, zsh -n, stylua and jq over tracked files (
 		exit 1; \
 	fi
 
-status: ## List discovered packages
+# Per-machine overrides the tracked configs source when present (see README).
+LOCAL_FILES := .gitconfig.local .zshrc.local .zprofile.local
+
+# A plain dry-run (no --restow) prints nothing for a fully stowed package, so any
+# LINK/MKDIR line means the package has drifted since the last stow.
+status: ## Show per-package stow state and per-machine override files
 	$(call banner,Status)
 	@printf "  $(ARROW) Dotfiles dir : $(C_BOLD)$(DOTFILES_DIR)$(C_RESET)\n"
 	@printf "  $(ARROW) Target       : $(C_BOLD)$(HOME)$(C_RESET)\n"
-	@printf "  $(ARROW) Packages     : $(C_BOLD)$(words $(PACKAGES))$(C_RESET)\n\n"
-	@for pkg in $(PACKAGES); do printf "      $(C_DIM)•$(C_RESET) %s\n" "$$pkg"; done
+	@printf "  $(ARROW) Packages     : $(C_BOLD)$(words $(PACKAGES))$(C_RESET)\n"
+	@printf "  $(ARROW) Local files  :"; \
+	for f in $(LOCAL_FILES); do \
+		if [ -e "$(HOME)/$$f" ]; then printf " $(OK) %s" "$$f"; \
+		else printf " $(C_DIM)✗ %s$(C_RESET)" "$$f"; fi; \
+	done; printf "\n\n"
+	@for pkg in $(PACKAGES); do \
+		if out=$$($(STOW) -n -v "$$pkg" 2>&1); then \
+			if printf "%s\n" "$$out" | grep -qE '^(LINK|MKDIR):'; then \
+				printf "  $(C_YELLOW)~$(C_RESET) %s $(C_DIM)(drift: run make restow)$(C_RESET)\n" "$$pkg"; \
+			else \
+				printf "  $(OK) %s\n" "$$pkg"; \
+			fi; \
+		else \
+			printf "  $(FAIL) %s $(C_DIM)(conflict)$(C_RESET)\n" "$$pkg"; \
+		fi; \
+	done
 
 clean: ## Unstow every package (removes all symlinks)
 	$(call banner,Clean — removing all symlinks)

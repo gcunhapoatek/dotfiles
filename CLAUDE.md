@@ -35,7 +35,7 @@ make check          # Stow dry-run + brew bundle check + workspace parity + Clau
 make skills         # Install the third-party agent skills in agents/.agents/.skill-lock.json (needs Node)
 make skills-update  # Update them (`skills update -g`); commit the lock diff it leaves
 make sketchybar-icon-map  # Refresh sketchybar app-font icon map from the latest upstream release
-make status         # Show discovered packages and target dir
+make status         # Per-package stow state (✓ linked, ~ drift, ✗ conflict) + *.local override files
 make clean          # Unstow everything (removes all managed symlinks)
 ```
 

@@ -88,7 +88,7 @@ nested `.claude` directories.
 | `make brew` | Install or update Homebrew dependencies from the `Brewfile` |
 | `make restow` | Re-symlink every package (idempotent) |
 | `make stow PKG=nvim` / `make unstow PKG=nvim` | One package |
-| `make status` | List discovered packages and the target directory |
+| `make status` | Per-package stow state (linked, drift, conflict) and per-machine override files |
 | `make check` | Run every check below; exits non-zero if any fails |
 | `make skills` | Install the third-party agent skills recorded in the lock (needs Node) |
 | `make skills-update` | Update those skills and the lock (needs Node); commit the lock diff |
