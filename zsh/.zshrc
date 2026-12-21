@@ -26,8 +26,27 @@ zstyle ':omz:update' mode reminder
 HISTSIZE=120000
 SAVEHIST=100000
 
+# zsh-cache <name> <command...> — cache a command's output under
+# $XDG_CACHE_HOME/zsh/<name>.zsh and leave its path in $REPLY. Tool init output
+# only changes when the tool does, and each fork costs ~10ms per shell. The cache
+# is rebuilt when missing, when the (symlink-resolved, so brew upgrades count)
+# binary is newer, or when this file is newer (the arguments may have changed).
+# Hyphenated, not underscored: Claude Code's shell snapshot drops `_` functions.
+zsh-cache() {
+  local file="$XDG_CACHE_HOME/zsh/$1.zsh" bin="${commands[$2]:A}"
+  if [[ ! -s $file || $bin -nt $file || ~/.zshrc -nt $file ]]; then
+    mkdir -p "${file:h}"
+    if ! "${@:2}" >| "$file"; then
+      rm -f "$file"
+      print -u2 "zsh-cache: '${*:2}' failed"
+      return 1
+    fi
+  fi
+  REPLY=$file
+}
+
 # Before oh-my-zsh: it only sets its plain LS_COLORS default when this is empty.
-export LS_COLORS="$(vivid generate catppuccin-mocha)"
+zsh-cache ls-colors vivid generate catppuccin-mocha && export LS_COLORS="$(<$REPLY)"
 
 # Not in the Brewfile (its installer needs a clean $ZSH), so check it: a missing
 # install must degrade to a warning, not a shell that errors on every prompt.
@@ -47,8 +66,9 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 export MANPAGER="bat -plman"
 export GPG_TTY=$TTY
 # Start gpg-agent outside any sandbox: Claude Code's sandboxed `git commit`
-# can reach the agent socket but can't spawn the agent itself.
-gpgconf --launch gpg-agent
+# can reach the agent socket but can't spawn the agent itself. Backgrounded and
+# disowned: it can take hundreds of ms and nothing in startup needs the agent.
+gpgconf --launch gpg-agent &!
 
 # --- fzf ---------------------------------------------------------------------
 
@@ -94,21 +114,14 @@ export FZF_CTRL_R_OPTS="
   --color header:italic
   --header 'Press CTRL-Y to copy command into clipboard'"
 
-source <(fzf --zsh)
+zsh-cache fzf fzf --zsh && source "$REPLY"
 
 # --- Completions -------------------------------------------------------------
 
-# Angular CLI completion, cached: `ng completion script` boots node (~300ms),
-# so regenerate only when the ng install is newer than the cache. Guarded:
-# ng comes from npm, not the Brewfile.
+# Angular CLI completion, cached: `ng completion script` boots node (~300ms).
+# Guarded: ng comes from npm, not the Brewfile.
 if (( $+commands[ng] )); then
-  ng_completion="$XDG_CACHE_HOME/zsh/ng-completion.zsh"
-  if [[ ! -s $ng_completion || $commands[ng] -nt $ng_completion ]]; then
-    mkdir -p "${ng_completion:h}"
-    ng completion script >| "$ng_completion"
-  fi
-  source "$ng_completion"
-  unset ng_completion
+  zsh-cache ng-completion ng completion script && source "$REPLY"
 fi
 
 # --- Node: nvm lazy-load -----------------------------------------------------
@@ -254,7 +267,7 @@ fi
 # --- Must come last ----------------------------------------------------------
 
 # zoxide asks to be initialised last; only the plugins below must follow it.
-eval "$(zoxide init zsh)"
+zsh-cache zoxide zoxide init zsh && source "$REPLY"
 
 # Brew-installed zle plugins. zsh-syntax-highlighting must be sourced last.
 source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
