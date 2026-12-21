@@ -7,6 +7,9 @@ DOTFILES_DIR := $(CURDIR)
 EXCLUDE      := scripts
 PACKAGES     := $(filter-out $(EXCLUDE),$(patsubst %/,%,$(wildcard */)))
 
+# .stowrc passes --no-folding and an --ignore regex for nested .claude directories
+# (runtime state). The regex needs a prefix before ".claude", so it does not
+# match claude/.claude, which is that package's real payload.
 STOW         := stow --target=$(HOME) --dir=$(DOTFILES_DIR)
 
 # --- Output styling -------------------------------------------------------
@@ -103,6 +106,9 @@ check-stow: ## Stow dry-run for every package
 	$(call banner,Stow dry-run)
 	$(call count,$(words $(PACKAGES)))
 	@fail=0; for pkg in $(PACKAGES); do \
+		if [ -z "$$(git ls-files "$$pkg")" ]; then \
+			printf "  $(C_YELLOW)!$(C_RESET) %s $(C_DIM)(no tracked files: stray directory?)$(C_RESET)\n" "$$pkg"; \
+		fi; \
 		if err=$$($(STOW) -n --restow "$$pkg" 2>&1); then \
 			printf "  $(OK) %s\n" "$$pkg"; \
 		else \
