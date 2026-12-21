@@ -40,7 +40,7 @@ install() {
   while read -r src name; do
     [[ -n "$name" ]] || continue
     echo "==> $name ($src)"
-    npx -y "$SKILLS_CLI" add "$src" --skill "$name" -g -a claude-code -y
+    npx -y "$SKILLS_CLI" add "$src" --skill "$name" -g -a claude-code -y </dev/null
   done <<<"$ENTRIES"
 }
 
