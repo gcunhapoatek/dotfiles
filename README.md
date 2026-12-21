@@ -12,16 +12,15 @@ the repo. `scripts/` holds repo helpers and is not a package; dot-directories
 
 - macOS with [Homebrew](https://brew.sh) and the Xcode command line tools
   (they provide `make` and `git`).
-- **oh-my-zsh**, installed *before* `make install`. Its installer aborts when
-  `~/.oh-my-zsh` already exists, and stowing the `zsh` package creates that
-  directory (for `custom/`). Keep the installer away from the stowed `~/.zshrc`:
+- **oh-my-zsh**, in any order relative to `make install`: the `zsh` package keeps
+  its `custom/` under `~/.config/zsh/custom` (`ZSH_CUSTOM`), so stowing never
+  creates `~/.oh-my-zsh`. Keep the installer away from the stowed `~/.zshrc`:
 
   ```bash
   KEEP_ZSHRC=yes RUNZSH=no CHSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
   rm -f ~/.zshrc   # if the installer wrote its template; stow won't overwrite a regular file
   ```
 
-  Already stowed? `make unstow PKG=zsh`, run the installer, then `make stow PKG=zsh`.
   Without oh-my-zsh, `.zshrc` prints a warning and falls back to a bare `compinit`.
 - **Node via nvm**, only needed for `make skills` and the playwright-cli skill —
   see [Node](#node). Everything else (`stow`, `jq`, `shellcheck`, …) comes from
@@ -73,7 +72,7 @@ Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 | `nvim` | `~/.config/nvim/` | Neovim config (lazy.nvim, needs nvim 0.13+) |
 | `sketchybar` | `~/.config/sketchybar/` | SketchyBar config and plugins |
 | `yazi` | `~/.config/yazi/` | `yazi` config and flavor lock (Catppuccin Mocha) |
-| `zsh` | `~/` | `.zshrc`, `.zprofile`, `.zshenv`, oh-my-zsh `custom/`, syntax-highlighting theme |
+| `zsh` | `~/` | `.zshrc`, `.zprofile`, `.zshenv`, `~/.config/zsh/` (oh-my-zsh `custom/`, syntax-highlighting theme) |
 
 `.stowrc` sets `--no-folding`, so every file gets its own symlink; this is safe
 for tools that write runtime files into `~/.config/<tool>/`. It also ignores
@@ -145,7 +144,7 @@ tracked configs source these files when present:
 - `~/.config/yazi/flavors/` — installed by `ya pkg install` from the tracked
   `yazi/.config/yazi/package.toml`, not vendored.
 - oh-my-zsh itself, nvm and sdkman — installed separately. Only
-  `zsh/.oh-my-zsh/custom/` is tracked.
+  `zsh/.config/zsh/custom/` (its `ZSH_CUSTOM`) is tracked.
 - Third-party agent skills — `make skills` installs them into
   `~/.agents/skills/`. Only the lock (`agents/.agents/.skill-lock.json`) is
   tracked. The skills CLI version is pinned in `scripts/agent-skills.sh`, but

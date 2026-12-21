@@ -14,6 +14,9 @@
 # --- oh-my-zsh ---------------------------------------------------------------
 
 export ZSH="$HOME/.oh-my-zsh"
+# Outside $ZSH, so stowing never pre-creates ~/.oh-my-zsh (its installer aborts
+# when that exists).
+export ZSH_CUSTOM="$XDG_CONFIG_HOME/zsh/custom"
 ZSH_THEME="fox-mini"
 plugins=(git)
 
