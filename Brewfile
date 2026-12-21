@@ -8,6 +8,7 @@ tap "FelixKratz/formulae"           # provides sketchybar and borders
 
 # ----- Core dotfile management -----
 brew "stow"                         # symlink farm — drives this repo
+brew "jq"                           # JSON parsing: Claude Code hooks and statusline, `make check`, sketchybar media_stream.sh
 
 # ----- Shell experience (sourced/init'd by zsh/.zshrc) -----
 brew "fzf"                          # fuzzy finder, sourced by .zshrc
@@ -52,13 +53,14 @@ brew "git-delta"                    # diff pager (referenced by [core] pager = d
 brew "gnupg"
 brew "pinentry-mac"                 # macOS-native passphrase prompt for gpg-agent
 
-# ----- GUI apps -----
-cask "aerospace"                    # tiling window manager → aerospace/ package
-cask "ghostty"                      # terminal emulator → ghostty/ package
+# ----- Status bar and window chrome (aerospace/ and sketchybar/ packages) -----
 brew "sketchybar"                   # macOS status bar → sketchybar/ package
 brew "borders"                      # JankyBorders — focused-window borders, launched by aerospace after-startup-command
 brew "media-control"                # now-playing stream for sketchybar media_stream.sh (nowplaying-cli returns null on macOS 26)
-brew "jq"                           # JSON parsing: Claude Code hooks and statusline, sketchybar media_stream.sh
+
+# ----- GUI apps -----
+cask "aerospace"                    # tiling window manager → aerospace/ package
+cask "ghostty"                      # terminal emulator → ghostty/ package
 
 # ----- Fonts (referenced by ghostty/.config/ghostty/config) -----
 cask "font-fira-code-nerd-font"
