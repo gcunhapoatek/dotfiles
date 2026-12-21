@@ -115,6 +115,11 @@ commands, credential edits and direct Slack sends, a shell-lint PostToolUse
 hook, and a status line. Hook behaviour is pinned by
 `scripts/test-claude-hooks.sh`.
 
+`settings.json` also registers the plugin marketplaces `caveman` and `chassis`
+and enables the `caveman` and `lua-lsp` plugins (`chassis` is registered but no
+plugin from it is enabled). On a fresh machine, check `/plugin` that they are
+installed.
+
 Edit the files under `claude/.claude/` in this repo, not the live `~/.claude/`
 copies: the file hook blocks Write/Edit on `~/.claude/settings.json`,
 `~/.claude/hooks/` and `~/.claude/statusline.sh`. After changing which files
@@ -134,6 +139,9 @@ tracked configs source these files when present:
 ## Not tracked (intentional)
 
 - `gh/hosts.yml` — auth tokens; only `config.yml` is stowed.
+- `~/.gnupg/` — including `gpg-agent.conf` and its `pinentry-program` line.
+  The Brewfile installs `gnupg` and `pinentry-mac`; point gpg-agent at
+  `pinentry-mac` by hand.
 - `~/.config/yazi/flavors/` — installed by `ya pkg install` from the tracked
   `yazi/.config/yazi/package.toml`, not vendored.
 - oh-my-zsh itself, nvm and sdkman — installed separately. Only
