@@ -161,13 +161,17 @@
 		awk '/\\[gone\\]/ {print $1}' | \
 		xargs -n 1 git branch -D"
 
+# gh as the GitHub credential helper (from `gh auth setup-git`). The empty
+# `helper =` resets inherited helpers for these hosts, so this must come before
+# the [include] below or it would also drop helpers set in ~/.gitconfig.local.
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+
 # Keep last: later values override earlier ones. Multi-valued keys such as
 # credential.helper accumulate instead, so ~/.gitconfig.local adds to them.
 [include]
 	path = ~/.gitconfig.local
-[credential "https://github.com"]
-	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
-[credential "https://gist.github.com"]
-	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
