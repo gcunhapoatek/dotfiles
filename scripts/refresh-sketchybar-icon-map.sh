@@ -9,23 +9,28 @@
 set -euo pipefail
 
 REPO="kvndrsslr/sketchybar-app-font"
-LATEST_URL="https://github.com/$REPO/releases/latest/download/icon_map.sh"
 FONT_CASK="font-sketchybar-app-font"
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="$DOTFILES_DIR/sketchybar/.config/sketchybar/icon_map.sh"
-TMP="$(mktemp)"
+TMP="$(mktemp "${TMPDIR:-/tmp}/icon_map.XXXXXX")"
 trap 'rm -f "$TMP"' EXIT
 
-echo "==> fetching latest icon_map.sh from $REPO"
-curl -fsSL -o "$TMP" "$LATEST_URL"
-
-# Resolve the release tag for logging + font-version mismatch check. Non-fatal.
+# Resolve the tag first and download that release's asset, so the map we write
+# is the one we report. Without gh, fall back to `latest` (tag unknown).
 LATEST_TAG=""
 if command -v gh >/dev/null 2>&1; then
   LATEST_TAG="$(gh release view --repo "$REPO" --json tagName --jq .tagName 2>/dev/null || true)"
 fi
 echo "    upstream release: ${LATEST_TAG:-unknown}"
+
+if [ -n "$LATEST_TAG" ]; then
+  URL="https://github.com/$REPO/releases/download/$LATEST_TAG/icon_map.sh"
+else
+  URL="https://github.com/$REPO/releases/latest/download/icon_map.sh"
+fi
+echo "==> fetching icon_map.sh from $REPO"
+curl -fsSL --retry 3 -o "$TMP" "$URL"
 
 if ! bash -n "$TMP"; then
   echo "ERROR: downloaded file failed bash -n syntax check" >&2
@@ -38,11 +43,14 @@ if ! grep -q '^function __icon_map' "$TMP"; then
 fi
 
 INSTALLED_FONT="$(brew list --cask --versions "$FONT_CASK" 2>/dev/null | awk '{print $2}' || true)"
-if [ -n "$INSTALLED_FONT" ] && [ -n "$LATEST_TAG" ] && [ "v$INSTALLED_FONT" != "$LATEST_TAG" ]; then
-  echo "WARNING: installed $FONT_CASK is v$INSTALLED_FONT, map is $LATEST_TAG."
+# Compare without a leading "v": the cask and the tag may spell it either way.
+if [ -n "$INSTALLED_FONT" ] && [ -n "$LATEST_TAG" ] && [ "${INSTALLED_FONT#v}" != "${LATEST_TAG#v}" ]; then
+  echo "WARNING: installed $FONT_CASK is $INSTALLED_FONT, map is $LATEST_TAG."
   echo "         Run: brew upgrade --cask $FONT_CASK   (to keep font and map in sync)"
 fi
 
+# mktemp creates 0600; the tracked file is 0644.
+chmod 644 "$TMP"
 mv "$TMP" "$TARGET"
 trap - EXIT
 echo "    wrote $TARGET ($(wc -l <"$TARGET" | tr -d ' ') lines)"
