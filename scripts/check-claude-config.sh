@@ -44,7 +44,8 @@ for f in "$CLAUDE_DIR"/hooks/*.sh "$CLAUDE_DIR/statusline.sh" "$DOTFILES_DIR"/sc
   rel="${f#"$DOTFILES_DIR"/}"
   bash -n "$f" 2>/dev/null || problem "syntax error: $rel"
   if [[ $have_shellcheck -eq 1 ]]; then
-    shellcheck -S error "$f" >/dev/null 2>&1 || problem "shellcheck error: $rel"
+    out="$(shellcheck -S error "$f" 2>&1)" || problem "shellcheck error: $rel
+$(sed 's/^/    /' <<<"$out")"
   fi
 done
 
@@ -58,6 +59,7 @@ for f in "$CLAUDE_DIR"/skills/*/SKILL.md "$DOTFILES_DIR"/.claude/skills/*/SKILL.
   grep -q '^description:' <<<"$front" || problem "frontmatter lacks description: $rel"
 done
 
-"$DOTFILES_DIR/scripts/test-claude-hooks.sh" >/dev/null || problem "hook tests failed: run scripts/test-claude-hooks.sh"
+out="$("$DOTFILES_DIR/scripts/test-claude-hooks.sh" 2>&1)" || problem "hook tests failed:
+$(sed 's/^/    /' <<<"$out")"
 
 exit "$fail"
