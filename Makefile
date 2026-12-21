@@ -136,13 +136,14 @@ check-skills: ## Every locked agent skill is installed
 		&& printf "  $(OK) every locked agent skill is installed\n" \
 		|| { printf "  $(FAIL) locked agent skills missing — run $(C_BOLD)make skills$(C_RESET)\n"; exit 1; }
 
-# Mirrors the syntax, stylua and JSON jobs in .github/workflows/lint.yml so a
-# green local check implies green CI.
-check-syntax: ## bash -n, zsh -n, stylua and jq over tracked files (as in CI)
+# Mirrors the shellcheck, syntax, stylua and JSON jobs in
+# .github/workflows/lint.yml so a green local check implies green CI.
+check-syntax: ## shellcheck, bash -n, zsh -n, stylua and jq over tracked files (as in CI)
 	$(call banner,Syntax)
 	@fail=0; \
-	for f in $$(git ls-files '*.sh'); do \
+	for f in $$(git ls-files '*.sh') sketchybar/.config/sketchybar/sketchybarrc; do \
 		bash -n "$$f" || { printf "  $(FAIL) bash -n %s\n" "$$f"; fail=1; }; \
+		shellcheck -S error "$$f" || { printf "  $(FAIL) shellcheck %s\n" "$$f"; fail=1; }; \
 	done; \
 	for f in $$(git ls-files zsh); do \
 		zsh -n "$$f" || { printf "  $(FAIL) zsh -n %s\n" "$$f"; fail=1; }; \
@@ -151,6 +152,9 @@ check-syntax: ## bash -n, zsh -n, stylua and jq over tracked files (as in CI)
 		jq empty "$$f" >/dev/null 2>&1 || { printf "  $(FAIL) invalid JSON %s\n" "$$f"; fail=1; }; \
 	done; \
 	stylua --check nvim/.config/nvim || { printf "  $(FAIL) stylua\n"; fail=1; }; \
+	ci_stylua=$$(sed -n 's/.*version: v\([0-9.]*\).*/\1/p' .github/workflows/lint.yml); \
+	[ "$$(stylua --version | awk '{print $$2}')" = "$$ci_stylua" ] \
+		|| printf "  $(C_YELLOW)!$(C_RESET) local stylua differs from CI pin v%s\n" "$$ci_stylua"; \
 	if [ $$fail -eq 0 ]; then \
 		printf "  $(OK) bash, zsh, JSON and Lua syntax clean\n"; \
 	else \
