@@ -2,9 +2,10 @@ name: lint
 
 # Mirrors the local validation matrix (CLAUDE.md "Build & test"):
 # shellcheck + bash -n for *.sh, zsh -n for zsh/, stylua for nvim Lua, stow
-# dry-run + jq for the rest, plus the aerospace/sketchybar workspace parity and
-# Claude config checks from `make check`. Runs on Linux runners — the brew and
-# agent-skills checks are intentionally omitted (GUI casks can't install in CI).
+# dry-run (structure only, against an empty target) + jq for the rest, plus the
+# aerospace/sketchybar workspace parity and Claude config checks from
+# `make check`. Runs on Linux runners — the brew and agent-skills checks are
+# intentionally omitted (GUI casks can't install in CI).
 
 on:
   pull_request:
@@ -48,7 +49,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Install stow
         run: sudo apt-get update && sudo apt-get install -y stow
-      - name: Stow dry-run (conflict + structure check)
+      - name: Stow dry-run (structure check)
         run: |
           target="$(mktemp -d)"
           fail=0
@@ -57,7 +58,7 @@ jobs:
             # `*/` never matches dot-directories, so only scripts/ needs skipping.
             case "$pkg" in scripts) continue ;; esac
             if ! stow -n --no-folding --target="$target" --dir="$PWD" --restow "$pkg"; then
-              echo "::error::stow conflict in package: $pkg"
+              echo "::error::stow failed for package: $pkg"
               fail=1
             fi
           done
