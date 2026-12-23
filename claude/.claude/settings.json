@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "cleanupPeriodDays": 14,
+  "disableDeepLinkRegistration":"disable",
   "env": {
     "PAGER": "cat",
     "GIT_PAGER": "cat",
