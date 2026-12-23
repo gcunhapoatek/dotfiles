@@ -63,6 +63,9 @@ function __icon_map() {
    "Alacritty")
         icon_result=":alacritty:"
         ;;
+   "AlDente" | "AlDente Pro")
+        icon_result=":aldente:"
+        ;;
    "Alfred" | "Alfred Preferences")
         icon_result=":alfred:"
         ;;
@@ -102,11 +105,17 @@ function __icon_map() {
    "Apifox")
         icon_result=":apifox:"
         ;;
+   "App Anatomy" | "AppAnatomy")
+        icon_result=":app_anatomy:"
+        ;;
    "App Eraser")
         icon_result=":app_eraser:"
         ;;
    "App Store")
         icon_result=":app_store:"
+        ;;
+   "AppCleaner")
+        icon_result=":appcleaner:"
         ;;
    "Apple Books" | "Books" | "Bücher" | "Книги")
         icon_result=":apple_books:"
@@ -129,6 +138,9 @@ function __icon_map() {
    "Armbian Imager")
         icon_result=":armbian_imager:"
         ;;
+   "ArtCraft Launcher")
+        icon_result=":artcraft_launcher:"
+        ;;
    "Asana")
         icon_result=":asana:"
         ;;
@@ -150,6 +162,9 @@ function __icon_map() {
    "Audio MIDI Setup")
         icon_result=":audio_midi_setup:"
         ;;
+   "Aurral")
+        icon_result=":aurral:"
+        ;;
    "AusweisApp")
         icon_result=":ausweisapp:"
         ;;
@@ -168,7 +183,7 @@ function __icon_map() {
    "BaiduNetdisk" | "百度网盘")
         icon_result=":baidunetdisk:"
         ;;
-   "balenaEtcher")
+   "balenaEtcher" | "Etcher")
         icon_result=":balena_etcher:"
         ;;
    "Bambu Studio")
@@ -179,6 +194,9 @@ function __icon_map() {
         ;;
    "Basecamp" | "Basecamp.app")
         icon_result=":basecamp:"
+        ;;
+   "Basilisk")
+        icon_result=":basilisk:"
         ;;
    "Battle.net")
         icon_result=":battle_net:"
@@ -201,8 +219,23 @@ function __icon_map() {
    "Beeper" | "Beeper Desktop")
         icon_result=":beeper:"
         ;;
+   "Beszel")
+        icon_result=":beszel:"
+        ;;
+   "Better Stickies")
+        icon_result=":better_stickies:"
+        ;;
    "Betterbird")
         icon_result=":betterbird:"
+        ;;
+   "BetterMouse")
+        icon_result=":bettermouse:"
+        ;;
+   "BetterShot")
+        icon_result=":bettershot:"
+        ;;
+   "BetterSystemSettings" | "Better System Settings")
+        icon_result=":bettersystemsettings:"
         ;;
    "BetterTouchTool")
         icon_result=":bettertouchtool:"
@@ -288,6 +321,9 @@ function __icon_map() {
    "Carbon Copy Cloner")
         icon_result=":carbon_copy_cloner:"
         ;;
+   "Cato*" | "CatoClient" | "Cato Client" | "Cato Networks Client")
+        icon_result=":cato_client:"
+        ;;
    "CC Switch")
         icon_result=":cc_switch:"
         ;;
@@ -330,6 +366,9 @@ function __icon_map() {
    "CleanMyMac" | "CleanMyMac X" | "CleanMyMac 3")
         icon_result=":cleanmymac:"
         ;;
+   "Cleanuparr")
+        icon_result=":cleanuparr:"
+        ;;
    "ClickUp")
         icon_result=":click_up:"
         ;;
@@ -360,6 +399,9 @@ function __icon_map() {
    "Comet")
         icon_result=":comet_browser:"
         ;;
+   "companyportal" | "portal")
+        icon_result=":companyportal:"
+        ;;
    "Conductor")
         icon_result=":conductor:"
         ;;
@@ -374,6 +416,9 @@ function __icon_map() {
         ;;
    "CotEditor")
         icon_result=":coteditor:"
+        ;;
+   "Cra")
+        icon_result=":cra:"
         ;;
    "Craft")
         icon_result=":craft:"
@@ -404,6 +449,9 @@ function __icon_map() {
         ;;
    "Dash")
         icon_result=":dash:"
+        ;;
+   "dash." | "Dash." | "Dashdot" | "dashdot")
+        icon_result=":dashdot:"
         ;;
    "DataGrip")
         icon_result=":datagrip:"
@@ -465,8 +513,14 @@ function __icon_map() {
    "Discord" | "Discord Canary" | "Discord PTB")
         icon_result=":discord:"
         ;;
+   "Disk Drill")
+        icon_result=":disk_drill:"
+        ;;
    "Disk Utility")
         icon_result=":disk_utility:"
+        ;;
+   "Dispatcharr")
+        icon_result=":dispatcharr:"
         ;;
    "Docker" | "Docker Desktop")
         icon_result=":docker:"
@@ -518,6 +572,9 @@ function __icon_map() {
         ;;
    "Eagle")
         icon_result=":eagle:"
+        ;;
+   "8" | "eight")
+        icon_result=":eight:"
         ;;
    "Electron")
         icon_result=":electron:"
@@ -576,6 +633,9 @@ function __icon_map() {
    "Firefox Developer Edition" | "Firefox Nightly")
         icon_result=":firefox_developer_edition:"
         ;;
+   "5" | "five")
+        icon_result=":five:"
+        ;;
    "Flaresolverr")
         icon_result=":flaresolverr:"
         ;;
@@ -614,6 +674,9 @@ function __icon_map() {
         ;;
    "Foundry VTT" | "Foundry VTT*" | "Foundry Virtual Tabletop" | "Foundry Virtual Tabletop*")
         icon_result=":foundry_vtt:"
+        ;;
+   "4" | "four")
+        icon_result=":four:"
         ;;
    "Foxit PDF Reader")
         icon_result=":foxit_reader:"
@@ -687,7 +750,7 @@ function __icon_map() {
    "Google Chat")
         icon_result=":google_chat:"
         ;;
-   "Chromium" | "Google Chrome" | "Google Chrome Canary")
+   "Chromium" | "Google Chrome" | "Google Chrome Canary" | "Thorium")
         icon_result=":google_chrome:"
         ;;
    "Google Drive")
@@ -741,14 +804,23 @@ function __icon_map() {
    "HEY")
         icon_result=":hey:"
         ;;
+   "Holyarrs")
+        icon_result=":holyarrs:"
+        ;;
+   "Homarr")
+        icon_result=":homarr:"
+        ;;
    "Home")
         icon_result=":home:"
         ;;
    "Home Assistant")
         icon_result=":home_assistant:"
         ;;
-   "brew-browser" | "WailBrew" | "TapHouse" | "Cork" | "Homebrew" | "Brewer X" | "Applite" | "BrewMate" | "Brewlet")
+   "brew-browser" | "WailBrew" | "Cork" | "Homebrew" | "Brewer X" | "Applite" | "BrewMate" | "Brewlet")
         icon_result=":homebrew:"
+        ;;
+   "Homebridge")
+        icon_result=":homebridge:"
         ;;
    "HTTPie")
         icon_result=":httpie:"
@@ -758,6 +830,9 @@ function __icon_map() {
         ;;
    "Hyperkey")
         icon_result=":hyperkey:"
+        ;;
+   "i2p" | "i2pd")
+        icon_result=":i2p:"
         ;;
    "iA Writer")
         icon_result=":ia_writer:"
@@ -831,8 +906,8 @@ function __icon_map() {
    "Jellyfin Media Player" | "Jellyfin Desktop")
         icon_result=":jellyfin:"
         ;;
-   "Jellyseer")
-        icon_result=":jellyseer:"
+   "Jellyseerr")
+        icon_result=":jellyseerr:"
         ;;
    "JetBrains Gateway")
         icon_result=":jetbrains_gateway:"
@@ -870,6 +945,9 @@ function __icon_map() {
    "KensingtonWorks" | "KensingtonWorks2")
         icon_result=":kensington_works:"
         ;;
+   "Kero" | "kero")
+        icon_result=":kero:"
+        ;;
    "Keyboard Maestro")
         icon_result=":keyboard_maestro:"
         ;;
@@ -884,6 +962,9 @@ function __icon_map() {
         ;;
    "KiCad")
         icon_result=":kicad:"
+        ;;
+   "Kiri" | "kiri")
+        icon_result=":kiri:"
         ;;
    "Kiro")
         icon_result=":kiro:"
@@ -966,6 +1047,9 @@ function __icon_map() {
    "LuLu")
         icon_result=":lulu:"
         ;;
+   "Lunar")
+        icon_result=":lunar:"
+        ;;
    "Maccy")
         icon_result=":maccy_clip:"
         ;;
@@ -980,6 +1064,9 @@ function __icon_map() {
         ;;
    "macshot" | "macshot.app" | "MacShot")
         icon_result=":macshot:"
+        ;;
+   "Macterm")
+        icon_result=":macterm:"
         ;;
    "Mactracker")
         icon_result=":mactracker:"
@@ -1053,6 +1140,9 @@ function __icon_map() {
    "Microsoft Excel")
         icon_result=":microsoft_excel:"
         ;;
+   "Microsoft OneNote" | "OneNote")
+        icon_result=":microsoft_onenote:"
+        ;;
    "Microsoft Outlook")
         icon_result=":microsoft_outlook:"
         ;;
@@ -1086,8 +1176,14 @@ function __icon_map() {
    "Miro")
         icon_result=":miro:"
         ;;
+   "MKVToolNix")
+        icon_result=":mkvtoolnix:"
+        ;;
    "Mole")
         icon_result=":mole:"
+        ;;
+   "Molotov")
+        icon_result=":molotov:"
         ;;
    "MongoDB Compass"*)
         icon_result=":mongodb:"
@@ -1170,11 +1266,17 @@ function __icon_map() {
    "Nextcloud")
         icon_result=":nextcloud:"
         ;;
+   "Nginx Proxy Manager")
+        icon_result=":nginx_proxy_manager:"
+        ;;
    "Nicotine+")
         icon_result=":nicotine_plus:"
         ;;
    "Nimble Commander" | "NimbleCommander-Unsigned")
         icon_result=":nimble_commander:"
+        ;;
+   "9" | "nine")
+        icon_result=":nine:"
         ;;
    "Nod")
         icon_result=":nod:"
@@ -1218,11 +1320,14 @@ function __icon_map() {
    "Obsidian")
         icon_result=":obsidian:"
         ;;
-   "OBS")
+   "OBS" | "OBS Studio")
         icon_result=":obsstudio:"
         ;;
    "Ollama")
         icon_result=":ollama:"
+        ;;
+   "Omarchy" | "omarchy")
+        icon_result=":omarchy:"
         ;;
    "OmniDiskSweeper")
         icon_result=":omni_disk_sweeper:"
@@ -1232,6 +1337,12 @@ function __icon_map() {
         ;;
    "OmniRoute")
         icon_result=":omniroute:"
+        ;;
+   "OmniWM" | "omniwm")
+        icon_result=":omniwm:"
+        ;;
+   "1" | "one")
+        icon_result=":one:"
         ;;
    "1Password")
         icon_result=":one_password:"
@@ -1278,14 +1389,23 @@ function __icon_map() {
    "OrbStack")
         icon_result=":orbstack:"
         ;;
+   "Orca")
+        icon_result=":orca:"
+        ;;
    "OrcaSlicer")
         icon_result=":orcaslicer:"
+        ;;
+   "Orchard")
+        icon_result=":orchard:"
         ;;
    "Orion" | "Orion RC")
         icon_result=":orion:"
         ;;
    "Osaurus")
         icon_result=":osaurus:"
+        ;;
+   "OTel Desktop Viewer" | "otel-desktop-viewer")
+        icon_result=":otel_desktop_viewer:"
         ;;
    "Otty")
         icon_result=":otty:"
@@ -1304,6 +1424,9 @@ function __icon_map() {
         ;;
    "Pages" | "Pages 文稿")
         icon_result=":pages:"
+        ;;
+   "Pale Moon")
+        icon_result=":pale_moon:"
         ;;
    "Paper")
         icon_result=":paper:"
@@ -1371,7 +1494,7 @@ function __icon_map() {
    "PhpStorm")
         icon_result=":php_storm:"
         ;;
-   "Pi-hole Remote")
+   "Pi-hole Remote" | "Pi-hole")
         icon_result=":pihole:"
         ;;
    "Pine")
@@ -1410,6 +1533,9 @@ function __icon_map() {
    "PomoDone App")
         icon_result=":pomodone:"
         ;;
+   "Portainer")
+        icon_result=":portainer:"
+        ;;
    "Postman")
         icon_result=":postman:"
         ;;
@@ -1427,6 +1553,9 @@ function __icon_map() {
         ;;
    "Problem Reporter")
         icon_result=":problem_reporter:"
+        ;;
+   "Processing")
+        icon_result=":processing:"
         ;;
    "Authenticator" | "Proton Authenticator")
         icon_result=":proton_authenticator:"
@@ -1484,6 +1613,9 @@ function __icon_map() {
         ;;
    "QQ音乐" | "QQMusic")
         icon_result=":qqmusic:"
+        ;;
+   "QSpace Pro" | "QSpace")
+        icon_result=":qspace_pro:"
         ;;
    "Quantumult X")
         icon_result=":quantumult_x:"
@@ -1563,8 +1695,17 @@ function __icon_map() {
    "Roblox")
         icon_result=":roblox:"
         ;;
+   "Roga")
+        icon_result=":roga:"
+        ;;
+   "Router")
+        icon_result=":router:"
+        ;;
    "Royal TSX")
         icon_result=":royaltsx:"
+        ;;
+   "RSCode")
+        icon_result=":rscode:"
         ;;
    "RStudio")
         icon_result=":rstudio:"
@@ -1577,6 +1718,9 @@ function __icon_map() {
         ;;
    "RustDesk")
         icon_result=":rustdesk:"
+        ;;
+   "Rustyfiles" | "rustyfiles")
+        icon_result=":rustyfiles:"
         ;;
    "SABnzbd")
         icon_result=":sabnzbd:"
@@ -1605,6 +1749,9 @@ function __icon_map() {
    "Secretive" | "Secretive.app")
         icon_result=":secretive:"
         ;;
+   "Seerr")
+        icon_result=":seerr:"
+        ;;
    "Sequel Ace")
         icon_result=":sequel_ace:"
         ;;
@@ -1617,6 +1764,9 @@ function __icon_map() {
    "Setapp")
         icon_result=":setapp:"
         ;;
+   "7" | "seven")
+        icon_result=":seven:"
+        ;;
    "SF Symbols" | "SF Symbole" | "SF-Symbole" | "SF Symbols Beta")
         icon_result=":sf_symbols:"
         ;;
@@ -1625,6 +1775,9 @@ function __icon_map() {
         ;;
    "Shortcuts" | "Команди" | "Команды")
         icon_result=":shortcuts:"
+        ;;
+   "Shottr")
+        icon_result=":shottr:"
         ;;
    "Sibelius")
         icon_result=":sibelius:"
@@ -1644,14 +1797,23 @@ function __icon_map() {
    "Siri")
         icon_result=":siri:"
         ;;
+   "6" | "six")
+        icon_result=":six:"
+        ;;
    "Sketch")
         icon_result=":sketch:"
+        ;;
+   "skills-manager")
+        icon_result=":skills_manager:"
         ;;
    "Skype")
         icon_result=":skype:"
         ;;
    "Slack")
         icon_result=":slack:"
+        ;;
+   "Slskd" | "slskd")
+        icon_result=":slskd:"
         ;;
    "SmartGit")
         icon_result=":smartgit:"
@@ -1689,11 +1851,44 @@ function __icon_map() {
    "Splice")
         icon_result=":splice:"
         ;;
-   "Spotify")
+   "Spotify" | "Spotifast")
         icon_result=":spotify:"
         ;;
    "Spotlight")
         icon_result=":spotlight:"
+        ;;
+   "squircle" | "square")
+        icon_result=":squircle:"
+        ;;
+   "squircle_8" | "squircle_eight")
+        icon_result=":squircle_eight:"
+        ;;
+   "squircle_5" | "squircle_five")
+        icon_result=":squircle_five:"
+        ;;
+   "squircle_4" | "squircle_four")
+        icon_result=":squircle_four:"
+        ;;
+   "squircle_9" | "squircle_nine")
+        icon_result=":squircle_nine:"
+        ;;
+   "squircle_1" | "squircle_one")
+        icon_result=":squircle_one:"
+        ;;
+   "squircle_7" | "squircle_seven")
+        icon_result=":squircle_seven:"
+        ;;
+   "squircle_6" | "squircle_six")
+        icon_result=":squircle_six:"
+        ;;
+   "squircle_3" | "squircle_three")
+        icon_result=":squircle_three:"
+        ;;
+   "squircle_2" | "squircle_two")
+        icon_result=":squircle_two:"
+        ;;
+   "squircle_0" | "squircle_zero")
+        icon_result=":squircle_zero:"
         ;;
    "StarUML")
         icon_result=":staruml:"
@@ -1706,6 +1901,9 @@ function __icon_map() {
         ;;
    "Stocks")
         icon_result=":stocks:"
+        ;;
+   "Stream Deck" | "Elgato Stream Deck")
+        icon_result=":stream_deck:"
         ;;
    "Stremio")
         icon_result=":stremio:"
@@ -1761,11 +1959,17 @@ function __icon_map() {
    "TablePlus")
         icon_result=":tableplus:"
         ;;
+   "Tablepro")
+        icon_result=":tablepro:"
+        ;;
    "Tailscale")
         icon_result=":tailscale:"
         ;;
    "Tana")
         icon_result=":tana:"
+        ;;
+   "Taphouse" | "TapHouse")
+        icon_result=":taphouse:"
         ;;
    "Tautulli")
         icon_result=":tautulli:"
@@ -1803,6 +2007,9 @@ function __icon_map() {
    "Microsoft To Do" | "Things")
         icon_result=":things:"
         ;;
+   "3" | "three")
+        icon_result=":three:"
+        ;;
    "Threema"*)
         icon_result=":threema:"
         ;;
@@ -1830,7 +2037,7 @@ function __icon_map() {
    "Timing")
         icon_result=":timingapp:"
         ;;
-   "Tinycast" | "Tinycast Beta")
+   "Tinycast" | "Tinycast Beta" | "Tinycast (Settings)")
         icon_result=":tinycast:"
         ;;
    "TinyHand")
@@ -1872,6 +2079,9 @@ function __icon_map() {
    "Transmit")
         icon_result=":transmit:"
         ;;
+   "Transnomino")
+        icon_result=":transnomino:"
+        ;;
    "Trello")
         icon_result=":trello:"
         ;;
@@ -1881,6 +2091,9 @@ function __icon_map() {
    "Tuple")
         icon_result=":tuple:"
         ;;
+   "TurboFieldfare")
+        icon_result=":turbofieldfare:"
+        ;;
    "Tuta" | "Tuta Mail" | "Tutanota Desktop")
         icon_result=":tuta_mail:"
         ;;
@@ -1889,6 +2102,9 @@ function __icon_map() {
         ;;
    "Tweetbot" | "Twitter")
         icon_result=":twitter:"
+        ;;
+   "2" | "two")
+        icon_result=":two:"
         ;;
    "UA Connect")
         icon_result=":ua_connect:"
@@ -1956,6 +2172,9 @@ function __icon_map() {
    "Warp")
         icon_result=":warp:"
         ;;
+   "Waterfox")
+        icon_result=":waterfox:"
+        ;;
    "Waves Central")
         icon_result=":waves_central:"
         ;;
@@ -1995,6 +2214,9 @@ function __icon_map() {
    "WhatsApp" | "‎WhatsApp")
         icon_result=":whats_app:"
         ;;
+   "WiFiman Desktop")
+        icon_result=":wifiman_desktop:"
+        ;;
    "Windows App")
         icon_result=":windows_app:"
         ;;
@@ -2022,8 +2244,14 @@ function __icon_map() {
    "XMind" | "Xmind")
         icon_result=":xmind:"
         ;;
+   "XQuartz")
+        icon_result=":xquartz:"
+        ;;
    "Yaak")
         icon_result=":yaak:"
+        ;;
+   "yab" | "Yab")
+        icon_result=":yab:"
         ;;
    "Yandex Browser" | "Yandex Browser" | "Yandex")
         icon_result=":yandex_browser:"
@@ -2052,6 +2280,9 @@ function __icon_map() {
    "Z-Library")
         icon_result=":z_library:"
         ;;
+   "Zalando" | "Zalando*")
+        icon_result=":zalando:"
+        ;;
    "Zed" | "Zed Preview")
         icon_result=":zed:"
         ;;
@@ -2063,6 +2294,9 @@ function __icon_map() {
         ;;
    "Zeplin")
         icon_result=":zeplin:"
+        ;;
+   "0" | "zero")
+        icon_result=":zero:"
         ;;
    "zoom.us" | "Zoom")
         icon_result=":zoom:"
