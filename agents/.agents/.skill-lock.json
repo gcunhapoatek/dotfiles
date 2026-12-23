@@ -8,15 +8,20 @@
     "codex",
     "cursor",
     "droid",
+    "fx",
     "gemini-cli",
     "github-copilot",
+    "goose",
     "kilo",
     "kimi-code-cli",
     "opencode",
+    "pi",
     "warp",
     "zed",
+    "zencoder",
     "claude-code"
   ],
+  "lastSelectedScope": "global",
   "skills": {
     "angular-developer": {
       "commit": "ae3ba1570b77ecde842cba82328b52274db0a197",
@@ -48,6 +53,17 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/anthropics/skills.git",
       "updatedAt": "2026-12-21T14:42:36.206Z"
+    },
+    "humanizer": {
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "installedAt": "2026-12-23T18:39:21.539Z",
+      "pluginName": "humanizer",
+      "skillFolderHash": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "skillPath": "SKILL.md",
+      "source": "blader/humanizer",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/blader/humanizer.git",
+      "updatedAt": "2026-12-23T18:39:21.539Z"
     },
     "no-ai-slop": {
       "commit": "000650b156983f5159695b441477f4e63b25dc85",
