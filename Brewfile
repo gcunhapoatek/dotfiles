@@ -49,6 +49,9 @@ brew "go"                           # mason builds goimports/gofumpt with it
 brew "gh"                           # github cli, → gh/ package
 brew "git-delta"                    # diff pager (referenced by [core] pager = delta)
 
+# ----- Salesforce -----
+brew "sf"                           # salesforce cli; SF_* env in .zshrc
+
 # ----- GPG signing (used by ~/.gitconfig.local: commit.gpgSign = true) -----
 brew "gnupg"
 brew "pinentry-mac"                 # macOS-native passphrase prompt for gpg-agent
