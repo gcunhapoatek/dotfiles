@@ -1,11 +1,28 @@
+<div align="center">
+
 # dotfiles
 
 Personal dotfiles for macOS, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
+[![lint](https://github.com/gcunhapoatek/dotfiles/actions/workflows/lint.yml/badge.svg)](https://github.com/gcunhapoatek/dotfiles/actions/workflows/lint.yml)
+
+[Setup](#setup) | [Packages](#packages) | [Commands](#commands) | [Claude Code](#claude-code-config) | [Overrides](#per-machine-overrides-local)
+
+</div>
+
 Each top-level directory is a **stow package** mirroring a path relative to
-`$HOME`. Stowing symlinks a package's contents into `$HOME` — e.g.
-`make stow PKG=aerospace` links `~/.config/aerospace/aerospace.toml` back into
-the repo. `scripts/` holds repo helpers and is not a package; dot-directories
+`$HOME`. Stowing symlinks a package's contents into `$HOME`:
+
+```text
+file in this repo                               symlink in $HOME
+
+aerospace/.config/aerospace/aerospace.toml  ◀──  ~/.config/aerospace/aerospace.toml
+git/.gitconfig                              ◀──  ~/.gitconfig
+nvim/.config/nvim/init.lua                  ◀──  ~/.config/nvim/init.lua
+zsh/.zshrc                                  ◀──  ~/.zshrc
+```
+
+`scripts/` holds repo helpers and is not a package; dot-directories
 (`.github/`, `.claude/`, …) are never treated as packages either.
 
 ## Prerequisites
@@ -33,6 +50,8 @@ git clone <this-repo> ~/Developer/dotfiles
 cd ~/Developer/dotfiles
 make install   # brew bundle + symlink every package into $HOME
 ya pkg install # fetch the yazi flavor locked in package.toml
+brew services start sketchybar   # status bar, starts at login
+open -a AeroSpace                # first launch; it starts at login afterwards
 ```
 
 Then put personal identity and secrets in the gitignored
@@ -41,14 +60,17 @@ run `make skills`. `make check` confirms everything is wired.
 
 ### Node
 
-Node comes from nvm only; don't add a brew `node`. `zsh/.zshenv` and
-`zsh/.zshrc` already wire nvm up, so install it without letting its installer
-edit the profile (`~/.zshrc` is a symlink into this repo), then set a default:
+Use Node from nvm. Homebrew's `node` is also installed, as a dependency of `sf`,
+but the nvm default comes first on `PATH`; don't add `node` to the `Brewfile`.
+
+> [!WARNING]
+> `zsh/.zshenv` and `zsh/.zshrc` already wire nvm up. Install it without letting
+> its installer edit the profile: `~/.zshrc` is a symlink into this repo.
 
 ```bash
 PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash'
 nvm install --lts
-nvm alias default --lts node   # .zshenv puts this version on PATH for non-interactive shells
+nvm alias default "$(nvm current)"   # .zshenv puts this version on PATH for non-interactive shells
 make skills
 ```
 
@@ -56,23 +78,40 @@ Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 
 ## Packages
 
+### Desktop
+
 | Package | Stowed to | Contents |
 | --- | --- | --- |
 | `aerospace` | `~/.config/aerospace/` | AeroSpace tiling window manager; launches JankyBorders (`borders`) and SketchyBar's event bridge at startup |
-| `agents` | `~/.agents/` | Lock file for third-party agent skills (see [`make skills`](#commands)) |
-| `bat` | `~/.config/bat/` | `bat` config |
-| `btop` | `~/.config/btop/` | `btop` config and themes |
-| `claude` | `~/.claude/` | Global Claude Code config: `CLAUDE.md`, `settings.json`, agents, hooks, skills, status line |
-| `eza` | `~/.config/eza/` | `eza` theme |
-| `fastfetch` | `~/.config/fastfetch/` | `fastfetch` config |
-| `gh` | `~/.config/gh/` | GitHub CLI `config.yml` (not `hosts.yml`) |
+| `sketchybar` | `~/.config/sketchybar/` | SketchyBar config and plugins |
 | `ghostty` | `~/.config/ghostty/` | Ghostty terminal config and themes |
+
+### Shell and terminal tools
+
+| Package | Stowed to | Contents |
+| --- | --- | --- |
+| `zsh` | `~/` | `.zshrc`, `.zprofile`, `.zshenv`, `~/.config/zsh/` (oh-my-zsh `custom/`, syntax-highlighting theme) |
+| `bat` | `~/.config/bat/` | `bat` config |
+| `eza` | `~/.config/eza/` | `eza` theme |
+| `yazi` | `~/.config/yazi/` | `yazi` config and flavor lock (Catppuccin Mocha) |
+| `btop` | `~/.config/btop/` | `btop` config and themes |
+| `fastfetch` | `~/.config/fastfetch/` | `fastfetch` config |
+
+### Editor and Git
+
+| Package | Stowed to | Contents |
+| --- | --- | --- |
+| `nvim` | `~/.config/nvim/` | Neovim config (lazy.nvim, needs nvim 0.13+) |
 | `git` | `~/.gitconfig` | Git config; identity comes from `~/.gitconfig.local` |
 | `lazygit` | `~/.config/lazygit/` | `lazygit` config |
-| `nvim` | `~/.config/nvim/` | Neovim config (lazy.nvim, needs nvim 0.13+) |
-| `sketchybar` | `~/.config/sketchybar/` | SketchyBar config and plugins |
-| `yazi` | `~/.config/yazi/` | `yazi` config and flavor lock (Catppuccin Mocha) |
-| `zsh` | `~/` | `.zshrc`, `.zprofile`, `.zshenv`, `~/.config/zsh/` (oh-my-zsh `custom/`, syntax-highlighting theme) |
+| `gh` | `~/.config/gh/` | GitHub CLI `config.yml` (not `hosts.yml`) |
+
+### AI agents
+
+| Package | Stowed to | Contents |
+| --- | --- | --- |
+| `claude` | `~/.claude/` | Global Claude Code config: `CLAUDE.md`, `settings.json`, agents, hooks, skills, status line |
+| `agents` | `~/.agents/` | Lock file for third-party agent skills (see [`make skills`](#commands)) |
 
 `.stowrc` sets `--no-folding`, so every file gets its own symlink; this is safe
 for tools that write runtime files into `~/.config/<tool>/`. It also ignores
@@ -95,8 +134,13 @@ nested `.claude` directories.
 | `make sketchybar-icon-map` | Refresh SketchyBar's app-font icon map from the latest upstream release |
 | `make clean` | Unstow every package |
 
-`make check` runs, in order, and reports all failures before exiting. Each step
-is also its own target (`make check-stow`, `check-brew`, `check-parity`,
+<details>
+<summary><b>What <code>make check</code> runs</b></summary>
+
+<br>
+
+It runs these in order and reports all failures before exiting. Each step is
+also its own target (`make check-stow`, `check-brew`, `check-parity`,
 `check-claude`, `check-skills`, `check-syntax`):
 
 1. `stow -n` on every package (conflicts with existing files in `$HOME`)
@@ -104,23 +148,33 @@ is also its own target (`make check-stow`, `check-brew`, `check-parity`,
 3. `scripts/check-aerospace-workspaces.sh` (AeroSpace and SketchyBar workspace lists agree)
 4. `scripts/check-claude-config.sh` (settings and lock JSON, hook paths and exec bits, `bash -n` + `shellcheck` on scripts, agent and skill frontmatter, hook regression tests)
 5. `scripts/agent-skills.sh check` (every locked skill is installed)
-6. `bash -n`, `zsh -n`, `stylua --check` and `jq empty` over tracked files, mirroring CI
+6. `shellcheck` (errors only), `bash -n`, `zsh -n`, `stylua --check` and `jq empty` over tracked files, mirroring CI
+
+</details>
 
 ## Claude Code config
 
-The `claude` package is the global Claude Code setup: sandbox and permission
-rules in `settings.json` (which also cover credential edits and Slack writes), a
-PreToolUse hook that guards shell commands, a shell-lint PostToolUse hook, and
-a status line. Hook behaviour is pinned by
-`scripts/test-claude-hooks.sh`.
+The `claude` package is the global Claude Code setup:
+
+- **Sandbox and permission rules** in `settings.json`, which also cover
+  credential reads and edits, and Slack writes.
+- **PreToolUse hook** that blocks force-pushes to, and deletion of, protected
+  branches.
+- **PostToolUse hook** that lints shell scripts.
+- **Status line.**
+
+Hook behaviour is pinned by `scripts/test-claude-hooks.sh`.
 
 `settings.json` also registers the plugin marketplaces `caveman` and `chassis`
 and enables the `caveman` and `lua-lsp` plugins (`chassis` is registered but no
 plugin from it is enabled). On a fresh machine, check `/plugin` that they are
 installed.
 
-Edit the files under `claude/.claude/` in this repo, not the live `~/.claude/`
-copies: `permissions.deny` blocks Write/Edit on `~/.claude/settings.json`,
+> [!IMPORTANT]
+> Edit the files under `claude/.claude/` in this repo, not the live `~/.claude/`
+> copies.
+
+`permissions.deny` blocks Write/Edit on `~/.claude/settings.json`,
 `~/.claude/hooks/` and `~/.claude/statusline.sh`. Editing the repo copies of those
 files prompts first, and the sandbox blocks shell writes to the hooks (so does any
 git command that would change them); these rules assume the repo is cloned at
