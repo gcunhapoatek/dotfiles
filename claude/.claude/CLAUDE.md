@@ -99,4 +99,5 @@ How I work. Defaults for any project. Project-level rules override these.
 - Neovim is my primary editor (config under `~/.config/nvim`).
 - macOS workstation; tools installed via Homebrew where possible.
 - `cp`/`mv` are interactive-aliased (`-i`) in my shell — use `/bin/cp -f` (or `command cp`) for scripted, non-interactive overwrites.
+- Run `gh` as its own Bash call, with no chaining, pipes or redirects, or it stays sandboxed and fails TLS.
 - The shell is zsh: write `${var}:path` (zsh reads `$var:c…` as a modifier), never name a variable `status` (read-only), and run multi-line scripts with `bash -c`.

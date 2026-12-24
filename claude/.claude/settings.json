@@ -27,6 +27,21 @@
       "WebFetch(domain:raw.githubusercontent.com)"
     ],
     "deny": [
+      "mcp__*__slack_send_message",
+      "mcp__*__slack_schedule_message",
+      "Edit(~/.claude/settings.json)",
+      "Edit(~/.claude/settings.local.json)",
+      "Edit(~/.claude/statusline.sh)",
+      "Edit(~/.claude/hooks/**)",
+      "Edit(~/.gitconfig.local)",
+      "Edit(//**/*.p12)",
+      "Edit(//**/*.pfx)",
+      "Edit(//**/*id_ecdsa*)",
+      "Edit(//**/*id_dsa*)",
+      "Edit(//**/.envrc)",
+      "Edit(//**/*.secret)",
+      "Edit(//**/*.secrets)",
+      "Edit(//**/*.kdbx)",
       "Bash(sudo *)",
       "Bash(chmod *777*)",
       "Bash(chmod *a+rwx*)",
@@ -74,6 +89,28 @@
       "Read(~/.terraformrc)"
     ],
     "ask": [
+      "mcp__*__slack_send_message_draft",
+      "mcp__*__slack_create_canvas",
+      "mcp__*__slack_update_canvas",
+      "mcp__*__slack_add_reaction",
+      "Edit(//**/secrets/**)",
+      "Edit(//**/.secrets/**)",
+      "Edit(//**/.vault/**)",
+      "Edit(//**/credentials.json)",
+      "Edit(//**/credentials.yaml)",
+      "Edit(//**/credentials.yml)",
+      "Edit(//**/credentials.toml)",
+      "Edit(//**/secrets.json)",
+      "Edit(//**/secrets.yaml)",
+      "Edit(//**/secrets.yml)",
+      "Edit(//**/secrets.toml)",
+      "Bash(diskutil erase*)",
+      "Bash(diskutil zeroDisk *)",
+      "Bash(diskutil secureErase *)",
+      "Bash(diskutil partitionDisk *)",
+      "Bash(diskutil apfs delete*)",
+      "Bash(gh pr create *)",
+      "Bash(gh issue create *)",
       "Bash(rg *--pre*)",
       "Bash(rg *--hostname-bin*)",
       "Bash(gh alias *)",
@@ -110,28 +147,6 @@
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/pre-tool-use.sh",
-            "timeout": 5,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/pre-tool-use-fs.sh",
-            "timeout": 5,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "^mcp__.*__slack_(send_message(_draft)?|schedule_message|create_canvas|update_canvas|add_reaction)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/pre-tool-use-slack.sh",
             "timeout": 5,
             "onFailure": "block"
           }

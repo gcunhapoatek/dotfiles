@@ -42,7 +42,7 @@ Each lesson gets exactly one destination: the narrowest scope that captures it. 
 
 Auto-memory lives in `~/.claude/projects/<project>/memory/`. Follow the format in the system prompt's auto-memory section, and match the frontmatter shape of an existing memory file there.
 
-**Hooks.** Live `~/.claude/settings.json`, `statusline.sh` and `hooks/*` are blocked for edits by the `check_live_config` guard in `claude/.claude/hooks/pre-tool-use-fs.sh`, and the sandbox may block the tracked copies too. Draft the change against the dotfiles package copy and hand it to the user (or the `update-config` skill) to apply. Don't try to route around the block.
+**Hooks.** Live `~/.claude/settings.json`, `statusline.sh` and `hooks/*` are blocked for edits by `permissions.deny` in `settings.json`, and the tracked copies may be blocked too. Draft the change against the dotfiles package copy and hand it to the user (or the `update-config` skill) to apply. Don't try to route around the block.
 
 ## Procedure
 

@@ -109,9 +109,9 @@ is also its own target (`make check-stow`, `check-brew`, `check-parity`,
 ## Claude Code config
 
 The `claude` package is the global Claude Code setup: sandbox and permission
-rules in `settings.json`, PreToolUse hooks that block destructive shell
-commands, credential edits and direct Slack sends, a shell-lint PostToolUse
-hook, and a status line. Hook behaviour is pinned by
+rules in `settings.json` (which also cover credential edits and Slack writes), a
+PreToolUse hook that guards shell commands, a shell-lint PostToolUse hook, and
+a status line. Hook behaviour is pinned by
 `scripts/test-claude-hooks.sh`.
 
 `settings.json` also registers the plugin marketplaces `caveman` and `chassis`
@@ -120,7 +120,7 @@ plugin from it is enabled). On a fresh machine, check `/plugin` that they are
 installed.
 
 Edit the files under `claude/.claude/` in this repo, not the live `~/.claude/`
-copies: the file hook blocks Write/Edit on `~/.claude/settings.json`,
+copies: `permissions.deny` blocks Write/Edit on `~/.claude/settings.json`,
 `~/.claude/hooks/` and `~/.claude/statusline.sh`. After changing which files
 `settings.json` references, re-run `make stow PKG=claude` so the symlinks match.
 
