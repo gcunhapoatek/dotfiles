@@ -62,7 +62,7 @@ Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 | `agents` | `~/.agents/` | Lock file for third-party agent skills (see [`make skills`](#commands)) |
 | `bat` | `~/.config/bat/` | `bat` config |
 | `btop` | `~/.config/btop/` | `btop` config and themes |
-| `claude` | `~/.claude/` | Global Claude Code config: `CLAUDE.md`, `settings.json`, hooks, skills, status line |
+| `claude` | `~/.claude/` | Global Claude Code config: `CLAUDE.md`, `settings.json`, agents, hooks, skills, status line |
 | `eza` | `~/.config/eza/` | `eza` theme |
 | `fastfetch` | `~/.config/fastfetch/` | `fastfetch` config |
 | `gh` | `~/.config/gh/` | GitHub CLI `config.yml` (not `hosts.yml`) |
@@ -102,7 +102,7 @@ is also its own target (`make check-stow`, `check-brew`, `check-parity`,
 1. `stow -n` on every package (conflicts with existing files in `$HOME`)
 2. `brew bundle check` (missing Homebrew dependencies)
 3. `scripts/check-aerospace-workspaces.sh` (AeroSpace and SketchyBar workspace lists agree)
-4. `scripts/check-claude-config.sh` (settings and lock JSON, hook paths and exec bits, `bash -n` + `shellcheck` on scripts, skill frontmatter, hook regression tests)
+4. `scripts/check-claude-config.sh` (settings and lock JSON, hook paths and exec bits, `bash -n` + `shellcheck` on scripts, agent and skill frontmatter, hook regression tests)
 5. `scripts/agent-skills.sh check` (every locked skill is installed)
 6. `bash -n`, `zsh -n`, `stylua --check` and `jq empty` over tracked files, mirroring CI
 
@@ -150,8 +150,8 @@ tracked configs source these files when present:
   tracked. The skills CLI version is pinned in `scripts/agent-skills.sh`, but
   skills themselves install each source's latest.
 - `claude/.claude/` is a whitelist in `.gitignore`: only `CLAUDE.md`,
-  `settings.json`, `hooks/`, `skills/` and `statusline.sh` are tracked; runtime
-  state and secrets are not.
+  `settings.json`, `agents/`, `hooks/`, `skills/` and `statusline.sh` are
+  tracked; runtime state and secrets are not.
 - Exception: `.claude/skills/playwright-cli/` at the repo root is vendored on
   purpose. The playwright-cli tool generates it; regenerating overwrites edits.
 

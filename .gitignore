@@ -21,6 +21,7 @@ gh/.config/gh/hosts.yml
 claude/.claude/*
 !claude/.claude/CLAUDE.md
 !claude/.claude/settings.json
+!claude/.claude/agents/
 !claude/.claude/hooks/
 !claude/.claude/skills/
 !claude/.claude/statusline.sh

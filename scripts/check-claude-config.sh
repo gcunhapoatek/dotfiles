@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Validate the Claude Code config tracked in this repo: JSON parses, every file
 # settings.json points at exists (and hooks are executable), hook, statusline
-# and repo scripts pass bash -n and shellcheck, every SKILL.md has the
-# frontmatter Claude Code needs, and the hook regression tests pass.
+# and repo scripts pass bash -n and shellcheck, every agent and SKILL.md has
+# the frontmatter Claude Code needs, and the hook regression tests pass.
 
 set -uo pipefail
 
@@ -50,7 +50,7 @@ $(sed 's/^/    /' <<<"$out")"
 done
 
 # Frontmatter is the block between the first two `---` lines.
-for f in "$CLAUDE_DIR"/skills/*/SKILL.md "$DOTFILES_DIR"/.claude/skills/*/SKILL.md; do
+for f in "$CLAUDE_DIR"/agents/*.md "$CLAUDE_DIR"/skills/*/SKILL.md "$DOTFILES_DIR"/.claude/skills/*/SKILL.md; do
   [[ -f "$f" ]] || continue
   rel="${f#"$DOTFILES_DIR"/}"
   front="$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$f")"
