@@ -131,8 +131,39 @@ if (( $+commands[ng] )); then
   zsh-cache ng-completion ng completion script && source "$REPLY"
 fi
 
-# claude ships no completion: derive long flags from its --help.
-compdef _gnu_generic claude
+# claude ships no completion: offer the long flags from its --help option lines.
+# Not _gnu_generic: it also parses the descriptions, which makes it error out.
+claude-complete() {
+  if [[ $PREFIX != -* ]]; then
+    _default
+    return
+  fi
+  # One "--flag:description" per line. Option lines are indented two spaces;
+  # deeper lines continue the description.
+  local -a flags
+  flags=(${(f)"$(claude --help | awk '
+    function emit(   i, n, word) {
+      n = split(spec, word, /[ ,]+/)
+      for (i = 1; i <= n; i++)
+        if (word[i] ~ /^--[a-zA-Z0-9-]+$/) print word[i] ":" text
+      spec = text = ""
+    }
+    /^  -/ {
+      emit()
+      sub(/^  /, "")
+      if (match($0, /  +/)) {
+        spec = substr($0, 1, RSTART - 1)
+        text = substr($0, RSTART + RLENGTH)
+      } else spec = $0
+      next
+    }
+    /^   / && spec != "" { sub(/^ +/, ""); text = text (text == "" ? "" : " ") $0; next }
+    { emit() }
+    END { emit() }
+  ')"})
+  _describe -t options 'claude option' flags
+}
+compdef claude-complete claude
 
 # --- Node: nvm lazy-load -----------------------------------------------------
 # Defer sourcing nvm.sh (~200-500ms) until first use of nvm/node/npm/npx, or
