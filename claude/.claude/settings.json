@@ -3,6 +3,7 @@
   "cleanupPeriodDays": 14,
   "disableDeepLinkRegistration":"disable",
   "env": {
+    "CLAUDE_CODE_DISABLE_BG_STABLE_PATH": "1",
     "PAGER": "cat",
     "GIT_PAGER": "cat",
     "LESS": "-FRX",
