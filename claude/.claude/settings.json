@@ -227,6 +227,9 @@
       ]
     },
     "filesystem": {
+      "denyWrite": [
+        "~/Developer/dotfiles/claude/.claude/hooks"
+      ],
       "denyRead": [
         "~/.config/gh"
       ],
