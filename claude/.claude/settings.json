@@ -17,6 +17,7 @@
     "SF_AUTOUPDATE_DISABLE": "true"
   },
   "permissions": {
+    "disableBypassPermissionsMode": "disable",
     "allow": [
       "Bash(tree *)",
       "Bash(jq *)",
@@ -47,6 +48,9 @@
       "Bash(chmod *a+rwx*)",
       "Bash(chmod *o+w*)",
       "Bash(eval *)",
+      "Bash(gh auth token *)",
+      "Bash(gh auth status *-t*)",
+      "Bash(gh auth status *-at*)",
       "Read(~/.ssh/**)",
       "Read(~/.gnupg/**)",
       "Read(~/.aws/**)",
@@ -93,6 +97,9 @@
       "mcp__*__slack_create_canvas",
       "mcp__*__slack_update_canvas",
       "mcp__*__slack_add_reaction",
+      "Edit(~/Developer/dotfiles/claude/.claude/settings.json)",
+      "Edit(~/Developer/dotfiles/claude/.claude/statusline.sh)",
+      "Edit(~/Developer/dotfiles/claude/.claude/hooks/**)",
       "Edit(//**/secrets/**)",
       "Edit(//**/.secrets/**)",
       "Edit(//**/.vault/**)",
