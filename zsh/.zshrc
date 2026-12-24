@@ -131,6 +131,9 @@ if (( $+commands[ng] )); then
   zsh-cache ng-completion ng completion script && source "$REPLY"
 fi
 
+# claude ships no completion: derive long flags from its --help.
+compdef _gnu_generic claude
+
 # --- Node: nvm lazy-load -----------------------------------------------------
 # Defer sourcing nvm.sh (~200-500ms) until first use of nvm/node/npm/npx, or
 # until entering a directory tree containing .nvmrc. NVM_DIR and the default
