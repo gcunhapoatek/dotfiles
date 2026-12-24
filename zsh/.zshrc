@@ -72,6 +72,10 @@ export GPG_TTY=$TTY
 # can reach the agent socket but can't spawn the agent itself. Backgrounded and
 # disowned: it can take hundreds of ms and nothing in startup needs the agent.
 gpgconf --launch gpg-agent &!
+# Salesforce CLI: no ~/.sf log files, no telemetry, and Homebrew does the updates.
+export SF_DISABLE_LOG_FILE=true
+export SF_DISABLE_TELEMETRY=true
+export SF_AUTOUPDATE_DISABLE=true
 
 # --- fzf ---------------------------------------------------------------------
 
