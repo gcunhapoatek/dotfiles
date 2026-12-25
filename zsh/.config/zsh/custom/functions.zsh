@@ -442,6 +442,170 @@ _diskclean_human() {
   }'
 }
 
+# _diskclean_measure <category> — set $REPLY to its size in KiB and $reply to its
+# du lines ("<KiB>\t<path>"), largest first. Status 1: nothing to offer.
+_diskclean_measure() {
+  local key=$1 item kib=0
+  local -a items usage
+  if [[ $key == docker ]]; then
+    reply=()
+    (( $+commands[docker] )) && docker info &>/dev/null || return 1
+  else
+    _diskclean_targets $key
+    reply=(${^reply}(N))
+    (( $#reply )) || return 1
+    # A single directory is broken down into its entries for the preview.
+    items=($reply)
+    [[ $#reply -eq 1 && -d $reply[1] ]] && items=($reply[1]/*(ND))
+    # macOS privacy protection blocks listing the Trash without Full Disk Access.
+    if [[ $key != trash ]] || command ls -A ~/.Trash &>/dev/null; then
+      (( $#items )) || return 1
+      # xargs for the same argument limit as in _diskclean_clean.
+      usage=(${(f)"$(print -rN -- $items | xargs -0 du -sk -- 2>/dev/null | sort -rn)"})
+      for item in $usage; do (( kib += ${item%%$'\t'*} )); done
+      (( kib )) || return 1
+    fi
+  fi
+  REPLY=$kib
+  reply=($usage)
+}
+
+# _diskclean_preview <category> <name> <tier> <note> [du line…] — print the
+# preview text. Reads the caller's tier_color, bold, dim and off.
+_diskclean_preview() {
+  local key=$1 name=$2 tier=$3 note=$4 item folder
+  local -a usage=("${@:5}")
+
+  print -r -- "$bold$name$off  "$'\e['"$tier_color[$tier]m$tier$off"
+  print -r -- "$note"
+  if (( $#usage )); then
+    print -r -- $'\n'"${dim}Largest items$off"
+    for item in ${usage[1,10]}; do
+      printf '%7s  %s\n' "$(_diskclean_human ${item%%$'\t'*})" "${${item#*$'\t'}:t}"
+    done
+    # Old logs come from many folders, so name their common root.
+    folder=${usage[1]#*$'\t'}
+    folder=${(D)folder:h}
+    [[ $key == logs ]] && folder='~/Library/Logs'
+    print -r -- $'\n'"$dim$folder$off"
+  elif [[ $key == trash ]]; then
+    print -r -- $'\n'"Size hidden: the terminal lacks Full Disk Access."
+  fi
+}
+
+# _diskclean_rows — build the picker rows, "<category>\t<KiB>\t<text>", safe
+# first and largest first in a tier. Reads the caller's found, names, tiers,
+# sizes, tier_color, dim and off; sets its rows and marks (the fzf actions that
+# mark the safe rows).
+_diskclean_rows() {
+  local key tier item kib size filled bar max=1
+  rows=() marks=''
+  for key in $found; do (( sizes[$key] > max )) && max=$sizes[$key]; done
+  for tier in safe optional permanent; do
+    for item in ${(f)"$(for key in $found; do
+      [[ $tiers[$key] == $tier ]] && print -r -- "$sizes[$key] $key"
+    done | sort -rn)"}; do
+      key=${item#* } kib=$sizes[$key]
+      size='?'
+      (( kib )) && size=$(_diskclean_human $kib)
+      (( filled = kib ? (kib * 10 + max - 1) / max : 0 ))
+      bar="${(l:filled::█:)}${(l:10-filled::·:)}"
+      rows+=("$key"$'\t'"$kib"$'\t'"${(l:6:)size}  $dim$bar$off  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tier]m$tier$off")
+      [[ $tier == safe ]] && marks+="pos($#rows)+toggle+"
+    done
+  done
+}
+
+# _diskclean_pick — let the user mark rows in fzf and print the chosen
+# categories; the status is fzf's. Reads the caller's rows, marks and tmp (the
+# folder of previews).
+_diskclean_pick() {
+  local total='if [ "$FZF_SELECT_COUNT" -eq 0 ]; then
+      echo " Nothing marked. Press space to mark a row."
+    else
+      printf "%s\n" {+2} | awk -v n="$FZF_SELECT_COUNT" "
+        { kib += \$1; if (\$1 == 0) unknown = 1 }
+        END {
+          printf \" %d marked, up to %.1f GB\", n, kib / 1048576
+          if (unknown) printf \" plus unknown sizes\"
+        }"
+    fi'
+  # A fixed height: with ~ (fit to content) the boxes squeeze the list down to
+  # a row. 9 = the borders of the three boxes, header, footer and a spare line.
+  # In a narrow window the details go below and need their own lines.
+  local height=$(( $#rows + 9 )) details='right,44%,wrap' room
+  if (( COLUMNS < 100 )); then
+    room=$(( LINES - height - 1 ))
+    if (( room >= 5 )); then
+      (( room = room > 10 ? 10 : room, height += room ))
+      details="down,$room,wrap"
+    else
+      details=hidden
+    fi
+  fi
+
+  # Enter does nothing with no marks: fzf would otherwise take the focused row.
+  print -rl -- $rows |
+    fzf --ansi --multi --sync --no-input --layout=reverse --height="$height" \
+      --delimiter='\t' --with-nth=3 --accept-nth=1 --with-shell='sh -c' \
+      --style=full:rounded --marker='✓ ' --pointer='▌' --info=hidden \
+      --list-label=' Disk cleanup ' --footer=' ' \
+      --header='space mark  n none  s safe  ? details  enter review  esc quit' \
+      --preview="cat '$tmp'/{1}" --preview-window="$details" --bind='?:toggle-preview' \
+      --bind="start:${marks}pos(1)+transform-footer:$total" \
+      --bind="multi:transform-footer:$total" \
+      --bind='space:toggle,tab:toggle,j:down,k:up,q:abort' \
+      --bind='double-click:ignore' \
+      --bind="n:deselect-all,s:deselect-all+${marks}pos(1)" \
+      --bind='enter:transform:[ "$FZF_SELECT_COUNT" -gt 0 ] && echo accept || echo bell'
+}
+
+# _diskclean_confirm <category…> — list what will be deleted and ask. Reads the
+# caller's names, tiers, sizes, tier_color, trash_warning, bold and off.
+# Status 1: declined.
+_diskclean_confirm() {
+  local key size label=total total_kib=0 REPLY
+
+  print -r -- $'\n'"${bold}Ready to delete$off"
+  for key; do
+    size='?'
+    if (( sizes[$key] )); then
+      size=$(_diskclean_human $sizes[$key])
+    else
+      label='total, plus unknown sizes'
+    fi
+    (( total_kib += sizes[$key] ))
+    print -r -- "  ${(l:6:)size}  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tiers[$key]]m$tiers[$key]$off"
+    # Repeated here because a small window hides the preview.
+    [[ $key == trash ]] && print -r -- "          $trash_warning"
+  done
+  size='?'
+  (( total_kib )) && size=$(_diskclean_human $total_kib)
+  print -r -- "  ${(l:6:)size}  $label"
+  if ! read -q "?Delete these permanently? [y/N] "; then
+    print -r -- $'\n'"Nothing was deleted."
+    return 1
+  fi
+  print
+}
+
+# _diskclean_run <category…> — clean each one and report the free space. Reads
+# the caller's names, bold and off. Status 1: something failed.
+_diskclean_run() {
+  local key rc=0 before=$(command df -h ~ | awk 'NR == 2 { print $4 }')
+  for key; do
+    print -r -- $'\n'"$bold$names[$key]$off"
+    if _diskclean_clean $key; then
+      print -r -- $'\e[32m✓'"$off done"
+    else
+      print -r -- $'\e[31m✗'"$off failed, see the message above"
+      rc=1
+    fi
+  done
+  print -r -- $'\n'"Free space: $before before, $(command df -h ~ | awk 'NR == 2 { print $4 }') now"
+  return $rc
+}
+
 # diskclean [-n] — like Windows Disk Cleanup: size up caches, logs and the
 # Trash, pick categories in fzf ("safe" ones start marked), confirm, clean.
 # -n only prints the sizes. "?" means the size can't be read.
@@ -477,50 +641,16 @@ diskclean() {
   local tmp
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/diskclean.XXXXXX") || return
   {
-    local key tier name note kib total_kib item folder
-    local -a reply items usage found
+    local key tier name note picked marks REPLY
+    local -a reply found rows
     local -A names tiers sizes
 
     for key tier name note in $categories; do
       [[ -t 2 ]] && print -nu2 -- $'\r\e[K'"Measuring $name..."
-      reply=() usage=() total_kib=0
-      if [[ $key == docker ]]; then
-        (( $+commands[docker] )) && docker info &>/dev/null || continue
-      else
-        _diskclean_targets $key
-        reply=(${^reply}(N))
-        (( $#reply )) || continue
-        # A single directory is broken down into its entries for the preview.
-        items=($reply)
-        [[ $#reply -eq 1 && -d $reply[1] ]] && items=($reply[1]/*(ND))
-        # macOS privacy protection blocks listing the Trash without Full Disk Access.
-        if [[ $key != trash ]] || command ls -A ~/.Trash &>/dev/null; then
-          (( $#items )) || continue
-          # xargs for the same argument limit as in _diskclean_clean.
-          usage=(${(f)"$(print -rN -- $items | xargs -0 du -sk -- 2>/dev/null | sort -rn)"})
-          for item in $usage; do (( total_kib += ${item%%$'\t'*} )); done
-          (( total_kib )) || continue
-        fi
-      fi
+      _diskclean_measure $key || continue
       found+=($key)
-      names[$key]=$name tiers[$key]=$tier sizes[$key]=$total_kib
-
-      {
-        print -r -- "$bold$name$off  "$'\e['"$tier_color[$tier]m$tier$off"
-        print -r -- "$note"
-        if (( $#usage )); then
-          print -r -- $'\n'"${dim}Largest items$off"
-          for item in ${usage[1,10]}; do
-            printf '%7s  %s\n' "$(_diskclean_human ${item%%$'\t'*})" "${${item#*$'\t'}:t}"
-          done
-          # Old logs come from many folders, so name their common root.
-          folder=${(D)items[1]:h}
-          [[ $key == logs ]] && folder='~/Library/Logs'
-          print -r -- $'\n'"$dim$folder$off"
-        elif [[ $key == trash ]]; then
-          print -r -- $'\n'"Size hidden: the terminal lacks Full Disk Access."
-        fi
-      } > $tmp/$key
+      names[$key]=$name tiers[$key]=$tier sizes[$key]=$REPLY
+      _diskclean_preview $key $name $tier $note $reply > $tmp/$key
     done
     [[ -t 2 ]] && print -nu2 -- $'\r\e[K'
 
@@ -529,24 +659,7 @@ diskclean() {
       return 0
     fi
 
-    # Rows are "<category> <KiB> <text>"; safe first, largest first in a tier.
-    local max=1 size filled bar marks=''
-    local -a rows
-    for key in $found; do (( sizes[$key] > max )) && max=$sizes[$key]; done
-    for tier in safe optional permanent; do
-      for item in ${(f)"$(for key in $found; do
-        [[ $tiers[$key] == $tier ]] && print -r -- "$sizes[$key] $key"
-      done | sort -rn)"}; do
-        key=${item#* } kib=$sizes[$key]
-        size='?'
-        (( kib )) && size=$(_diskclean_human $kib)
-        (( filled = kib ? (kib * 10 + max - 1) / max : 0 ))
-        bar="${(l:filled::█:)}${(l:10-filled::·:)}"
-        rows+=("$key"$'\t'"$kib"$'\t'"${(l:6:)size}  $dim$bar$off  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tier]m$tier$off")
-        [[ $tier == safe ]] && marks+="pos($#rows)+toggle+"
-      done
-    done
-
+    _diskclean_rows
     if [[ $1 == -n ]]; then
       local -a lines=(${rows##*$'\t'})
       [[ -t 1 ]] || lines=(${lines//$'\e['<->m/})
@@ -554,82 +667,9 @@ diskclean() {
       return 0
     fi
 
-    local total='if [ "$FZF_SELECT_COUNT" -eq 0 ]; then
-        echo " Nothing marked. Press space to mark a row."
-      else
-        printf "%s\n" {+2} | awk -v n="$FZF_SELECT_COUNT" "
-          { kib += \$1; if (\$1 == 0) unknown = 1 }
-          END {
-            printf \" %d marked, up to %.1f GB\", n, kib / 1048576
-            if (unknown) printf \" plus unknown sizes\"
-          }"
-      fi'
-    # A fixed height: with ~ (fit to content) the boxes squeeze the list down to
-    # a row. 9 = the borders of the three boxes, header, footer and a spare line.
-    # In a narrow window the details go below and need their own lines.
-    local height=$(( $#rows + 9 )) details='right,44%,wrap'
-    if (( COLUMNS < 100 )); then
-      local room=$(( LINES - height - 1 ))
-      if (( room >= 5 )); then
-        (( room = room > 10 ? 10 : room, height += room ))
-        details="down,$room,wrap"
-      else
-        details=hidden
-      fi
-    fi
-
-    # Enter does nothing with no marks: fzf would otherwise take the focused row.
-    local picked
-    picked=$(print -rl -- $rows |
-      fzf --ansi --multi --sync --no-input --layout=reverse --height="$height" \
-        --delimiter='\t' --with-nth=3 --accept-nth=1 --with-shell='sh -c' \
-        --style=full:rounded --marker='✓ ' --pointer='▌' --info=hidden \
-        --list-label=' Disk cleanup ' --footer=' ' \
-        --header='space mark  n none  s safe  ? details  enter review  esc quit' \
-        --preview="cat '$tmp'/{1}" --preview-window="$details" --bind='?:toggle-preview' \
-        --bind="start:${marks}pos(1)+transform-footer:$total" \
-        --bind="multi:transform-footer:$total" \
-        --bind='space:toggle,tab:toggle,j:down,k:up,q:abort' \
-        --bind='double-click:ignore' \
-        --bind="n:deselect-all,s:deselect-all+${marks}pos(1)" \
-        --bind='enter:transform:[ "$FZF_SELECT_COUNT" -gt 0 ] && echo accept || echo bell') || return
-
-    print -r -- $'\n'"${bold}Ready to delete$off"
-    total_kib=0
-    local label=total
-    for key in ${(f)picked}; do
-      size='?'
-      if (( sizes[$key] )); then
-        size=$(_diskclean_human $sizes[$key])
-      else
-        label='total, plus unknown sizes'
-      fi
-      (( total_kib += sizes[$key] ))
-      print -r -- "  ${(l:6:)size}  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tiers[$key]]m$tiers[$key]$off"
-      # Repeated here because a small window hides the preview.
-      [[ $key == trash ]] && print -r -- "          $trash_warning"
-    done
-    size='?'
-    (( total_kib )) && size=$(_diskclean_human $total_kib)
-    print -r -- "  ${(l:6:)size}  $label"
-    if ! read -q "?Delete these permanently? [y/N] "; then
-      print -r -- $'\n'"Nothing was deleted."
-      return 1
-    fi
-    print
-
-    local rc=0 before=$(command df -h ~ | awk 'NR == 2 { print $4 }')
-    for key in ${(f)picked}; do
-      print -r -- $'\n'"$bold$names[$key]$off"
-      if _diskclean_clean $key; then
-        print -r -- $'\e[32m✓'"$off done"
-      else
-        print -r -- $'\e[31m✗'"$off failed, see the message above"
-        rc=1
-      fi
-    done
-    print -r -- $'\n'"Free space: $before before, $(command df -h ~ | awk 'NR == 2 { print $4 }') now"
-    return $rc
+    picked=$(_diskclean_pick) || return
+    _diskclean_confirm ${(f)picked} || return
+    _diskclean_run ${(f)picked}
   } always {
     command rm -rf -- "$tmp"
   }
