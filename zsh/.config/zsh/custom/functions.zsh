@@ -383,3 +383,235 @@ wmreset() {
     return 1
   fi
 }
+
+# _diskclean_targets <category> — set $reply to what the category occupies on
+# disk; all but brew, npm, pnpm, uv, pip and Go are cleaned by deleting exactly
+# these. Playwright is limited to browser builds because the MCP profiles (and
+# their logins) sit in the same directory.
+_diskclean_targets() {
+  local caches=~/Library/Caches
+  reply=()
+  case $1 in
+    brew)       (( $+commands[brew] )) && reply=("$(brew --cache 2>/dev/null)") ;;
+    npm)        (( $+commands[npm] )) && reply=("$(command npm config get cache 2>/dev/null)/_cacache") ;;
+    pnpm)       (( $+commands[pnpm] )) && reply=("$(pnpm store path 2>/dev/null)") ;;
+    uv)         (( $+commands[uv] )) && reply=("$(uv cache dir 2>/dev/null)") ;;
+    pip)        (( $+commands[pip3] )) && reply=("$(pip3 cache dir 2>/dev/null)") ;;
+    gobuild)    (( $+commands[go] )) && reply=("$(go env GOCACHE 2>/dev/null)") ;;
+    gomod)      (( $+commands[go] )) && reply=("$(go env GOMODCACHE 2>/dev/null)") ;;
+    nvm)        [[ -n $NVM_DIR ]] && reply=($NVM_DIR/.cache/*(ND)) ;;
+    sdkman)     [[ -n $SDKMAN_DIR ]] && reply=($SDKMAN_DIR/tmp/*(ND)) ;;
+    logs)       reply=(~/Library/Logs/**/*(ND.m+7)) ;;
+    playwright) reply=($caches/ms-playwright/{chromium,chromium_headless_shell,firefox,webkit,ffmpeg}-<->(N/)) ;;
+    brave)      reply=($caches/BraveSoftware/*(ND)) ;;
+    firefox)    reply=($caches/Firefox/*(ND)) ;;
+    spotify)    reply=($caches/com.spotify.client/*(ND)) ;;
+    trash)      reply=(~/.Trash) ;;
+  esac
+}
+
+# _diskclean_clean <category>
+_diskclean_clean() {
+  local -a reply
+  case $1 in
+    brew)    brew cleanup -s --prune=all ;;
+    npm)     command npm cache clean --force ;;
+    pnpm)    pnpm store prune ;;
+    uv)      uv cache clean ;;
+    pip)     pip3 cache purge ;;
+    gobuild) go clean -cache ;;
+    gomod)   go clean -modcache ;;
+    docker)  docker system prune ;;
+    # Finder can empty the Trash without the terminal having Full Disk Access.
+    trash)   osascript -e 'tell application "Finder" to empty trash' ;;
+    *)
+      _diskclean_targets "$1"
+      (( ! $#reply )) || command rm -rf -- $reply
+      ;;
+  esac
+}
+
+# _diskclean_human <KiB>
+_diskclean_human() {
+  awk -v k="$1" 'BEGIN {
+    if (k >= 1048576) printf "%.1fG", k / 1048576
+    else if (k >= 1024) printf "%.0fM", k / 1024
+    else printf "%dK", k
+  }'
+}
+
+# diskclean [-n] — like Windows Disk Cleanup: size up caches, logs and the
+# Trash, pick categories in fzf ("safe" ones start marked), confirm, clean.
+# -n only prints the sizes. "?" means the size can't be read.
+diskclean() {
+  if [[ $# -gt 1 || ( $# -eq 1 && $1 != -n ) ]]; then
+    print -u2 "usage: diskclean [-n]"
+    return 2
+  fi
+
+  # <category> <tier> <name> <what cleaning it costs you>
+  local -a categories=(
+    brew       safe      'Homebrew'            'Old versions and downloads. Fetched again when needed.'
+    npm        safe      'npm cache'           'Packages download again on the next install.'
+    pnpm       safe      'pnpm store'          'Only packages no project uses, so you get back less than shown.'
+    uv         safe      'uv cache'            'Packages download again on the next install.'
+    pip        safe      'pip cache'           'Packages download again on the next install.'
+    gobuild    safe      'Go build cache'      'The next build is slower.'
+    nvm        safe      'nvm downloads'       'Installed Node versions stay.'
+    sdkman     safe      'SDKMAN temp files'   'Leftovers from installs.'
+    logs       safe      'Old logs'            'Files in ~/Library/Logs older than 7 days.'
+    gomod      optional  'Go modules'          'Every module downloads again.'
+    playwright optional  'Playwright browsers' 'Run playwright install before the next test. Profiles stay.'
+    brave      optional  'Brave cache'         'Quit Brave first. Pages load slower once.'
+    firefox    optional  'Firefox cache'       'Quit Firefox first. Pages load slower once.'
+    spotify    optional  'Spotify cache'       'Quit Spotify first. Music streams again.'
+    docker     permanent 'Docker leftovers'    'Stopped containers, unused networks, dangling images, build cache.'
+    trash      permanent 'Trash'               'Deleted files cannot be recovered.'
+  )
+  local -A tier_color=(safe 32 optional 33 permanent 31)
+  local bold=$'\e[1m' dim=$'\e[2m' off=$'\e[0m'
+
+  local tmp
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/diskclean.XXXXXX") || return
+  {
+    local key tier name note kib total_kib item
+    local -a reply items usage found
+    local -A names tiers sizes
+
+    for key tier name note in $categories; do
+      [[ -t 2 ]] && print -nu2 -- $'\r\e[K'"Measuring $name..."
+      reply=() usage=() total_kib=0
+      if [[ $key == docker ]]; then
+        (( $+commands[docker] )) || continue
+      else
+        _diskclean_targets $key
+        reply=(${^reply}(N))
+        (( $#reply )) || continue
+        # A single directory is broken down into its entries for the preview.
+        items=($reply)
+        [[ $#reply -eq 1 && -d $reply[1] ]] && items=($reply[1]/*(ND))
+        # macOS privacy protection blocks listing the Trash without Full Disk Access.
+        if [[ $key != trash ]] || command ls -A ~/.Trash &>/dev/null; then
+          (( $#items )) || continue
+          usage=(${(f)"$(command du -sk -- $items 2>/dev/null | sort -rn)"})
+          for item in $usage; do (( total_kib += ${item%%$'\t'*} )); done
+          (( total_kib )) || continue
+        fi
+      fi
+      found+=($key)
+      names[$key]=$name tiers[$key]=$tier sizes[$key]=$total_kib
+
+      {
+        print -r -- "$bold$name$off  "$'\e['"$tier_color[$tier]m$tier$off"
+        print -r -- "$note"
+        if (( $#usage )); then
+          print -r -- $'\n'"${dim}Largest items$off"
+          for item in ${usage[1,10]}; do
+            printf '%7s  %s\n' "$(_diskclean_human ${item%%$'\t'*})" "${${item#*$'\t'}:t}"
+          done
+          print -r -- $'\n'"$dim${(D)reply[1]:h}$off"
+        elif [[ $key == trash ]]; then
+          print -r -- $'\n'"Size hidden: the terminal lacks Full Disk Access."
+        fi
+      } > $tmp/$key
+    done
+    [[ -t 2 ]] && print -nu2 -- $'\r\e[K'
+
+    if (( ! $#found )); then
+      print 'diskclean: nothing to clean'
+      return 0
+    fi
+
+    # Rows are "<category> <KiB> <text>"; safe first, largest first in a tier.
+    local max=1 size filled bar marks=''
+    local -a rows
+    for key in $found; do (( sizes[$key] > max )) && max=$sizes[$key]; done
+    for tier in safe optional permanent; do
+      for item in ${(f)"$(for key in $found; do
+        [[ $tiers[$key] == $tier ]] && print -r -- "$sizes[$key] $key"
+      done | sort -rn)"}; do
+        key=${item#* } kib=$sizes[$key]
+        size='?'
+        (( kib )) && size=$(_diskclean_human $kib)
+        (( filled = kib ? (kib * 10 + max - 1) / max : 0 ))
+        bar="${(l:filled::█:)}${(l:10-filled::·:)}"
+        rows+=("$key"$'\t'"$kib"$'\t'"${(l:6:)size}  $dim$bar$off  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tier]m$tier$off")
+        [[ $tier == safe ]] && marks+="pos($#rows)+toggle+"
+      done
+    done
+
+    if [[ $1 == -n ]]; then
+      print -rl -- ${rows##*$'\t'}
+      return 0
+    fi
+
+    local total='if [ "$FZF_SELECT_COUNT" -eq 0 ]; then
+        echo " Nothing marked. Press space to mark a row."
+      else
+        printf "%s\n" {+2} | awk -v n="$FZF_SELECT_COUNT" "
+          { kib += \$1; if (\$1 == 0) unknown = 1 }
+          END {
+            printf \" %d marked, up to %.1f GB\", n, kib / 1048576
+            if (unknown) printf \" plus unknown sizes\"
+          }"
+      fi'
+    # A fixed height: with ~ (fit to content) the boxes squeeze the list down to
+    # a row. 9 = the borders of the three boxes, header, footer and a spare line.
+    # In a narrow window the details go below and need their own lines.
+    local height=$(( $#rows + 9 )) details='right,44%,wrap'
+    if (( COLUMNS < 100 )); then
+      local room=$(( LINES - height - 1 ))
+      if (( room >= 5 )); then
+        (( room = room > 10 ? 10 : room, height += room ))
+        details="down,$room,wrap"
+      else
+        details=hidden
+      fi
+    fi
+
+    # Enter does nothing with no marks: fzf would otherwise take the focused row.
+    local picked
+    picked=$(print -rl -- $rows |
+      fzf --ansi --multi --sync --no-input --layout=reverse --height="$height" \
+        --delimiter='\t' --with-nth=3 --accept-nth=1 --with-shell='sh -c' \
+        --style=full:rounded --marker='✓ ' --pointer='▌' --info=hidden \
+        --list-label=' Disk cleanup ' --footer=' ' \
+        --header='space mark  n none  s safe  ? details  enter review  esc quit' \
+        --preview="cat '$tmp'/{1}" --preview-window="$details" --bind='?:toggle-preview' \
+        --bind="start:${marks}pos(1)+transform-footer:$total" \
+        --bind="multi:transform-footer:$total" \
+        --bind='space:toggle,tab:toggle,j:down,k:up,q:abort' \
+        --bind="n:deselect-all,s:deselect-all+${marks}pos(1)" \
+        --bind='enter:transform:[ "$FZF_SELECT_COUNT" -gt 0 ] && echo accept || echo bell') || return
+
+    print -r -- $'\n'"${bold}Ready to delete$off"
+    total_kib=0
+    for key in ${(f)picked}; do
+      size='?'
+      (( sizes[$key] )) && size=$(_diskclean_human $sizes[$key])
+      (( total_kib += sizes[$key] ))
+      print -r -- "  ${(l:6:)size}  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tiers[$key]]m$tiers[$key]$off"
+    done
+    print -r -- "  ${(l:6:)$(_diskclean_human $total_kib)}  total"
+    if ! read -q "?Delete these permanently? [y/N] "; then
+      print -r -- $'\n'"Nothing was deleted."
+      return 1
+    fi
+    print
+
+    local rc=0 before=$(command df -h ~ | awk 'NR == 2 { print $4 }')
+    for key in ${(f)picked}; do
+      print -r -- $'\n'"$bold$names[$key]$off"
+      if _diskclean_clean $key; then
+        print -r -- $'\e[32m✓'"$off done"
+      else
+        print -r -- $'\e[31m✗'"$off failed, see the message above"
+        rc=1
+      fi
+    done
+    print -r -- $'\n'"Free space: $before before, $(command df -h ~ | awk 'NR == 2 { print $4 }') now"
+    return $rc
+  } always {
+    command rm -rf -- "$tmp"
+  }
+}
