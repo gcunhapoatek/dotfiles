@@ -202,6 +202,11 @@ record_decision gone "$(cleanup_state claude-statusline-git-abc123)" "cleanup: o
 record_decision gone "$(cleanup_state claude-statusline-git-abc123.4242)" "cleanup: interrupted temp file removed"
 record_decision present "$(cleanup_state claude-statusline-git-other)" "cleanup: other session's fresh cache kept"
 record_decision gone "$(cleanup_state claude-statusline-git-stale)" "cleanup: stale cache swept"
+# The /tmp fallback is a symlink on macOS, which `find` only follows with a slash.
+ln -s "$cache" "$tmp/cache-link"
+touch -t 200001010000 "$cache/claude-statusline-git-linked"
+jq -n '{session_id: "abc123"}' | TMPDIR="$tmp/cache-link" "$HOOKS/session-end-cleanup.sh"
+record_decision gone "$(cleanup_state claude-statusline-git-linked)" "cleanup: symlinked cache dir swept"
 # A traversal id must not reach files outside the cache-name prefix.
 jq -n '{session_id: "/../victim"}' | TMPDIR="$cache" "$HOOKS/session-end-cleanup.sh"
 record_decision present "$(cleanup_state victim)" "cleanup: session_id with .. ignored"

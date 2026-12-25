@@ -16,6 +16,7 @@ if [[ "$sid" =~ ^[A-Za-z0-9_-]+$ ]]; then
   rm -f "$cache_dir/claude-statusline-git-$sid" "$cache_dir/claude-statusline-git-$sid".* 2>/dev/null
 fi
 
-find "$cache_dir" -maxdepth 1 -name 'claude-statusline-git-*' -mtime +1 -delete 2>/dev/null
+# The slash makes `find` follow a symlinked directory, such as macOS /tmp.
+find "$cache_dir/" -maxdepth 1 -name 'claude-statusline-git-*' -mtime +1 -delete 2>/dev/null
 
 exit 0
