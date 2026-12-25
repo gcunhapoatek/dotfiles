@@ -65,6 +65,11 @@ block bash -c "git push -f origin main"
 block ssh host "git push -f origin main"
 block cd x && git push -f origin prod
 block (git push -f origin release)
+block git --git-dir /tmp/.git push -f origin main
+block git --work-tree /tmp push -f origin main
+block git push -f origin heads/main
+allow git --git-dir /tmp/.git push origin feature
+allow git push -f origin heads/feature
 allow git push origin feature
 allow git push origin main
 allow git push --force-with-lease origin feature
@@ -83,6 +88,10 @@ payload="$(jq -n '{tool_input: {command: "git push -f"}}')"
 rc=0
 (cd "$tmp/repo" && printf '%s' "$payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
 record block "$rc" "bare git push -f while main is checked out"
+at_payload="$(jq -n '{tool_input: {command: "git push -f origin @"}}')"
+rc=0
+(cd "$tmp/repo" && printf '%s' "$at_payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
+record block "$rc" "git push -f origin @ while main is checked out"
 git -C "$tmp/repo" checkout -q -b feature
 rc=0
 (cd "$tmp/repo" && printf '%s' "$payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?

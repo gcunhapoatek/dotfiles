@@ -8,6 +8,9 @@
 #
 # This is a hook rather than a permission rule because rules match the command
 # text, so `git -C . push` or `bash -c "git push -f"` would slip past them.
+# It is a guardrail against mistakes, not a security boundary: variables and git
+# aliases get past text matching, so enforcement belongs in server-side branch
+# protection. Cover plausible typing, not every bypass.
 #
 # Backslash-newline continuations are joined first. Checks then run against a
 # copy of the command with heredoc bodies stripped, so a push mentioned in a
@@ -96,7 +99,8 @@ block() {
 
 is_protected() {
   local ref="${1#+}"
-  ref="${ref#refs/heads/}"
+  ref="${ref#refs/}"
+  ref="${ref#heads/}"
   case "$ref" in
   main | master | release | production | prod) return 0 ;;
   esac
@@ -139,7 +143,7 @@ check_push() {
       fi
       [[ "$tok" == +* ]] && is_protected "$dst" && block "force-push (+refspec) to a protected branch"
       [[ "$tok" == :* ]] && is_protected "$dst" && block "deleting a protected branch (:refspec)"
-      [[ "$dst" == HEAD ]] && dst="$(git branch --show-current 2>/dev/null || true)"
+      [[ "$dst" == HEAD || "$dst" == @ ]] && dst="$(git branch --show-current 2>/dev/null || true)"
       [[ $force -eq 1 ]] && is_protected "$dst" && block "force-push to a protected branch"
       [[ $delete -eq 1 ]] && is_protected "$dst" && block "deleting a protected branch"
     done
@@ -182,7 +186,7 @@ while IFS= read -r seg; do
     j=$i
     while [[ $j -lt $n ]]; do
       case "${toks[$j]}" in
-      -C | -c) j=$((j + 2)) ;;
+      -C | -c | --git-dir | --work-tree) j=$((j + 2)) ;;
       -*) j=$((j + 1)) ;;
       *) break ;;
       esac

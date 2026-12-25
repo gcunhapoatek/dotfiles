@@ -30,7 +30,6 @@
     "deny": [
       "mcp__*__slack_send_message",
       "mcp__*__slack_schedule_message",
-      "Edit(~/.claude/settings.json)",
       "Edit(~/.claude/settings.local.json)",
       "Edit(~/.claude/statusline.sh)",
       "Edit(~/.claude/hooks/**)",
@@ -97,6 +96,7 @@
       "mcp__*__slack_create_canvas",
       "mcp__*__slack_update_canvas",
       "mcp__*__slack_add_reaction",
+      "Edit(~/.claude/settings.json)",
       "Edit(~/Developer/dotfiles/claude/.claude/settings.json)",
       "Edit(~/Developer/dotfiles/claude/.claude/statusline.sh)",
       "Edit(~/Developer/dotfiles/claude/.claude/hooks/**)",
@@ -127,6 +127,9 @@
       "Bash(git -C * reset --hard)",
       "Bash(git -C * reset --hard *)",
       "Bash(git checkout -f *)",
+      "Bash(git switch -f *)",
+      "Bash(git switch --force *)",
+      "Bash(git switch --discard-changes *)",
       "Bash(git checkout .)",
       "Bash(git checkout . *)",
       "Bash(git clean *)",
@@ -225,7 +228,10 @@
       "allowUnixSockets": ["~/.gnupg/S.gpg-agent", "~/.gnupg/S.keyboxd"]
     },
     "filesystem": {
-      "denyWrite": ["~/Developer/dotfiles/claude/.claude/hooks"],
+      "denyWrite": [
+        "~/Developer/dotfiles/claude/.claude/hooks",
+        "~/Developer/dotfiles/claude/.claude/statusline.sh"
+      ],
       "denyRead": ["~/.config/gh"],
       "allowRead": [
         "~/.gnupg/gpg.conf",
