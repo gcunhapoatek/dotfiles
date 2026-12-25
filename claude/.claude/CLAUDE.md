@@ -77,6 +77,7 @@ How I work. Defaults for any project. Project-level rules override these.
 
 - The repo's `CLAUDE.md`, rules and skills load automatically. **Project rules override these defaults.** Read `.claude/` settings and hooks only when the task touches them.
 - Prefer reading existing patterns over generating new abstractions. Consistency with what's already in the repo wins.
+- When starting a `general-purpose` subagent for search or research, pass `model: sonnet`.
 
 ## Editor / OS
 

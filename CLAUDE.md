@@ -24,20 +24,7 @@ Primary languages: Bash (scripts), Lua (Neovim config), TOML (AeroSpace), YAML/J
 
 ## Build & test
 
-```bash
-make help           # List every target
-make install        # Full bootstrap: brew bundle + restow every package
-make brew           # Install/update Homebrew deps from Brewfile
-make restow         # Re-symlink every package (idempotent)
-make stow PKG=nvim  # Stow a single package (PKG must be a discovered package)
-make unstow PKG=nvim
-make check          # Stow dry-run + brew bundle check + workspace parity + Claude config check + agent-skills check + syntax check (bash/zsh/JSON/Lua, as in CI); no changes, exits non-zero if any fails. Each step is its own `make check-*` target
-make skills         # Install the third-party agent skills in agents/.agents/.skill-lock.json (needs Node)
-make skills-update  # Update them (`skills update -g`); commit the lock diff it leaves
-make sketchybar-icon-map  # Refresh sketchybar app-font icon map from the latest upstream release
-make status         # Per-package stow state (✓ linked, ~ drift, ✗ conflict) + *.local override files
-make clean          # Unstow everything (removes all managed symlinks)
-```
+Run `make help` for targets. `make check` runs every check and changes nothing; each step is its own `make check-*` target. `make skills-update` leaves a lock diff to commit.
 
 Per-file validation (run these on touched files before considering a change done):
 

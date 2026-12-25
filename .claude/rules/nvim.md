@@ -7,15 +7,6 @@ paths:
 
 `nvim/.config/nvim/` follows lazy.nvim conventions: `init.lua` loads `lua/config/`, and `lua/plugins/` holds one file per plugin or plugin group.
 
-Plugin groups, one file each under `lua/plugins/`:
-
-| Area          | Plugins                                                             |
-| ------------- | ------------------------------------------------------------------- |
-| Core UI       | `snacks.nvim` (explorer, picker, notifier, terminal, dashboard, toggles, lazygit), `bufferline`, `lualine`, `catppuccin`, `mini.icons`, `which-key` |
-| LSP / tooling | `nvim-lspconfig` + `mason` + `mason-lspconfig` + `mason-tool-installer`, `blink.cmp`, `lazydev` (lua_ls types for this config), `SchemaStore` (json/yaml schemas), `conform` (format), `nvim-lint` (lint), `trouble` |
-| Treesitter    | `nvim-treesitter` (**`main` branch** — different API from `master`), `-textobjects`, `-context`, `nvim-ts-autotag` |
-| Editing       | `flash`, `mini.pairs`, `nvim-surround`, `gitsigns`, `todo-comments`, `render-markdown` |
-
 Conventions worth knowing before editing:
 
 - **Leader keys live in `lua/config/options.lua`**, with the global `vim.opt` settings.
