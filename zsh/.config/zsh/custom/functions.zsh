@@ -422,7 +422,8 @@ _diskclean_clean() {
     pip)     pip3 cache purge ;;
     gobuild) go clean -cache ;;
     gomod)   go clean -modcache ;;
-    docker)  docker system prune ;;
+    # -f: the review step already asked, and docker's own prompt would be hidden.
+    docker)  docker system prune -f ;;
     # Finder can empty the Trash without the terminal having Full Disk Access.
     trash)   osascript -e 'tell application "Finder" to empty trash' ;;
     *)
@@ -493,12 +494,81 @@ _diskclean_preview() {
   fi
 }
 
+# _diskclean_bar <value> <max> — set $REPLY to a ten-cell bar, rounded up.
+_diskclean_bar() {
+  local filled
+  (( filled = $1 ? ($1 * 10 + $2 - 1) / $2 : 0 ))
+  REPLY="${(l:filled::█:)}${(l:10-filled::·:)}"
+}
+
+# _diskclean_frame top <title> | line <text> | bottom — print one piece of the
+# box around every screen but the picker, piece by piece so it can grow while
+# cleaning. Below 56 columns a row doesn't fit inside, so the borders go. Reads
+# the caller's width, edge and off.
+_diskclean_frame() {
+  local boxed=$(( width >= 56 )) plain pad
+  case $1 in
+    top)
+      if (( boxed )); then
+        (( pad = width - ${(m)#2} - 5 ))
+        print -r -- "$edge╭─ $off$2$edge ${(l:pad::─:)}╮$off"
+      else
+        print -r -- "$2"
+      fi
+      ;;
+    line)
+      if (( boxed )); then
+        plain=${2//$'\e['<->m/}
+        (( pad = width - 6 - ${(m)#plain} ))
+        (( pad > 0 )) || pad=0
+        print -r -- "$edge│$off  $2${(l:pad:)}  $edge│$off"
+      else
+        print -r -- "  $2"
+      fi
+      ;;
+    bottom)
+      (( ! boxed )) || print -r -- "$edge╰${(l:width-2::─:)}╯$off"
+      ;;
+  esac
+}
+
+# _diskclean_wrap <indent> <text> — print the text as frame lines, wrapped to
+# fit. Reads what _diskclean_frame reads.
+_diskclean_wrap() {
+  local indent=$1 line room
+  (( room = width - 6 - indent ))
+  for line in ${(f)"$(print -r -- "$2" | fold -s -w $room)"}; do
+    _diskclean_frame line "${(l:indent:)}${line% }"
+  done
+}
+
+# _diskclean_spin <name> — redraw the current row until killed. Reads what
+# _diskclean_frame reads.
+_diskclean_spin() {
+  local -a ticks=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
+  local i=0
+  while true; do
+    print -rn -- $'\r'"$(_diskclean_frame line "${ticks[i % $#ticks + 1]}  $1")"
+    (( i += 1 ))
+    sleep 0.1
+  done
+}
+
+# _diskclean_unspin — stop the caller's spinner, if any, and erase its row.
+_diskclean_unspin() {
+  [[ -n $spinner ]] || return 0
+  kill $spinner 2>/dev/null
+  wait $spinner 2>/dev/null
+  spinner=''
+  print -n -- $'\r\e[K\e[?25h'
+}
+
 # _diskclean_rows — build the picker rows, "<category>\t<KiB>\t<text>", safe
 # first and largest first in a tier. Reads the caller's found, names, tiers,
 # sizes, tier_color, dim and off; sets its rows and marks (the fzf actions that
 # mark the safe rows).
 _diskclean_rows() {
-  local key tier item kib size filled bar max=1
+  local key tier item kib size max=1 REPLY
   rows=() marks=''
   for key in $found; do (( sizes[$key] > max )) && max=$sizes[$key]; done
   for tier in safe optional permanent; do
@@ -508,9 +578,8 @@ _diskclean_rows() {
       key=${item#* } kib=$sizes[$key]
       size='?'
       (( kib )) && size=$(_diskclean_human $kib)
-      (( filled = kib ? (kib * 10 + max - 1) / max : 0 ))
-      bar="${(l:filled::█:)}${(l:10-filled::·:)}"
-      rows+=("$key"$'\t'"$kib"$'\t'"${(l:6:)size}  $dim$bar$off  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tier]m$tier$off")
+      _diskclean_bar $kib $max
+      rows+=("$key"$'\t'"$kib"$'\t'"${(l:6:)size}  $dim$REPLY$off  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tier]m$tier$off")
       [[ $tier == safe ]] && marks+="pos($#rows)+toggle+"
     done
   done
@@ -560,49 +629,71 @@ _diskclean_pick() {
       --bind='enter:transform:[ "$FZF_SELECT_COUNT" -gt 0 ] && echo accept || echo bell'
 }
 
-# _diskclean_confirm <category…> — list what will be deleted and ask. Reads the
-# caller's names, tiers, sizes, tier_color, trash_warning, bold and off.
-# Status 1: declined.
+# _diskclean_confirm <category…> — show the rows that will be deleted and ask.
+# Reads the caller's rows, sizes and trash_warning, and what _diskclean_frame
+# reads. Status 1: declined.
 _diskclean_confirm() {
-  local key size label=total total_kib=0 REPLY
+  local key row size='?' label=total total_kib=0 REPLY
 
-  print -r -- $'\n'"${bold}Ready to delete$off"
+  _diskclean_frame top 'Ready to delete'
   for key; do
-    size='?'
-    if (( sizes[$key] )); then
-      size=$(_diskclean_human $sizes[$key])
-    else
-      label='total, plus unknown sizes'
-    fi
+    (( sizes[$key] )) || label='total, plus unknown sizes'
     (( total_kib += sizes[$key] ))
-    print -r -- "  ${(l:6:)size}  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tiers[$key]]m$tiers[$key]$off"
+    row=${(M)rows:#$key$'\t'*}
+    _diskclean_frame line "${row##*$'\t'}"
     # Repeated here because a small window hides the preview.
-    [[ $key == trash ]] && print -r -- "          $trash_warning"
+    [[ $key == trash ]] && _diskclean_wrap 8 "$trash_warning"
   done
-  size='?'
   (( total_kib )) && size=$(_diskclean_human $total_kib)
-  print -r -- "  ${(l:6:)size}  $label"
-  if ! read -q "?Delete these permanently? [y/N] "; then
+  _diskclean_frame line ''
+  _diskclean_frame line "${(l:6:)size}  $label"
+  _diskclean_frame bottom
+  if ! read -q "?  Delete these permanently? [y/N] "; then
     print -r -- $'\n'"Nothing was deleted."
     return 1
   fi
   print
 }
 
-# _diskclean_run <category…> — clean each one and report the free space. Reads
-# the caller's names, bold and off. Status 1: something failed.
+# _diskclean_run <category…> — clean each one behind a spinner and report the
+# free space. A tool's output shows only if it fails. Reads the caller's names
+# and tmp, and what _diskclean_frame reads. Status 1: something failed.
 _diskclean_run() {
-  local key rc=0 before=$(command df -h ~ | awk 'NR == 2 { print $4 }')
-  for key; do
-    print -r -- $'\n'"$bold$names[$key]$off"
-    if _diskclean_clean $key; then
-      print -r -- $'\e[32m✓'"$off done"
-    else
-      print -r -- $'\e[31m✗'"$off failed, see the message above"
-      rc=1
-    fi
-  done
-  print -r -- $'\n'"Free space: $before before, $(command df -h ~ | awk 'NR == 2 { print $4 }') now"
+  # no_monitor: no job messages for the spinner.
+  setopt local_options no_monitor
+  local key output spinner='' rc=0 log=$tmp/log
+  local before=$(command df -h ~ | awk 'NR == 2 { print $4 }')
+
+  _diskclean_frame top Cleaning
+  {
+    for key; do
+      if [[ -t 1 ]]; then
+        print -n -- $'\e[?25l'
+        _diskclean_spin $names[$key] &
+        spinner=$!
+      fi
+      # The cleaner stays in the foreground so ctrl-c reaches it, and gets no
+      # stdin: a prompt nobody can see would hang it.
+      if _diskclean_clean $key </dev/null &>|$log; then
+        _diskclean_unspin
+        _diskclean_frame line $'\e[32m✓'"$off  $names[$key]"
+      else
+        _diskclean_unspin
+        _diskclean_frame line $'\e[31m✗'"$off  $names[$key]  failed"
+        # Colours, progress redraws and tabs would break the frame's padding.
+        output=$(expand < $log |
+          LC_ALL=C sed $'s/\e\\[[0-9;?]*[a-zA-Z]//g; s/\r*$//; s/.*\r//; s/[[:cntrl:]]//g; /^ *$/d' |
+          tail -n 5)
+        _diskclean_wrap 3 "$output"
+        rc=1
+      fi
+    done
+    _diskclean_frame line ''
+    _diskclean_frame line "Free space: $before before, $(command df -h ~ | awk 'NR == 2 { print $4 }') now"
+  } always {
+    _diskclean_unspin
+    _diskclean_frame bottom
+  }
   return $rc
 }
 
@@ -637,16 +728,23 @@ diskclean() {
   )
   local -A tier_color=(safe 32 optional 33 permanent 31)
   local bold=$'\e[1m' dim=$'\e[2m' off=$'\e[0m'
+  # The frame's border is the colour of fzf's.
+  local edge=$'\e[38;2;108;112;134m'
+  local width=$(( COLUMNS > 0 && COLUMNS < 72 ? COLUMNS : 72 ))
 
   local tmp
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/diskclean.XXXXXX") || return
   {
-    local key tier name note picked marks REPLY
+    local key tier name note picked marks line measured=0 REPLY
     local -a reply found rows
     local -A names tiers sizes
 
     for key tier name note in $categories; do
-      [[ -t 2 ]] && print -nu2 -- $'\r\e[K'"Measuring $name..."
+      if [[ -t 2 ]]; then
+        _diskclean_bar $measured $(( $#categories / 4 ))
+        print -nu2 -- $'\r\e[K'"  $dim$REPLY$off  Measuring $name"
+      fi
+      (( measured += 1 ))
       _diskclean_measure $key || continue
       found+=($key)
       names[$key]=$name tiers[$key]=$tier sizes[$key]=$REPLY
@@ -655,15 +753,26 @@ diskclean() {
     [[ -t 2 ]] && print -nu2 -- $'\r\e[K'
 
     if (( ! $#found )); then
-      print 'diskclean: nothing to clean'
+      if [[ -t 1 ]]; then
+        _diskclean_frame top 'Disk cleanup'
+        _diskclean_frame line 'Nothing to clean'
+        _diskclean_frame bottom
+      else
+        print 'diskclean: nothing to clean'
+      fi
       return 0
     fi
 
     _diskclean_rows
     if [[ $1 == -n ]]; then
       local -a lines=(${rows##*$'\t'})
-      [[ -t 1 ]] || lines=(${lines//$'\e['<->m/})
-      print -rl -- $lines
+      if [[ -t 1 ]]; then
+        _diskclean_frame top 'Disk cleanup'
+        for line in $lines; do _diskclean_frame line "$line"; done
+        _diskclean_frame bottom
+      else
+        print -rl -- ${lines//$'\e['<->m/}
+      fi
       return 0
     fi
 
