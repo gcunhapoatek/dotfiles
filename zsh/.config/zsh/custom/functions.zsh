@@ -353,3 +353,33 @@ y() {
   [[ -n $cwd && $cwd != "$PWD" && -d $cwd ]] && builtin cd -- "$cwd"
   command rm -f -- "$tmp"
 }
+
+# wmreset — restart AeroSpace, JankyBorders and SketchyBar, for when windows stop
+# tiling (usually after an AeroSpace update). Kills by process name because the
+# `aerospace` CLI can't reach a hung or version-mismatched server. AeroSpace's
+# after-startup-command brings back borders and the event bridge; SketchyBar
+# restarts last so its first paint finds AeroSpace up.
+wmreset() {
+  local i
+  killall AeroSpace borders 2>/dev/null
+  for i in {1..50}; do
+    pgrep -xq AeroSpace || break
+    sleep 0.1
+  done
+  if pgrep -xq AeroSpace; then
+    killall -9 AeroSpace
+    sleep 0.5
+  fi
+
+  open -a AeroSpace || return
+  for i in {1..50}; do
+    aerospace list-workspaces --focused &>/dev/null && break
+    sleep 0.1
+  done
+  brew services restart sketchybar || return
+
+  if ! aerospace list-workspaces --focused &>/dev/null; then
+    print -u2 'wmreset: AeroSpace is not responding; check System Settings > Privacy & Security > Accessibility'
+    return 1
+  fi
+}
