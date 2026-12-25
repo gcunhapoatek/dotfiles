@@ -35,8 +35,6 @@ How I work. Defaults for any project. Project-level rules override these.
 ## Plan mode
 
 - **Plan before implementing** (enter plan mode, or propose a plan and wait for approval) when the work is irreversible or touches shared state, the ask is ambiguous about scope, or it involves unfamiliar third-party config or APIs. Skip it for single-file edits, trivial bug fixes, and read-only tasks.
-- Project rules override these defaults.
-
 ## Sources of truth
 
 - **Inside a repo: trust the code, not the docs.** READMEs, ADRs, and inline comments drift; the running source is authoritative. When code and docs disagree, follow the code and either update the stale doc or flag the drift in the PR.
@@ -82,7 +80,7 @@ How I work. Defaults for any project. Project-level rules override these.
 
 ## Working in any repository
 
-- The repo's `CLAUDE.md`, rules and skills load automatically. **Project rules override these defaults.** Read `.claude/` settings and hooks only when the task touches them.
+- The repo's `CLAUDE.md`, rules and skills load automatically. Read `.claude/` settings and hooks only when the task touches them.
 - Prefer reading existing patterns over generating new abstractions. Consistency with what's already in the repo wins.
 - When starting a `general-purpose` subagent for search or research, pass `model: sonnet`.
 
@@ -91,5 +89,5 @@ How I work. Defaults for any project. Project-level rules override these.
 - Neovim is my primary editor (config under `~/.config/nvim`).
 - macOS workstation; tools installed via Homebrew where possible.
 - `cp`/`mv` are interactive-aliased (`-i`) in my shell — use `/bin/cp -f` (or `command cp`) for scripted, non-interactive overwrites.
-- Run `gh` as its own Bash call, with no chaining, pipes or redirects, or it stays sandboxed and fails TLS.
-- The shell is zsh: write `${var}:path` (zsh reads `$var:c…` as a modifier), never name a variable `status` (read-only), and run multi-line scripts with `bash -c`.
+- Run `gh` as its own Bash call, with no chaining, pipes or redirects, or it stays sandboxed and fails TLS. Only the subcommands in `sandbox.excludedCommands` leave the sandbox; for any other, give me the command to run with `!`.
+- The shell is zsh: write `${var}:path` (zsh reads `$var:c…` as a modifier), never name a variable `status` (read-only), and run multi-line scripts with `bash -c`, but run `git`, `gh` and `sf` writes directly (`bash -c` slips past the `ask` rules).
