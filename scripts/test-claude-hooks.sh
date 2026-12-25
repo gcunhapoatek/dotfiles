@@ -92,10 +92,21 @@ at_payload="$(jq -n '{tool_input: {command: "git push -f origin @"}}')"
 rc=0
 (cd "$tmp/repo" && printf '%s' "$at_payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
 record block "$rc" "git push -f origin @ while main is checked out"
+plus_head_payload="$(jq -n '{tool_input: {command: "git push origin +HEAD"}}')"
+rc=0
+(cd "$tmp/repo" && printf '%s' "$plus_head_payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
+record block "$rc" "git push origin +HEAD while main is checked out"
+plus_at_payload="$(jq -n '{tool_input: {command: "git push origin +@"}}')"
+rc=0
+(cd "$tmp/repo" && printf '%s' "$plus_at_payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
+record block "$rc" "git push origin +@ while main is checked out"
 git -C "$tmp/repo" checkout -q -b feature
 rc=0
 (cd "$tmp/repo" && printf '%s' "$payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
 record allow "$rc" "bare git push -f on a feature branch"
+rc=0
+(cd "$tmp/repo" && printf '%s' "$plus_head_payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
+record allow "$rc" "git push origin +HEAD on a feature branch"
 
 # A heredoc is data, unless it feeds a shell. A body line ending in a backslash
 # must not swallow its terminator.

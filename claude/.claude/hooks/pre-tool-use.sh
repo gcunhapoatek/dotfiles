@@ -138,12 +138,13 @@ check_push() {
     for tok in "${refspecs[@]}"; do
       named=1
       dst="${tok##*:}"
+      dst="${dst#+}"
+      [[ "$dst" == HEAD || "$dst" == @ ]] && dst="$(git branch --show-current 2>/dev/null || true)"
       if [[ ( $force -eq 1 || "$tok" == +* ) && "$dst" == *[*?[]* ]]; then
         block "forced push with a glob refspec can overwrite protected branches"
       fi
       [[ "$tok" == +* ]] && is_protected "$dst" && block "force-push (+refspec) to a protected branch"
       [[ "$tok" == :* ]] && is_protected "$dst" && block "deleting a protected branch (:refspec)"
-      [[ "$dst" == HEAD || "$dst" == @ ]] && dst="$(git branch --show-current 2>/dev/null || true)"
       [[ $force -eq 1 ]] && is_protected "$dst" && block "force-push to a protected branch"
       [[ $delete -eq 1 ]] && is_protected "$dst" && block "deleting a protected branch"
     done
