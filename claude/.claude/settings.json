@@ -75,7 +75,7 @@
       "Read(//**/.env.preview)",
       "Read(//**/.env.bak)",
       "Read(//**/.env.*.bak)",
-      "Read(//**/*.pem)",
+      "Read(~/**/*.pem)",
       "Read(//**/*id_rsa*)",
       "Read(//**/*id_ed25519*)",
       "Read(//**/*.key)",
