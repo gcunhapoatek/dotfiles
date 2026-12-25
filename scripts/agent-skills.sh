@@ -3,7 +3,7 @@
 # (agents/.agents/.skill-lock.json, stowed to ~/.agents/.skill-lock.json).
 #   install  add every locked skill globally for Claude Code
 #   update   update installed skills and the lock (commit the lock diff)
-#   check    fail if a locked skill isn't installed in ~/.agents/skills/
+#   check    fail if a locked skill isn't installed in ~/.claude/skills/
 # The skills CLI only restores project locks (`skills install`), not the
 # global one, so this replays `skills add` per entry.
 #
@@ -16,7 +16,7 @@ set -euo pipefail
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$DOTFILES_DIR/agents/.agents/.skill-lock.json"
 SKILLS_CLI="skills@1.10.1"
-SKILLS_DIR="$HOME/.agents/skills"
+SKILLS_DIR="$HOME/.claude/skills"
 
 # "<source> <name>" per locked skill.
 entries() { jq -r '.skills | to_entries[] | "\(.value.source) \(.key)"' "$LOCK"; }

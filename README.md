@@ -201,7 +201,7 @@ tracked configs source these files when present:
 - oh-my-zsh itself, nvm and sdkman — installed separately. Only
   `zsh/.config/zsh/custom/` (its `ZSH_CUSTOM`) is tracked.
 - Third-party agent skills — `make skills` installs them into
-  `~/.agents/skills/`. Only the lock (`agents/.agents/.skill-lock.json`) is
+  `~/.claude/skills/`. Only the lock (`agents/.agents/.skill-lock.json`) is
   tracked. The skills CLI version is pinned in `scripts/agent-skills.sh`, but
   skills themselves install each source's latest.
 - `claude/.claude/` is a whitelist in `.gitignore`: only `CLAUDE.md`,
