@@ -207,8 +207,8 @@ tracked configs source these files when present:
   tracked. The skills CLI version is pinned in `scripts/agent-skills.sh`, but
   skills themselves install each source's latest.
 - `claude/.claude/` is a whitelist in `.gitignore`: only `CLAUDE.md`,
-  `settings.json`, `agents/`, `hooks/`, `skills/` and `statusline.sh` are
-  tracked; runtime state and secrets are not.
+  `settings.json`, `agents/`, `hooks/`, `rules/`, `skills/` and `statusline.sh`
+  are tracked; runtime state and secrets are not.
 - Exception: `.claude/skills/playwright-cli/` at the repo root is vendored on
   purpose. The playwright-cli tool generates it; regenerating overwrites edits.
 

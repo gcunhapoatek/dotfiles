@@ -23,6 +23,7 @@ claude/.claude/*
 !claude/.claude/settings.json
 !claude/.claude/agents/
 !claude/.claude/hooks/
+!claude/.claude/rules/
 !claude/.claude/skills/
 !claude/.claude/statusline.sh
 claude/.claude/**/*.log
