@@ -14,7 +14,7 @@ Goal: print one Markdown block at session-pause time that the user copies into a
 
 Only when the user invokes `/handover`: a natural pause point (feature done, blocker hit, switching tasks), or context filling up.
 
-- Run it before auto-compaction, since compaction is lossy and a handover is curated state. Hooks can't run `/handover` for you: go by the statusline's token counter, not its colour. The bar measures the full window, while compaction follows the auto-compact window: with the 400K default on 1M models it runs near 367K tokens, about 37% on the bar.
+- Run it before auto-compaction, since compaction is lossy and a handover is curated state. Hooks can't run `/handover` for you: go by the statusline's bar colour, which follows the auto-compact window: yellow from 70% of it, red from 90%. The bar's length and % measure the full window: with the 400K default on 1M models, compaction runs near 367K tokens, about 37% on the bar.
 - If the transcript was cleared or compacted, say so in `Goal` and mark sections you can't fill `(lost to compaction)`. Don't fill gaps from guesswork: git, files on disk and the compaction summary are valid sources; mark anything deduced `(inferred)`.
 - If the user passed arguments, treat them as the focus: lead with that work and trim the rest harder.
 

@@ -10,9 +10,9 @@
 # The bar and pct% are tokens_used / window_size, the same measure as the
 # token counter. tokens_used is `context_window.total_input_tokens`: the
 # current context, not tokens summed over the session.
-# `context_window.used_percentage` is deliberately not used: since Claude Code
-# 2.1.336 it is measured against the auto-compact window, so the two would
-# disagree.
+# The bar colour alone follows `context_window.used_percentage`, which since
+# Claude Code 2.1.336 is measured against the auto-compact window: it says how
+# close compaction is.
 #
 # Field paths track the current Claude Code statusLine JSON schema
 # (code.claude.com/docs/en/statusline). Git status is cached per session_id
@@ -31,7 +31,7 @@ input="$(cat)"
 # --- jq extraction (single call, US-separated to keep empty fields stable) --
 # Control characters are flattened so a value cannot cut the record short, shift
 # fields or send escapes to the terminal. Windows jq writes CRLF, hence the tr.
-IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL RL5_AT RL7_AT CACHE_SEEN CACHE_WARM CACHE_EXPIRES PR_NUM PR_STATE PR_KIND < <(
+IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL RL5_AT RL7_AT CACHE_SEEN CACHE_WARM CACHE_EXPIRES PR_NUM PR_STATE PR_KIND COMPACT_PCT < <(
   printf '%s' "$input" | jq -r '
     def int: if type == "number" then floor else . end;
     [
@@ -56,7 +56,8 @@ IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE R
       (.prompt_cache.expires_at // 0 | int),
       .pr.number // "",
       .pr.review_state // "",
-      .pr.kind // ""
+      .pr.kind // "",
+      (.context_window.used_percentage // "" | int)
     ] | map(tostring | gsub("[[:cntrl:]]"; " ")) | join("\u001f")' 2>/dev/null | tr -d '\r'
 )
 
@@ -84,6 +85,7 @@ esac
 [ -n "$DIR" ] || DIR="$CWD"
 PCT_INT=0
 [ "$CTX_SIZE" -gt 0 ] && PCT_INT=$((IN_TOK * 100 / CTX_SIZE))
+COMPACT_PCT=$(int_or "$PCT_INT" "${COMPACT_PCT:-}")
 NOW=$(date +%s)
 
 # --- Git branch + dirty count (cached per session) -------------------------
@@ -143,9 +145,9 @@ RED=$'\033[31m'
 DIM=$'\033[2m'
 RESET=$'\033[0m'
 
-if [ "$PCT_INT" -ge 90 ]; then
+if [ "$COMPACT_PCT" -ge 90 ]; then
   BAR_COLOR="$RED"
-elif [ "$PCT_INT" -ge 70 ]; then
+elif [ "$COMPACT_PCT" -ge 70 ]; then
   BAR_COLOR="$YELLOW"
 else
   BAR_COLOR="$GREEN"

@@ -296,6 +296,16 @@ render '{"session_id":"/../../escaped"}' >/dev/null
 record_decision absent "$([[ -e "$tmp/escaped" ]] && echo present || echo absent)" \
   "statusline: session_id cannot leave TMPDIR"
 
+# The colour follows the auto-compact window; bar and pct% follow the full one.
+bar_colour() {
+  printf '%s' "$1" | env -u COLUMNS TMPDIR="$tmp/sl" bash "$STATUSLINE" | sed -n $'2s/^\033\\[\\([0-9]*\\)m.*/\\1/p'
+}
+json='{"context_window":{"total_input_tokens":360000,"context_window_size":1000000,"used_percentage":92}}'
+record_decision 31 "$(bar_colour "$json")" "statusline: red bar near compaction"
+has yes "$(render "$json")" ' 36% ' "pct stays on the full window"
+json='{"context_window":{"total_input_tokens":150000,"context_window_size":200000,"used_percentage":null}}'
+record_decision 33 "$(bar_colour "$json")" "statusline: colour falls back to the full window"
+
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
 
