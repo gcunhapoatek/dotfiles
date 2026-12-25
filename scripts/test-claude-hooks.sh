@@ -286,6 +286,16 @@ for locale in en_US.UTF-8 C; do
   has no "$line2" '+500' "narrow terminal drops churn ($locale)"
 done
 
+out="$(render '{"workspace":{"current_dir":"/x/a\u001b]0;pwned\u0007b"}}')"
+has no "$out" $'\033' "escape sequences stripped"
+has no "$out" $'\007' "control characters stripped"
+has yes "$(render '{"model":{"display_name":"M\u001fN"}}')" '[M N]' "a separator in a value does not shift fields"
+
+mkdir -p "$tmp/sl/claude-statusline-git-"
+render '{"session_id":"/../../escaped"}' >/dev/null
+record_decision absent "$([[ -e "$tmp/escaped" ]] && echo present || echo absent)" \
+  "statusline: session_id cannot leave TMPDIR"
+
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
 

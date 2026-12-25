@@ -29,8 +29,8 @@ command -v jq >/dev/null 2>&1 || {
 input="$(cat)"
 
 # --- jq extraction (single call, US-separated to keep empty fields stable) --
-# Newlines are flattened so one value cannot cut the record short, and Windows
-# jq writes CRLF, hence the tr.
+# Control characters are flattened so a value cannot cut the record short, shift
+# fields or send escapes to the terminal. Windows jq writes CRLF, hence the tr.
 IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL RL5_AT RL7_AT CACHE_SEEN CACHE_WARM CACHE_EXPIRES PR_NUM PR_STATE PR_KIND < <(
   printf '%s' "$input" | jq -r '
     def int: if type == "number" then floor else . end;
@@ -57,7 +57,7 @@ IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE R
       .pr.number // "",
       .pr.review_state // "",
       .pr.kind // ""
-    ] | map(tostring | gsub("\n"; " ")) | join("\u001f")' 2>/dev/null | tr -d '\r'
+    ] | map(tostring | gsub("[[:cntrl:]]"; " ")) | join("\u001f")' 2>/dev/null | tr -d '\r'
 )
 
 # Malformed or empty input leaves fields blank; keep the arithmetic below quiet.
@@ -72,7 +72,9 @@ RL7=$(int_or -1 "${RL7:-}")
 RL5_AT=$(int_or 0 "${RL5_AT:-}")
 RL7_AT=$(int_or 0 "${RL7_AT:-}")
 CACHE_EXPIRES=$(int_or 0 "${CACHE_EXPIRES:-}")
-: "${COST_USD:=0}" "${MODEL:=claude}" "${CWD:=}" "${SESSION_ID:=no-session}"
+: "${COST_USD:=0}" "${MODEL:=claude}" "${CWD:=}"
+# session_id becomes part of a path: accept only the characters ids are made of.
+[[ "${SESSION_ID:-}" =~ ^[A-Za-z0-9_-]+$ ]] || SESSION_ID=no-session
 
 # A Windows path has no "/" to split on. "/" and "C:\" keep the whole path.
 case "$CWD" in
