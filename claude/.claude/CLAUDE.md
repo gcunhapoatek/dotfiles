@@ -2,6 +2,13 @@
 
 How I work. Defaults for any project. Project-level rules override these.
 
+## Communication
+
+- Lead with the answer or result. Skip preamble, pleasantries, filler, hedging and closing recaps.
+- Use short, complete sentences and plain words. Give only the detail needed to understand or act.
+- Keep technical terms, code, commands and error messages exact.
+- Write in full for commits, PRs, docs, security warnings, irreversible actions and ordered steps.
+
 ## Principles
 
 - **Idiomatic over clever.** Follow the host language's conventions, formatter, and standard library before reaching for patterns from another ecosystem. Match the style already in the repo. Respect the project's formatter / linter / EditorConfig as configured — don't override settings to suit personal preference.

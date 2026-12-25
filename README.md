@@ -165,10 +165,8 @@ The `claude` package is the global Claude Code setup:
 
 Hook behaviour is pinned by `scripts/test-claude-hooks.sh`.
 
-`settings.json` also registers the plugin marketplaces `caveman` and `chassis`
-and enables the `caveman` and `lua-lsp` plugins (`chassis` is registered but no
-plugin from it is enabled). On a fresh machine, check `/plugin` that they are
-installed.
+`settings.json` also enables the `lua-lsp` plugin. On a fresh machine, check
+`/plugin` that it is installed.
 
 > [!IMPORTANT]
 > Edit the files under `claude/.claude/` in this repo, not the live `~/.claude/`
