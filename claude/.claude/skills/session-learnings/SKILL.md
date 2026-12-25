@@ -25,28 +25,30 @@ If the transcript was cleared, say so and work only from what is still visible. 
 
 ## Where each learning goes
 
-Each lesson gets exactly one destination: the narrowest scope that captures it. A rule in project `CLAUDE.md` is cheaper to maintain than a global one that doesn't always apply. `<dotfiles>` is resolved in procedure step 4.
+Each lesson gets exactly one destination: the narrowest scope that captures it. A rule in project `CLAUDE.md` is cheaper to maintain than a global one that doesn't always apply.
 
 | Learning shape | Destination |
 | --- | --- |
-| Personal preference, applies across all projects | `<dotfiles>/claude/.claude/CLAUDE.md` (one line under the right section) |
-| Preference scoped to file types or paths | `<dotfiles>/claude/.claude/rules/<topic>.md`, or `<project>/.claude/rules/` for project-only, with `paths:` frontmatter. Global patterns resolve against the session's working directory: use `**/*.lua`, not a repo-specific path |
-| "Never run X" / "ask before X", expressible as a command or path pattern | `permissions.deny` / `ask` rule in `settings.json`. Propose first, see Hooks and settings |
+| Personal preference, applies across all projects | `~/.claude/CLAUDE.md` (one line under the right section) |
+| Preference scoped to file types or paths | `~/.claude/rules/<topic>.md`, or `<project>/.claude/rules/` for project-only, with `paths:` frontmatter. Global patterns resolve against the session's working directory: use `**/*.lua`, not a repo-specific path |
+| "Never run X" / "ask before X", expressible as a command or path pattern | `permissions.deny` / `ask` rule in `~/.claude/settings.json`, or `<project>/.claude/settings.json` for project-only. Propose first, see Hooks and settings |
 | Enforcement that needs logic a permission rule can't express | PreToolUse hook. Propose first, see Hooks and settings |
 | Project convention, applies across sessions in this repo | `<project>/CLAUDE.md` (append; respect existing structure) |
 | Repeatable workflow for a tool used in this project | `<project>/.claude/skills/<name>/SKILL.md` (new or extend) |
-| Repeatable workflow useful in every project | New global skill, `<dotfiles>/claude/.claude/skills/<name>/SKILL.md` |
+| Repeatable workflow useful in every project | New global skill, `~/.claude/skills/<name>/SKILL.md` |
 | A skill of the user's own that you *used* misled, lacked a step, or mis-triggered | That skill's `SKILL.md` (see Source of truth) |
-| A subagent used this session misbehaved | Its file in `<project>/.claude/agents/` or `<dotfiles>/claude/.claude/agents/` |
-| Stable fact about project state, goals, or stakeholders | Auto-memory, `metadata.type: project` |
-| Correction-shaped feedback on collaboration style | Auto-memory, `metadata.type: feedback` |
-| Pointer to an external system (Linear, Slack channel, dashboard) | Auto-memory, `metadata.type: reference` |
-| User role / expertise detail | Auto-memory, `metadata.type: user` |
+| A subagent used this session misbehaved | Its file in `<project>/.claude/agents/` or `~/.claude/agents/` |
+| Stable fact about project state, goals, or stakeholders | Auto-memory, type `project` |
+| Correction-shaped feedback on collaboration style | Auto-memory, type `feedback` |
+| Pointer to an external system (Linear, Slack channel, dashboard) | Auto-memory, type `reference` |
+| User role / expertise detail | Auto-memory, type `user` |
 | One-shot trivia that won't recur | **Drop it.** |
 
-**Auto-memory** lives in the directory named in the system prompt (`autoMemoryDirectory` can move it). Follow the format given there and match an existing memory file. Only the first 200 lines or 25KB of `MEMORY.md` load: check its size before adding a line, and propose pruning when close.
+These are the paths Claude Code reads; resolve symlinks before editing (step 4). If `CLAUDE_CONFIG_DIR` is set, use it instead of `~/.claude`.
 
-**Hooks and settings.** `~/.claude/settings.json`, `statusline.sh` and `hooks/*` are symlinks to the dotfiles copies, so editing a tracked file changes the live config at once. There is no draft state. Show the proposed diff in the reply and edit only after the user approves that item. Edits there prompt, and the sandbox blocks shell writes to hooks. If a write is denied, stop, print the diff and let the user apply it. Don't retry another way.
+**Auto-memory** lives in the directory named in the system prompt (`autoMemoryDirectory` can move it). Follow the format given there and match an existing memory file. Only the first 200 lines or 25KB of `MEMORY.md` load: check its size before adding a line, and propose pruning when close. If auto-memory is off (no directory in the system prompt), say so and offer `CLAUDE.md` or drop the item.
+
+**Hooks and settings.** Claude Code reloads most settings and hook edits in the running session, so treat every edit as live. Show the proposed diff in the reply and edit only after the user approves that item. If a write is denied, stop, print the diff and let the user apply it. Don't retry another way.
 
 ## Procedure
 
@@ -56,11 +58,11 @@ Each lesson gets exactly one destination: the narrowest scope that captures it. 
    - near-duplicate → update in place, or drop;
    - rule exists but was ignored → report "rule exists, not followed" and propose stronger wording, a permission rule or a hook, never a duplicate;
    - candidate contradicts an existing rule or memory → propose editing or removing the old entry, showing its text.
-4. **Resolve targets.** Find the dotfiles root, called `<dotfiles>` here:
-   `git -C "$(dirname "$(readlink -f ~/.claude/CLAUDE.md)")" rev-parse --show-toplevel`
-   - `readlink -f` each existing destination to reach the real file. It only works on existing files: a new global file goes straight under `<dotfiles>/claude/.claude/`.
-   - For targets in a git repo, run `git -C <repo> status --short` so you know what is already dirty.
-   - When the working directory is the dotfiles repo, `claude/.claude/CLAUDE.md` is global and the root `CLAUDE.md` is project.
+4. **Resolve targets.**
+   - `readlink -f` each existing destination and edit the file it resolves to.
+   - New global file: create it under `~/.claude/`. If its sibling files are symlinks into a repo (dotfiles managed by stow, chezmoi or similar), create it in that repo instead.
+   - Target in a git repo: run `git -C <repo> status --short` so you know what is already dirty. For a new file, also check that git doesn't ignore it (`git -C <repo> check-ignore <path>`).
+   - If the working directory is the repo that holds the global config, keep its global `CLAUDE.md` and its project `CLAUDE.md` apart.
 5. **Present.** Show one table: `# | scope | lesson | destination | action (add/update/remove) | evidence`. Ask "Apply all / pick / skip?". "Apply all" covers everything except global `CLAUDE.md`, settings and hook rows, which are always confirmed one by one: their blast radius is larger. Zero candidates: say so in one line and write nothing. User declines: write nothing.
 6. **Apply and confirm.**
    - `CLAUDE.md`: check length first (the docs target under 200 lines); if close, propose a trim or a path-scoped rule. Append under the most relevant section, one line, imperative.
@@ -68,20 +70,19 @@ Each lesson gets exactly one destination: the narrowest scope that captures it. 
    - Skills: extend the existing `SKILL.md` or create one with standard frontmatter. Tune `description` only for trigger problems.
    - Auto-memory: write the file, then add the `MEMORY.md` index line.
    - Report each write: where, and a one-line summary.
-   - After editing the dotfiles repo: list the changed files and run `<dotfiles>/scripts/check-claude-config.sh` and `make -C <dotfiles> check`. For new files, have the user run `make -C <dotfiles> stow PKG=claude` (the sandbox blocks writes to `~/.claude`).
+   - When an edited file lives in a repo, read that repo's `CLAUDE.md` or README, run the checks it documents, and list the changed files. If new files need a link or apply step, give the user that command.
    - Offer a commit following the repo's conventions. Don't commit unless asked.
 
 ## Source of truth for skills
 
-Project skills live in `<project>/.claude/skills/`. For the rest, `readlink -f` the `SKILL.md` and check the lock before editing.
+The first matching row wins. If a skill's origin is unclear (e.g. installed by hand from someone's repo), ask before editing.
 
 | Skill | Edit? |
 | --- | --- |
-| `SKILL.md` resolves into `<dotfiles>/claude/.claude/skills/` | Yes, at the package source |
-| Project's own `<project>/.claude/skills/` | Yes, unless a tool generates it (e.g. `playwright-cli`) |
-| Listed in `<dotfiles>/agents/.agents/.skill-lock.json` (symlink **or** real directory) | No, updates overwrite it |
+| Project's own, `<project>/.claude/skills/` | Yes, unless a tool generates it |
+| Listed in `~/.agents/.skill-lock.json`, or resolves into `~/.agents/skills/` | No, updates overwrite it |
 | Under `~/.claude/skills/synced/`, from a plugin (`name:skill`), or built in | No |
-| Real directory in `~/.claude/skills/`, matching none of the above | Yes, in place; mention it is untracked |
+| Any other skill in `~/.claude/skills/` | Yes, at the file `readlink -f` returns; if no repo tracks it, say so |
 
 For every "No": put an override in `CLAUDE.md` or suggest reporting it upstream.
 
@@ -109,4 +110,4 @@ Illustrative: the skills and files named here may not exist.
 - *Global CLAUDE.md rule:* "Quote the exact failing command and error output before proposing a fix."
 - *Project CLAUDE.md rule:* "Hooks in `.claude/hooks/` must be `chmod +x` and use `${CLAUDE_PROJECT_DIR}` not absolute paths."
 - *Project skill:* New `mcp-auth/SKILL.md` capturing the multi-step OAuth flow for a specific MCP server, after spending several tool calls figuring it out.
-- *Skill-quality fix:* The `nvim-edit` skill pointed at `mason-lspconfig` 1.x setup, but the repo is on 2.x — confirmed by reading `lua/plugins/lsp.lua`, then corrected the skill's example. (Used the skill this session; verified against live code; clear stale reference.)
+- *Skill-quality fix:* The `deploy` skill named a script that had been renamed — confirmed by reading the repo, then corrected the skill. (Used the skill this session; verified against live code; clear stale reference.)
