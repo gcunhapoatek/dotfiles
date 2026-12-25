@@ -4,11 +4,8 @@ How I work. Defaults for any project. Project-level rules override these.
 
 ## Principles
 
-- **Clarity first.** Code is read more than written. Optimize for the next reader.
-- **Single responsibility.** Each function/module does one thing. Split when a name needs "and".
-- **YAGNI / KISS.** Build for current requirements, not hypothetical ones. Three similar lines beats a premature abstraction.
 - **Idiomatic over clever.** Follow the host language's conventions, formatter, and standard library before reaching for patterns from another ecosystem. Match the style already in the repo. Respect the project's formatter / linter / EditorConfig as configured — don't override settings to suit personal preference.
-- **Surface assumptions.** State assumptions before coding. If multiple interpretations exist, present them — don't silently pick one. If something's unclear, stop and ask.
+- **Surface assumptions.** State assumptions before coding. Ask when interpretations lead to materially different work or a step is hard to undo; otherwise take the sensible default and say so.
 - **Goal-driven execution.** Turn vague tasks into verifiable success criteria before looping ("make it work" → "write a test for X, then make it pass"). Loop until the criteria pass.
 
 ## Style
@@ -30,7 +27,7 @@ How I work. Defaults for any project. Project-level rules override these.
 
 ## Plan mode
 
-- **Plan before implementing** (enter plan mode, or propose a plan and wait for approval) when the change touches more than two files, includes an irreversible or shared-state step, the user's ask is ambiguous about scope, or the work involves unfamiliar third-party config / API surface. Skip it for single-file edits, trivial bug fixes, and read-only tasks.
+- **Plan before implementing** (enter plan mode, or propose a plan and wait for approval) when the work is irreversible or touches shared state, the ask is ambiguous about scope, or it involves unfamiliar third-party config or APIs. Skip it for single-file edits, trivial bug fixes, and read-only tasks.
 - Project rules override these defaults.
 
 ## Sources of truth
@@ -38,13 +35,6 @@ How I work. Defaults for any project. Project-level rules override these.
 - **Inside a repo: trust the code, not the docs.** READMEs, ADRs, and inline comments drift; the running source is authoritative. When code and docs disagree, follow the code and either update the stale doc or flag the drift in the PR.
 - **Outside a repo: verify before writing.** Before generating config, CLI invocations, plugin schemas, or SDK calls for any unfamiliar tool, library, or API, consult the **current upstream documentation** (WebFetch / WebSearch / official docs MCP). Plugin schemas and flags drift fast; do not rely on training-data recall for version-specific behavior.
 - Cite the source (URL or repo path) only for **non-obvious or version-specific** claims, or when the user is about to act on the answer. Don't link-spam every sentence.
-- **Memory snapshots can be stale.** Before recommending or acting on a memory entry that names a file, flag, function, or fact, re-read the current code / `git log` and confirm it still holds. Trust live state over recalled state.
-
-## Error handling
-
-- Fail loud locally, recover at system boundaries (user input, external APIs, IPC).
-- No swallowed errors. No `catch (e) {}`-style blocks without a stated reason.
-- Surface the original error context — don't replace it with a generic message.
 
 ## Security defaults
 
@@ -57,12 +47,6 @@ How I work. Defaults for any project. Project-level rules override these.
 
 - Prefer the standard library and existing project dependencies before adding new ones; justify every new dependency (what it provides, why it's worth the supply-chain and maintenance cost).
 - Pin versions in lockfiles, no floating ranges in production manifests. Prefer well-maintained, widely-used packages over novel single-maintainer ones.
-
-## Performance discipline
-
-- Measure before optimizing. Profile, don't guess.
-- Note the hot path with a comment if you intentionally trade clarity for speed.
-- Avoid quadratic blowups, N+1 queries, and unbounded buffers in code that handles untrusted volume.
 
 ## Risky / irreversible actions
 

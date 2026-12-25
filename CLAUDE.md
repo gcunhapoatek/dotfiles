@@ -73,7 +73,7 @@ A change is done when **all** of these hold:
 
 ## Editing rules
 
-**Ground every config edit in upstream docs.** Before editing or adding to any package, fetch the relevant tool/plugin's current documentation (e.g. via `WebFetch`). Do not rely on memory or training-data recall — config schemas, plugin APIs, and CLI flags drift between releases. This applies to every tool here: nvim plugins (snacks.nvim, lazy.nvim, treesitter, bufferline), AeroSpace, sketchybar, zsh integrations, git/delta, and anything new. Resolve the doc URL from the upstream repo/site and read it before writing.
+**Ground unfamiliar config in upstream docs.** Before writing unfamiliar or version-specific syntax for any tool or plugin here, read its current documentation from the upstream repo/site — config schemas, plugin APIs, and CLI flags drift between releases.
 
 **When adding a new tool/package:** confirm the tool isn't already in `Brewfile` and that its config path matches the target layout under `$HOME` before stowing.
 
@@ -82,33 +82,3 @@ A change is done when **all** of these hold:
 Both are documented in `README.md` ("Not tracked (intentional)" and "Per-machine overrides"): `gh/hosts.yml` is not stowed, yazi flavors install via `ya pkg install` with only `package.toml` tracked, third-party agent skills install via `make skills` with only the lock tracked, and identity and secrets live in the gitignored `~/.gitconfig.local`, `~/.zshrc.local` and `~/.zprofile.local`.
 
 One rule for agents: `.claude/skills/playwright-cli/` (repo root, not a stow package) is vendored on purpose. The playwright-cli tool generates it, it is project-scoped and not in the lock; don't hand-edit it, regenerating overwrites changes.
-
-## Nvim config layout
-
-`nvim/.config/nvim/` follows lazy.nvim conventions:
-
-- `init.lua` — loads `config.options`, `config.keymaps`, `config.autocmds`, then `config.lazy`
-- `lua/config/options.lua` — global `vim.opt` settings (leader keys live here too)
-- `lua/config/keymaps.lua` — plugin-independent keymaps
-- `lua/config/autocmds.lua` — plugin-independent autocmds, all under `user_*` augroups
-- `lua/config/lazy.lua` — lazy.nvim bootstrap, imports all `lua/plugins/*.lua`
-- `lua/plugins/` — one file per plugin or plugin group
-- `after/ftplugin/` — per-filetype buffer options (indentation, textwidth)
-
-Plugin groups, one file each under `lua/plugins/`:
-
-| Area          | Plugins                                                             |
-| ------------- | ------------------------------------------------------------------- |
-| Core UI       | `snacks.nvim` (explorer, picker, notifier, terminal, dashboard, toggles, lazygit), `bufferline`, `lualine`, `catppuccin`, `mini.icons`, `which-key` |
-| LSP / tooling | `nvim-lspconfig` + `mason` + `mason-lspconfig` + `mason-tool-installer`, `blink.cmp`, `lazydev` (lua_ls types for this config), `SchemaStore` (json/yaml schemas), `conform` (format), `nvim-lint` (lint), `trouble` |
-| Treesitter    | `nvim-treesitter` (**`main` branch** — different API from `master`), `-textobjects`, `-context`, `nvim-ts-autotag` |
-| Editing       | `flash`, `mini.pairs`, `nvim-surround`, `gitsigns`, `todo-comments`, `render-markdown` |
-
-Conventions worth knowing before editing:
-
-- **Float borders come from `vim.o.winborder`** (`config/options.lua`), not per-plugin `border` options. blink.cmp, mason, gitsigns previews and native LSP/diagnostic floats all inherit it — don't reintroduce per-plugin borders.
-- **Keymaps are single-owner.** Where two plugins could claim a key, the loser carries a comment naming the winner (e.g. `]]`/`[[` → snacks.words, `<C-k>` → blink.cmp, `<leader>bo` → snacks.bufdelete). Grep for "owned by" before adding a binding.
-- **`nvim-treesitter` is on `main`**: no `opts.ensure_installed`/`highlight`/`indent`, parsers via `require('nvim-treesitter').install{}`, highlighting via a `FileType` autocmd. Check `plugins/treesitter.lua`'s header comment before touching it.
-- **`nvim-ts-autotag`'s `ft` list must stay a subset of the installed parsers** — it is treesitter-driven and silently inert otherwise.
-
-The picker and explorer sources (`files`, `grep`, `smart`, `explorer`) all have `hidden = true` — essential since all configs live under `.config/`, a hidden (not gitignored) directory. Only `explorer` also has `ignored = true`; on the pickers it would crawl `node_modules`/`dist`/`.venv` (toggle per-picker with `<a-i>`).
