@@ -2,25 +2,28 @@
 # Global PreToolUse hook (matcher: Bash|Monitor). Blocks:
 #   - force-push to protected branches (main/master/release/prod[uction]),
 #     including a bare `git push -f` while one of them is checked out, a
-#     glob refspec, and `--mirror`
+#     forced or pruning glob refspec, and `--mirror`
+#   - a forced refspec written with a variable, and a forced push whose
+#     checked-out branch can't be determined
 #   - deleting a protected branch via push (`--delete`/`-d`, `:branch`)
 # Exits 2 (blocks tool call) and prints reason on stderr.
 #
 # This is a hook rather than a permission rule because rules match the command
 # text, so `git -C . push` or `bash -c "git push -f"` would slip past them.
-# It is a guardrail against mistakes, not a security boundary: variables and git
+# It is a guardrail against mistakes, not a security boundary: scripts and git
 # aliases get past text matching, so enforcement belongs in server-side branch
 # protection. Cover plausible typing, not every bypass.
 #
-# Backslash-newline continuations are joined first. Checks then run against a
-# copy of the command with heredoc bodies stripped, so a push mentioned in a
-# commit message or other `<<EOF` data doesn't false-positive — unless the
-# heredoc feeds a shell interpreter, in which case the body is the script and
-# is scanned. Quoted text that is data (a -m/--body/--title argument, or
-# anything quoted in echo/printf) is blanked; other quoted strings are kept
-# with the quotes removed, so `bash -c "git push -f"` is still caught. The
-# check runs per simple command (split on ; && || | & newlines and subshell
-# delimiters) so flags from one command don't leak into another.
+# Checks run against a copy of the command with heredoc bodies stripped, so a
+# push mentioned in a commit message or other `<<EOF` data doesn't
+# false-positive — unless the heredoc feeds a shell interpreter, in which case
+# the body is the script and is scanned. That copy also drops comments and
+# backslash-newline continuations. Quoted text that is data (a -m/--body/--title
+# argument, or anything quoted in echo/printf/grep/rg) is blanked; other quoted
+# strings are kept with the quotes removed, so `bash -c "git push -f"` is still
+# caught. The check runs per simple command (split on ; && || | & newlines and
+# subshell delimiters) so flags from one command don't leak into another. `cd`
+# and `git -C` are followed to find which repository's branch is checked out.
 #
 # Must stay bash 3.2 compatible: macOS /bin/bash is what `env bash` resolves to.
 
@@ -53,40 +56,56 @@ matches() {
   return "$rc"
 }
 
+# Most commands never mention a push; skip the parsing so a large one can't run
+# into the hook timeout. Quotes and backslashes go first: `"pu"sh` is a push.
+matches "$(printf '%s' "$cmd" | tr -d "\\\\\"'\n")" 'push' || exit 0
+
 # Join backslash-newline continuations so `git push \⏎ -f` reads as one command.
 joined="$(printf '%s' "$cmd" | perl -0777 -pe 's/\\\n//g')"
 
 # A heredoc fed to a shell (`bash <<EOF`, `<<EOF … | sh`) carries the script
 # itself, so keep its body. Otherwise strip heredoc bodies (<<DELIM … DELIM,
 # including <<'DELIM', <<"DELIM", and <<-DELIM with tab-indented terminators).
+# Both work on the raw command: a comment or a heredoc body line ending in a
+# backslash would otherwise swallow the line after it.
 heredoc_to_shell_re="(^|[[:space:];&|(/])${shells}([[:space:]][^|;&]*)?<<|<<-?[[:space:]]*[\"']?[[:alnum:]_]+[\"']?[^|]*\|[[:space:]]*([^|[:space:]]*/)?${shells}([[:space:]]|$)"
 if matches "$joined" "$heredoc_to_shell_re"; then
-  scan="$joined"
+  scan="$cmd"
 else
-  # Strip from the raw command: a body line ending in a backslash would
-  # otherwise join with its terminator and leave the heredoc unstripped.
   scan="$(printf '%s' "$cmd" | perl -0777 -pe '
     s/<<-?\s*([\x27"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(\n|\z)//smg;
-    s/\\\n//g;
   ' 2>/dev/null)" || scan="$joined"
 fi
 
-# Blank quoted text that is data, not a command: the argument of a message-style
-# flag (-m, --body, --title, ...) or anything quoted in an echo/printf. Other
-# quoted strings stay, since they may be a real argument (`git push -f origin
-# "main"`) or code (`bash -c "..."`, `ssh host "..."`).
-data_re='(?:^|\s)(?:-[a-zA-Z]*m|-[tb]|--(?:message|body|title|notes|subject|description|comment|reason))(?:=|\s*)$|^\s*(?:echo|printf)\s'
-scan="$(printf '%s' "$scan" | DATA_RE="$data_re" perl -0777 -ne '
-  my $data = qr/$ENV{DATA_RE}/; my ($o, $seg) = ("", "");
-  while (/\G(?:(\x27[^\x27]*\x27)|("(?:[^"\\]|\\.)*")|(\\.)|(.))/gcs) {
+# Drop comments and continuations, and blank quoted text that is data, not a
+# command: the argument of a message-style flag (-m, --body, --title, ...) or
+# anything quoted in an echo/printf/grep/rg. Other quoted strings stay, since
+# they may be a real argument (`git push -f origin "main"`) or code
+# (`bash -c "..."`, `ssh host "..."`).
+data_cmd_re='^\s*(?:echo|printf|grep|rg)\s'
+data_flag_re='(?:^|\s)(?:-[a-zA-Z]*m|-[tb]|--(?:message|body|title|notes|subject|description|comment|reason))(?:=|\s*)$'
+scan="$(printf '%s' "$scan" | CMD_RE="$data_cmd_re" FLAG_RE="$data_flag_re" perl -0777 -ne '
+  my ($data_cmd, $data_flag) = (qr/$ENV{CMD_RE}/, qr/$ENV{FLAG_RE}/);
+  # $bound: a "#" here would start a comment.
+  my ($o, $seg, $is_data_cmd, $bound) = ("", "", undef, 1);
+  while (/\G(?:(\x27[^\x27]*\x27)|("(?:[^"\\]++|\\.)*+")|(\\.)|(.))/gcs) {
     my ($sq, $dq, $esc, $ch) = ($1, $2, $3, $4);
-    my $c;
-    if    (defined $sq)  { $c = $seg =~ $data ? "Q" : $sq }
-    elsif (defined $dq)  { $c = ($seg =~ $data && $dq !~ /\$\(|`/) ? "Q" : $dq }
-    elsif (defined $esc) { $c = $esc }
-    else                 { $c = $ch }
+    if (defined $ch && $ch eq "#" && $bound) { /\G[^\n]*/gc; next }
+    next if defined $esc && $esc eq "\\\n";
+    my $c = defined $esc ? $esc : $ch;
+    if (defined $sq || defined $dq) {
+      # Decided once per segment: rescanning it at every quote is quadratic.
+      $is_data_cmd = $seg =~ $data_cmd ? 1 : 0
+        if !defined $is_data_cmd && $seg =~ /^\s*\S+\s/;
+      my $data = $is_data_cmd || substr($seg, -64) =~ $data_flag;
+      $c = defined $sq ? $sq : $dq;
+      $c =~ s/\\\n//g;
+      $c = "Q" if $data && (defined $sq || $c !~ /\$\(|`/);
+    }
     $o .= $c;
-    $seg = (defined $ch && $ch =~ /[;&|\n(){}`]/) ? "" : $seg . $c;
+    if (defined $ch && $ch =~ /[;&|\n(){}`]/) { ($seg, $is_data_cmd) = ("", undef) }
+    else { $seg .= $c }
+    $bound = defined $ch && $ch =~ /[\s;&|()]/;
   }
   print $o;
 ' 2>/dev/null)" || scan="$joined"
@@ -107,8 +126,42 @@ is_protected() {
   return 1
 }
 
+# join_dir BASE PATH — PATH as seen from BASE, or "?" when text alone can't say.
+join_dir() {
+  case "$2" in
+  *[\$\`*?[]* | -) echo '?' ;;
+  "~" | "~/"*) echo "$HOME${2#\~}" ;;
+  /*) echo "$2" ;;
+  *) if [[ "$1" == '?' ]]; then echo '?'; else echo "$1/$2"; fi ;;
+  esac
+}
+
+# Sets $branch to what is checked out in $repo_dir ("" when detached).
+read_branch() {
+  branch="$(git -C "$repo_dir" branch --show-current 2>/dev/null)" ||
+    block "can't tell which branch is checked out for this forced push; name the branch explicitly"
+}
+
+# cwd_after_cd ARGS... — updates $cwd for a `cd`/`pushd`.
+cwd_after_cd() {
+  local tok
+  local -a dirs=()
+  for tok in "$@"; do
+    case "$tok" in
+    -L | -P | -e | -- | *[\<\>]*) ;;
+    *) dirs+=("$tok") ;;
+    esac
+  done
+  case ${#dirs[@]} in
+  0) cwd="$HOME" ;;
+  1) cwd="$(join_dir "$cwd" "${dirs[0]}")" ;;
+  *) cwd='?' ;; # a path with spaces, split apart once its quotes were removed
+  esac
+}
+
+# check_push ARGS... — the arguments of one `git push`, run in $repo_dir.
 check_push() {
-  local force=0 all=0 delete=0 tok dst positional=0 skip=0 named=0
+  local force=0 all=0 delete=0 prune=0 tok dst positional=0 skip=0 named=0
   local -a refspecs=()
   for tok in "$@"; do
     if [[ $skip -eq 1 ]]; then
@@ -119,6 +172,7 @@ check_push() {
     -f | --force | --force-with-lease*) force=1 ;;
     --all) all=1 ;;
     --mirror) all=1; force=1 ;; # mirror overwrites and deletes remote refs
+    --prune) prune=1 ;;
     -d | --delete) delete=1 ;;
     -o | --push-option | --repo | --receive-pack | --exec) skip=1 ;;
     --*) ;;
@@ -126,6 +180,9 @@ check_push() {
       [[ "$tok" == *f* ]] && force=1
       [[ "$tok" == *d* ]] && delete=1
       ;;
+    # Redirections are not refspecs; a bare operator also takes the next word.
+    '>' | '>>' | '<' | [0-9]'>' | [0-9]'>>') skip=1 ;;
+    *[\<\>]*) ;;
     *)
       positional=$((positional + 1))
       # First positional is the remote; the rest are refspecs.
@@ -139,9 +196,14 @@ check_push() {
       named=1
       dst="${tok##*:}"
       dst="${dst#+}"
-      [[ "$dst" == HEAD || "$dst" == @ ]] && dst="$(git branch --show-current 2>/dev/null || true)"
-      if [[ ( $force -eq 1 || "$tok" == +* ) && "$dst" == *[*?[]* ]]; then
-        block "forced push with a glob refspec can overwrite protected branches"
+      if [[ $force -eq 1 || "$tok" == +* ]]; then
+        [[ "$tok" == *\$* ]] && block "forced push to a variable refspec; write the literal branch name"
+        [[ "$dst" == *[*?[]* ]] && block "forced push with a glob refspec can overwrite protected branches"
+      fi
+      [[ $prune -eq 1 && "$dst" == *[*?[]* ]] && block "push --prune with a glob refspec can delete protected branches"
+      if [[ "$dst" == HEAD || "$dst" == @ ]] && [[ $force -eq 1 || $delete -eq 1 || "$tok" == [+:]* ]]; then
+        read_branch
+        dst="$branch"
       fi
       [[ "$tok" == +* ]] && is_protected "$dst" && block "force-push (+refspec) to a protected branch"
       [[ "$tok" == :* ]] && is_protected "$dst" && block "deleting a protected branch (:refspec)"
@@ -153,16 +215,18 @@ check_push() {
   [[ $force -eq 1 ]] || return 0
   [[ $all -eq 1 ]] && block "force-push with --all/--mirror includes protected branches"
   if [[ $named -eq 0 ]]; then
-    dst="$(git branch --show-current 2>/dev/null || true)"
-    is_protected "$dst" && block "force-push while a protected branch is checked out"
+    read_branch
+    is_protected "$branch" && block "force-push while a protected branch is checked out"
   fi
   return 0
 }
 
 # Quotes removed, ${VAR}/${VAR:?…}/${VAR:-…} → $VAR (so braces can delimit
-# groups), then one simple command per line.
-segments="$(printf '%s' "$scan" | tr -d "\"'" | perl -pe 's/\$\{(\w+)(?::?[-?=+][^}]*)?\}/\$$1/g; s/\|\||&&|[;|&(){}`]|\$\(/\n/g')"
+# groups), then one simple command per line. `$(` leaves its `$` behind so the
+# argument it fills still reads as a variable.
+segments="$(printf '%s' "$scan" | tr -d "\"'" | perl -pe 's/\$\{(\w+)(?::?[-?=+][^}]*)?\}/\$$1/g; s/\$\(/\$\n/g; s/\|\||&&|[;|&(){}`]/\n/g')"
 
+cwd=.
 while IFS= read -r seg; do
   # Not ${seg//[[:space:]]/}: quadratic in bash 3.2 on long segments.
   [[ "$seg" == *[![:space:]]* ]] || continue
@@ -171,6 +235,19 @@ while IFS= read -r seg; do
   toks=($seg)
   set +f
   n=${#toks[@]}
+  first=0
+  while [[ $first -lt $n ]]; do
+    case "${toks[$first]}" in
+    then | do | else | builtin | command | !) first=$((first + 1)) ;;
+    *) break ;;
+    esac
+  done
+  if [[ $first -lt $n ]]; then
+    case "${toks[$first]}" in
+    cd | pushd) cwd_after_cd "${toks[@]:$((first + 1))}" ;;
+    popd) cwd='?' ;;
+    esac
+  fi
   # bash 3.2 arrays are lists: indexing walks from the start, so iterate with
   # `for` and only index or slice once `git` turns up. $i is the index of the
   # token after $tok.
@@ -185,9 +262,22 @@ while IFS= read -r seg; do
     [[ "${word##*/}" == git ]] || continue
     # Skip git's own options (-C dir, -c k=v, --no-pager, ...) to find the subcommand.
     j=$i
+    repo_dir="$cwd"
     while [[ $j -lt $n ]]; do
       case "${toks[$j]}" in
-      -C | -c | --git-dir | --work-tree) j=$((j + 2)) ;;
+      -C)
+        repo_dir="$(join_dir "$repo_dir" "${toks[$((j + 1))]:-}")"
+        j=$((j + 2))
+        ;;
+      --git-dir | --work-tree)
+        repo_dir='?'
+        j=$((j + 2))
+        ;;
+      --git-dir=* | --work-tree=*)
+        repo_dir='?'
+        j=$((j + 1))
+        ;;
+      -c) j=$((j + 2)) ;;
       -*) j=$((j + 1)) ;;
       *) break ;;
       esac

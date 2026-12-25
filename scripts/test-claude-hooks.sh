@@ -113,6 +113,60 @@ record allow "$rc" "git push origin +HEAD on a feature branch"
 run_case "$HOOKS/pre-tool-use.sh" allow $'git commit -F - <<EOF\nnote: git push -f origin main \\\nEOF'
 run_case "$HOOKS/pre-tool-use.sh" block $'bash <<EOF\ngit push -f origin main\nEOF'
 
+# A forced push to a variable or a pruning glob can reach a protected branch,
+# comments are not commands, and search patterns are data.
+while read -r expect input; do
+  [[ -n "$expect" ]] || continue
+  run_case "$HOOKS/pre-tool-use.sh" "$expect" "$input"
+done <<'EOF'
+block git push -f origin "$BRANCH"
+block git push --force-with-lease origin "$BRANCH"
+block git push origin +${BRANCH}
+block git push -f origin HEAD:$BRANCH
+block git push -f origin $(echo main)
+block git push --prune origin 'refs/heads/*:refs/heads/*'
+block git push -f origin main # note
+block echo "#" && git push -f origin main
+block git "pu"sh -f origin main
+allow git push origin "$BRANCH"
+allow git push -f origin feature > "$LOG"
+allow ls # git push -f origin main
+allow grep "git push -f origin main" notes.txt
+allow rg "git push -f origin main"
+EOF
+run_case "$HOOKS/pre-tool-use.sh" block $'ls # don\'t\ngit push -f origin main\necho it\\\'s done'
+run_case "$HOOKS/pre-tool-use.sh" block $'ls # note \\\ngit push -f origin main'
+run_case "$HOOKS/pre-tool-use.sh" block $'git push \\\n-f origin main'
+run_case "$HOOKS/pre-tool-use.sh" block $'bash -c \'git push \\\n-f origin main\''
+
+# `cd` and `-C` decide which repository's branch a push acts on.
+# run_in DIR EXPECT COMMAND
+run_in() {
+  local rc=0 payload
+  payload="$(jq -n --arg v "$3" '{tool_input: {command: $v}}')"
+  (cd "$1" && printf '%s' "$payload" | "$HOOKS/pre-tool-use.sh" >/dev/null 2>&1) || rc=$?
+  record "$2" "$rc" "$3 (in ${1##*/})"
+}
+git init -q -b main "$tmp/on-main"
+run_in "$tmp/repo" block "git -C $tmp/on-main push -f"
+run_in "$tmp/repo" block "cd $tmp/on-main && git push -f"
+run_in "$tmp/repo" block "cd ../on-main && git push -f origin HEAD"
+run_in "$tmp/repo" block "git -C .. -C on-main push -f"
+run_in "$tmp/repo" block 'cd "$DIR" && git push -f'
+run_in "$tmp/repo" block "git -C $tmp/missing push -f"
+run_in "$tmp/on-main" block "git push -f > push.log"
+run_in "$tmp/on-main" allow "git -C $tmp/repo push -f"
+run_in "$tmp/on-main" allow "cd $tmp/repo && git push -f"
+run_in "$tmp/repo" allow 'cd "$DIR" && git push -f origin feature'
+
+# Large commands must finish well inside the hook's 5 s timeout.
+big="$(perl -e 'print "ls", q{ "some quoted words"} x 5500')"
+for input in "$big" "$big push"; do
+  start=$SECONDS
+  run_case "$HOOKS/pre-tool-use.sh" allow "$input" >/dev/null
+  record_decision fast "$( ((SECONDS - start < 4)) && echo fast || echo slow)" "100 KB command"
+done
+
 # --- post-tool-use-shell-lint.sh --------------------------------------------
 # lint_case WANT FILE — WANT is "report" (additionalContext emitted) or "silent".
 lint_case() {
