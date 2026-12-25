@@ -306,6 +306,20 @@ has yes "$(render "$json")" ' 36% ' "pct stays on the full window"
 json='{"context_window":{"total_input_tokens":150000,"context_window_size":200000,"used_percentage":null}}'
 record_decision 33 "$(bar_colour "$json")" "statusline: colour falls back to the full window"
 
+git init -q -b cached-branch "$tmp/a-very-long-directory-name"
+json="$(jq -n --arg d "$tmp/a-very-long-directory-name" '{
+  session_id: "narrow", workspace: {current_dir: $d, git_worktree: "wt"},
+  effort: {level: "xhigh"}, output_style: {name: "Explanatory"},
+  pr: {number: 12, review_state: "approved"}}')"
+for locale in en_US.UTF-8 C; do
+  line1="$(render "$json" COLUMNS=42 LC_ALL="$locale" | sed -n 1p)"
+  width="$(printf '%s' "$line1" | jq -Rr length)"
+  record_decision yes "$([[ $width -le 36 ]] && echo yes || echo "$width")" "statusline: line 1 fits ($locale)"
+  has yes "$line1" 'cached-branch #12' "narrow terminal keeps branch and PR ($locale)"
+  has no "$line1" 'xhigh' "narrow terminal drops effort ($locale)"
+done
+has yes "$(render "$json" COLUMNS=200)" 'xhigh [Explanatory] a-very-long-directory-name' "wide terminal keeps line 1"
+
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
 

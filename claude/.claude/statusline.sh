@@ -3,7 +3,8 @@
 # and prints two lines:
 #   Line 1: [Model] effort [style] cwd | ⑂worktree branch +staged ~modified ?untracked #PR state
 #   Line 2: <bar> pct% | tokens_used/window_size | $cost | +added/-removed | Mm Ss | cache | 5h% 7d%
-# On a narrow terminal, line 2 drops segments to keep the bar and rate limits.
+# On a narrow terminal, line 1 drops badges and shortens the directory, and
+# line 2 drops segments to keep the bar and rate limits.
 #
 # Needs bash 3.2+, jq and git 2.15+.
 #
@@ -188,13 +189,21 @@ DUR_SEC=$((DUR_MS / 1000))
 MINS=$((DUR_SEC / 60))
 SECS=$((DUR_SEC % 60))
 
+# truncate STRING MAX: at most MAX characters, ending in "…" when cut.
+truncate() {
+  if [ "${#1}" -le "$2" ]; then
+    printf '%s' "$1"
+    return
+  fi
+  # jq counts characters in any locale; bash counts bytes under LANG=C.
+  jq -rn --arg s "$1" --argjson max "$2" \
+    'if ($s | length) > $max then $s[0:$max - 1] + "…" else $s end' | tr -d '\r'
+}
+
 # --- Git segment for line 1 ------------------------------------------------
 GIT_SEG=""
 if [ -n "$BRANCH" ]; then
-  # jq counts characters in any locale; bash counts bytes under LANG=C.
-  if [ "${#BRANCH}" -gt 20 ]; then
-    BRANCH=$(jq -rn --arg b "$BRANCH" 'if ($b | length) > 20 then $b[0:19] + "…" else $b end' | tr -d '\r')
-  fi
+  BRANCH=$(truncate "$BRANCH" 20)
   GIT_SEG=" ${DIM}|${RESET}"
   # Worktree marker — present only for linked git worktrees.
   [ -n "$WORKTREE" ] && GIT_SEG="${GIT_SEG} ${DIM}⑂${RESET}"
@@ -202,19 +211,22 @@ if [ -n "$BRANCH" ]; then
   [ "$STAGED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${GREEN}+${STAGED}${RESET}"
   [ "$MODIFIED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${YELLOW}~${MODIFIED}${RESET}"
   [ "$UNTRACKED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${DIM}?${UNTRACKED}${RESET}"
-  # Open pull request, or GitLab merge request, for the branch.
-  if [ -n "${PR_NUM:-}" ]; then
-    PR_MARK="#"
-    [ "${PR_KIND:-}" = "mr" ] && PR_MARK="!"
-    case "${PR_STATE:-}" in
-      approved) PR_COLOR="$GREEN" PR_LABEL=" approved" ;;
-      changes_requested) PR_COLOR="$RED" PR_LABEL=" changes" ;;
-      pending) PR_COLOR="$YELLOW" PR_LABEL=" pending" ;;
-      draft) PR_COLOR="$DIM" PR_LABEL=" draft" ;;
-      *) PR_COLOR="$DIM" PR_LABEL="" ;;
-    esac
-    GIT_SEG="${GIT_SEG} ${PR_COLOR}${PR_MARK}${PR_NUM}${PR_LABEL}${RESET}"
-  fi
+fi
+
+# Open pull request, or GitLab merge request, for the branch.
+PR_SEG=""
+PR_LABEL=""
+if [ -n "$BRANCH" ] && [ -n "${PR_NUM:-}" ]; then
+  PR_MARK="#"
+  [ "${PR_KIND:-}" = "mr" ] && PR_MARK="!"
+  case "${PR_STATE:-}" in
+    approved) PR_COLOR="$GREEN" PR_LABEL=" approved" ;;
+    changes_requested) PR_COLOR="$RED" PR_LABEL=" changes" ;;
+    pending) PR_COLOR="$YELLOW" PR_LABEL=" pending" ;;
+    draft) PR_COLOR="$DIM" PR_LABEL=" draft" ;;
+    *) PR_COLOR="$DIM" PR_LABEL="" ;;
+  esac
+  PR_SEG=" ${PR_COLOR}${PR_MARK}${PR_NUM}"
 fi
 
 # --- Output style badge (hide when absent or "default") --------------------
@@ -226,6 +238,46 @@ fi
 # --- Reasoning effort badge (absent when model has no effort control) -------
 EFFORT_BADGE=""
 [ -n "$EFFORT" ] && EFFORT_BADGE=" ${DIM}${EFFORT}${RESET}"
+
+# --- Fit to the terminal ---------------------------------------------------
+# Claude Code sets COLUMNS. It asks for 4 spare columns plus twice the
+# statusLine "padding"; 6 covers a padding of 0 or 1.
+COLS=$(int_or 0 "${COLUMNS:-}")
+# fits LINE: true when LINE fits; leaves its visible length in WIDTH.
+fits() {
+  local plain="$1" code glyph
+  for code in "$CYAN" "$GREEN" "$YELLOW" "$RED" "$DIM" "$RESET"; do
+    plain="${plain//"$code"/}"
+  done
+  # One byte per glyph, so the count also holds under LANG=C.
+  for glyph in █ ░ ↻ ⑂ …; do
+    plain="${plain//"$glyph"/x}"
+  done
+  WIDTH=${#plain}
+  [ "$COLS" -eq 0 ] || [ "$WIDTH" -le $((COLS - 6)) ]
+}
+
+# --- Line 1 ----------------------------------------------------------------
+compose_line1() {
+  local pr=""
+  [ -z "$PR_SEG" ] || pr="${PR_SEG}${PR_LABEL}${RESET}"
+  LINE1="${CYAN}[${MODEL}]${RESET}${EFFORT_BADGE}${STYLE_BADGE} ${DIR}${GIT_SEG}${pr}"
+}
+compose_line1
+for drop in style label effort dir; do
+  fits "$LINE1" && break
+  case "$drop" in
+    style) STYLE_BADGE="" ;;
+    label) PR_LABEL="" ;;
+    effort) EFFORT_BADGE="" ;;
+    dir)
+      max=$((${#DIR} - (WIDTH - COLS + 6)))
+      [ "$max" -ge 5 ] || max=5
+      DIR=$(truncate "$DIR" "$max")
+      ;;
+  esac
+  compose_line1
+done
 
 # --- Line 2 segments -------------------------------------------------------
 TOK_SEG=" ${DIM}|${RESET} ${TOK_USED}/${TOK_MAX}"
@@ -290,28 +342,12 @@ rl_segment() {
 }
 RL_SEG=$(rl_segment 1)
 
-# --- Fit line 2 to the terminal --------------------------------------------
-# Claude Code sets COLUMNS. It asks for 4 spare columns plus twice the
-# statusLine "padding"; 6 covers a padding of 0 or 1.
-COLS=$(int_or 0 "${COLUMNS:-}")
 compose_line2() {
   LINE2="${BAR_COLOR}${BAR}${RESET} ${PCT_INT}%${TOK_SEG}${COST_SEG}${CHURN_SEG}${DUR_SEG}${CACHE_SEG}${RL_SEG}"
 }
-fits() {
-  local plain="$LINE2" code
-  [ "$COLS" -gt 0 ] || return 0
-  for code in "$GREEN" "$YELLOW" "$RED" "$DIM" "$RESET"; do
-    plain="${plain//"$code"/}"
-  done
-  # One byte per glyph, so the count also holds under LANG=C.
-  plain="${plain//█/x}"
-  plain="${plain//░/x}"
-  plain="${plain//↻/x}"
-  [ "${#plain}" -le $((COLS - 6)) ]
-}
 compose_line2
 for drop in resets duration churn cache tokens cost; do
-  fits && break
+  fits "$LINE2" && break
   case "$drop" in
     resets) RL_SEG=$(rl_segment 0) ;;
     duration) DUR_SEG="" ;;
@@ -324,5 +360,5 @@ for drop in resets duration churn cache tokens cost; do
 done
 
 # --- Output ---------------------------------------------------------------
-printf '%s[%s]%s%s%s %s%s\n' "$CYAN" "$MODEL" "$RESET" "$EFFORT_BADGE" "$STYLE_BADGE" "$DIR" "$GIT_SEG"
+printf '%s\n' "$LINE1"
 printf '%s\n' "$LINE2"
