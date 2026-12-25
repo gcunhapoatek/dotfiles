@@ -225,9 +225,11 @@
         "code.claude.com",
         "docs.anthropic.com"
       ],
-      "allowUnixSockets": ["~/.gnupg/S.gpg-agent", "~/.gnupg/S.keyboxd"]
+      "allowUnixSockets": ["~/.gnupg/S.gpg-agent", "~/.gnupg/S.keyboxd"],
+      "allowLocalBinding": true
     },
     "filesystem": {
+      "allowWrite": ["~/.npm/_cacache", "~/.local/share/pnpm/store"],
       "denyWrite": [
         "~/Developer/dotfiles/claude/.claude/hooks",
         "~/Developer/dotfiles/claude/.claude/statusline.sh"
