@@ -147,5 +147,68 @@ out="$(printf '{"workspace":{"current_dir":"%s"},"session_id":"t"}' "$DOTFILES_D
 [[ "$out" == *"unbound variable"* ]] && rc=1
 record allow "$rc" "statusline.sh with an unwritable TMPDIR"
 
+STATUSLINE="$DOTFILES_DIR/claude/.claude/statusline.sh"
+mkdir -p "$tmp/sl" "$tmp/plain" "$tmp/gnubin"
+git init -q -b cached-branch "$tmp/branched"
+
+# render JSON [VAR=value...] — run the statusline and strip the colours.
+render() {
+  local json="$1"
+  shift
+  printf '%s' "$json" | env -u COLUMNS TMPDIR="$tmp/sl" "$@" bash "$STATUSLINE" 2>&1 |
+    sed $'s/\033\\[[0-9;]*m//g'
+}
+# has WANT TEXT NEEDLE LABEL — WANT is yes or no.
+has() {
+  local got=no
+  [[ "$2" == *"$3"* ]] && got=yes
+  record_decision "$1" "$got" "statusline: $4"
+}
+
+# GNU `stat -f` prints file system details to stdout, then fails.
+cat >"$tmp/gnubin/stat" <<'EOF'
+#!/bin/sh
+if [ "$1" = -f ]; then echo '  File: "x"'; exit 1; fi
+date +%s
+EOF
+chmod +x "$tmp/gnubin/stat"
+json="$(jq -n --arg d "$tmp/branched" '{session_id: "gnu", workspace: {current_dir: $d}}')"
+render "$json" PATH="$tmp/gnubin:$PATH" >/dev/null
+has yes "$(render "$json" PATH="$tmp/gnubin:$PATH")" cached-branch "cached run with GNU stat"
+
+json="$(jq -n --arg d "$tmp/plain" '{session_id: "gnu", workspace: {current_dir: $d}}')"
+has no "$(render "$json")" cached-branch "cache not reused for another cwd"
+
+out="$(render '{"cost":{"total_cost_usd":1.2345}}' LC_ALL=de_DE.UTF-8)"
+has yes "$out" '$1.23' "cost under a comma-decimal locale"
+
+out="$(render '{"effort":{"level":"xhigh"},"output_style":{"name":"Explanatory"}}')"
+has yes "$out" 'xhigh [Explanatory]' "badges are separated"
+
+has yes "$(render '{"workspace":{"current_dir":"C:\\Users\\me\\proj"}}')" '] proj' "Windows path"
+has yes "$(render '{"workspace":{"current_dir":"/"}}')" '] /' "root directory"
+
+now="$(date +%s)"
+json="$(jq -n --arg d "$tmp/branched" --argjson now "$now" '{
+  session_id: "full", workspace: {current_dir: $d},
+  context_window: {total_input_tokens: 150000, context_window_size: 1000000},
+  cost: {total_cost_usd: 12.5, total_duration_ms: 3600000, total_lines_added: 500, total_lines_removed: 20},
+  rate_limits: {five_hour: {used_percentage: 23.5, resets_at: ($now + 7990)},
+                seven_day: {used_percentage: 41.2, resets_at: ($now + 273600)}},
+  prompt_cache: {caching_observed: true, warm: true, expires_at: ($now + 750)},
+  pr: {number: 12, review_state: "approved"}}')"
+out="$(render "$json")"
+has yes "$out" '#12 approved' "pull request badge"
+has yes "$out" 'cache 12m' "warm prompt cache"
+has yes "$out" '5h:23% ↻2h1' "rate limit reset time"
+for locale in en_US.UTF-8 C; do
+  line2="$(render "$json" COLUMNS=60 LC_ALL="$locale" | sed -n 2p)"
+  has yes "$line2" '7d:41%' "narrow terminal keeps rate limits ($locale)"
+  has no "$line2" '+500' "narrow terminal drops churn ($locale)"
+done
+
+mkdir -p "$tmp/nojq"
+has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
+
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [[ $fail -eq 0 ]]
