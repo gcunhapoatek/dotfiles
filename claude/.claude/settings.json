@@ -14,7 +14,8 @@
     "GIT_CONFIG_VALUE_0": "false",
     "SF_DISABLE_LOG_FILE": "true",
     "SF_DISABLE_TELEMETRY": "true",
-    "SF_AUTOUPDATE_DISABLE": "true"
+    "SF_AUTOUPDATE_DISABLE": "true",
+    "pnpm_config_store_dir": "~/.local/share/pnpm/store"
   },
   "permissions": {
     "disableBypassPermissionsMode": "disable",
@@ -229,7 +230,11 @@
       "allowLocalBinding": true
     },
     "filesystem": {
-      "allowWrite": ["~/.npm/_cacache", "~/.local/share/pnpm/store"],
+      "allowWrite": [
+        "~/.npm/_cacache",
+        "~/.local/share/pnpm/store",
+        "/private/tmp/pnpm-store-operation-locks-501"
+      ],
       "denyWrite": [
         "~/Developer/dotfiles/claude/.claude/hooks",
         "~/Developer/dotfiles/claude/.claude/statusline.sh"
