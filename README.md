@@ -174,11 +174,11 @@ installed.
 > Edit the files under `claude/.claude/` in this repo, not the live `~/.claude/`
 > copies.
 
-`permissions.deny` blocks Write/Edit on `~/.claude/settings.json`,
-`~/.claude/hooks/` and `~/.claude/statusline.sh`. Editing the repo copies of those
-files prompts first, and the sandbox blocks shell writes to the hooks (so does any
-git command that would change them); these rules assume the repo is cloned at
-`~/Developer/dotfiles`. After changing which files `settings.json` references,
+Editing `~/.claude/settings.json` prompts first, while `permissions.deny` blocks
+Write/Edit on `~/.claude/hooks/` and `~/.claude/statusline.sh`. Editing the repo
+copies of all three prompts first, and the sandbox blocks shell writes to the
+hooks and `statusline.sh` (so does any git command that would change them); these
+rules assume the repo is cloned at `~/Developer/dotfiles`. After changing which files `settings.json` references,
 re-run `make stow PKG=claude` so the symlinks match.
 
 ## Per-machine overrides (`*.local`)
