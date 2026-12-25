@@ -320,6 +320,18 @@ for locale in en_US.UTF-8 C; do
 done
 has yes "$(render "$json" COLUMNS=200)" 'xhigh [Explanatory] a-very-long-directory-name' "wide terminal keeps line 1"
 
+for locale in en_US.UTF-8 C; do
+  has yes "$(render '{"cost":{"total_duration_ms":725000}}' LC_ALL="$locale")" '12m 5s' "duration under an hour ($locale)"
+  has yes "$(render '{"cost":{"total_duration_ms":90061000}}' LC_ALL="$locale")" '25h1m' "duration from an hour up ($locale)"
+  has yes "$(render '{"fast_mode":true,"effort":{"level":"high"}}' LC_ALL="$locale")" 'high fast' "fast mode badge ($locale)"
+  out="$(render '{"prompt_cache":{"caching_observed":true,"warm":false,"recache_tokens_if_cold":45000}}' LC_ALL="$locale")"
+  has yes "$out" 'cache cold 45K' "cold cache size ($locale)"
+done
+has no "$(render '{"fast_mode":false}')" 'fast' "no badge without fast mode"
+out="$(render '{"prompt_cache":{"caching_observed":true,"warm":false}}')"
+has yes "$out" 'cache cold' "cold cache of unknown size"
+has no "$out" 'cache cold 0' "unknown cache size is not zero"
+
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
 

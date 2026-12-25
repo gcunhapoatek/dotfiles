@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Global statusLine command. Reads Claude Code's JSON session data on stdin
 # and prints two lines:
-#   Line 1: [Model] effort [style] cwd | ⑂worktree branch +staged ~modified ?untracked #PR state
-#   Line 2: <bar> pct% | tokens_used/window_size | $cost | +added/-removed | Mm Ss | cache | 5h% 7d%
+#   Line 1: [Model] effort fast [style] cwd | ⑂worktree branch +staged ~modified ?untracked #PR state
+#   Line 2: <bar> pct% | tokens_used/window_size | $cost | +added/-removed | Mm Ss or HhMm | cache | 5h% 7d%
 # On a narrow terminal, line 1 drops badges and shortens the directory, and
 # line 2 drops segments to keep the bar and rate limits.
 #
@@ -32,7 +32,7 @@ input="$(cat)"
 # --- jq extraction (single call, US-separated to keep empty fields stable) --
 # Control characters are flattened so a value cannot cut the record short, shift
 # fields or send escapes to the terminal. Windows jq writes CRLF, hence the tr.
-IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL RL5_AT RL7_AT CACHE_SEEN CACHE_WARM CACHE_EXPIRES PR_NUM PR_STATE PR_KIND COMPACT_PCT < <(
+IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL RL5_AT RL7_AT CACHE_SEEN CACHE_WARM CACHE_EXPIRES PR_NUM PR_STATE PR_KIND COMPACT_PCT FAST_MODE RECACHE_TOK < <(
   printf '%s' "$input" | jq -r '
     def int: if type == "number" then floor else . end;
     [
@@ -58,7 +58,9 @@ IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE R
       .pr.number // "",
       .pr.review_state // "",
       .pr.kind // "",
-      (.context_window.used_percentage // "" | int)
+      (.context_window.used_percentage // "" | int),
+      (.fast_mode == true),
+      (.prompt_cache.recache_tokens_if_cold // 0 | int)
     ] | map(tostring | gsub("[[:cntrl:]]"; " ")) | join("\u001f")' 2>/dev/null | tr -d '\r'
 )
 
@@ -74,6 +76,7 @@ RL7=$(int_or -1 "${RL7:-}")
 RL5_AT=$(int_or 0 "${RL5_AT:-}")
 RL7_AT=$(int_or 0 "${RL7_AT:-}")
 CACHE_EXPIRES=$(int_or 0 "${CACHE_EXPIRES:-}")
+RECACHE_TOK=$(int_or 0 "${RECACHE_TOK:-}")
 : "${COST_USD:=0}" "${MODEL:=claude}" "${CWD:=}"
 # session_id becomes part of a path: accept only the characters ids are made of.
 [[ "${SESSION_ID:-}" =~ ^[A-Za-z0-9_-]+$ ]] || SESSION_ID=no-session
@@ -239,6 +242,10 @@ fi
 EFFORT_BADGE=""
 [ -n "$EFFORT" ] && EFFORT_BADGE=" ${DIM}${EFFORT}${RESET}"
 
+# --- Fast mode badge -------------------------------------------------------
+FAST_BADGE=""
+[ "${FAST_MODE:-}" = "true" ] && FAST_BADGE=" ${YELLOW}fast${RESET}"
+
 # --- Fit to the terminal ---------------------------------------------------
 # Claude Code sets COLUMNS. It asks for 4 spare columns plus twice the
 # statusLine "padding"; 6 covers a padding of 0 or 1.
@@ -261,7 +268,7 @@ fits() {
 compose_line1() {
   local pr=""
   [ -z "$PR_SEG" ] || pr="${PR_SEG}${PR_LABEL}${RESET}"
-  LINE1="${CYAN}[${MODEL}]${RESET}${EFFORT_BADGE}${STYLE_BADGE} ${DIR}${GIT_SEG}${pr}"
+  LINE1="${CYAN}[${MODEL}]${RESET}${EFFORT_BADGE}${FAST_BADGE}${STYLE_BADGE} ${DIR}${GIT_SEG}${pr}"
 }
 compose_line1
 for drop in style label effort dir; do
@@ -269,7 +276,10 @@ for drop in style label effort dir; do
   case "$drop" in
     style) STYLE_BADGE="" ;;
     label) PR_LABEL="" ;;
-    effort) EFFORT_BADGE="" ;;
+    effort)
+      EFFORT_BADGE=""
+      FAST_BADGE=""
+      ;;
     dir)
       max=$((${#DIR} - (WIDTH - COLS + 6)))
       [ "$max" -ge 5 ] || max=5
@@ -282,7 +292,12 @@ done
 # --- Line 2 segments -------------------------------------------------------
 TOK_SEG=" ${DIM}|${RESET} ${TOK_USED}/${TOK_MAX}"
 COST_SEG=" ${DIM}|${RESET} ${COST_FMT}"
-DUR_SEG=" ${DIM}|${RESET} ${MINS}m ${SECS}s"
+if [ "$MINS" -ge 60 ]; then
+  DUR_FMT="$((MINS / 60))h$((MINS % 60))m"
+else
+  DUR_FMT="${MINS}m ${SECS}s"
+fi
+DUR_SEG=" ${DIM}|${RESET} ${DUR_FMT}"
 
 # Hidden when nothing was added or removed.
 CHURN_SEG=""
@@ -312,7 +327,9 @@ if [ "${CACHE_SEEN:-}" = "true" ]; then
   if [ "${CACHE_WARM:-}" = "true" ] && [ -n "$cache_left" ]; then
     CACHE_SEG=" ${DIM}|${RESET} ${GREEN}cache ${cache_left}${RESET}"
   else
-    CACHE_SEG=" ${DIM}|${RESET} ${YELLOW}cache cold${RESET}"
+    recache=""
+    [ "$RECACHE_TOK" -gt 0 ] && recache=" $(human "$RECACHE_TOK")"
+    CACHE_SEG=" ${DIM}|${RESET} ${YELLOW}cache cold${recache}${RESET}"
   fi
 fi
 
