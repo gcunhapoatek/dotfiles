@@ -414,7 +414,8 @@ _diskclean_targets() {
 _diskclean_clean() {
   local -a reply
   case $1 in
-    brew)    brew cleanup -s --prune=all ;;
+    # cleanup also autoremoves, which would uninstall formulae nobody picked.
+    brew)    HOMEBREW_NO_AUTOREMOVE=1 brew cleanup -s --prune=all ;;
     npm)     command npm cache clean --force ;;
     pnpm)    pnpm store prune ;;
     uv)      uv cache clean ;;
@@ -426,7 +427,8 @@ _diskclean_clean() {
     trash)   osascript -e 'tell application "Finder" to empty trash' ;;
     *)
       _diskclean_targets "$1"
-      (( ! $#reply )) || command rm -rf -- $reply
+      # xargs: one rm with thousands of paths exceeds the argument limit.
+      (( ! $#reply )) || print -rN -- $reply | xargs -0 rm -rf --
       ;;
   esac
 }
@@ -449,6 +451,7 @@ diskclean() {
     return 2
   fi
 
+  local trash_warning='Cannot be recovered. Also empties the Trash of iCloud Drive and other disks, not counted in the size.'
   # <category> <tier> <name> <what cleaning it costs you>
   local -a categories=(
     brew       safe      'Homebrew'            'Old versions and downloads. Fetched again when needed.'
@@ -466,7 +469,7 @@ diskclean() {
     firefox    optional  'Firefox cache'       'Quit Firefox first. Pages load slower once.'
     spotify    optional  'Spotify cache'       'Quit Spotify first. Music streams again.'
     docker     permanent 'Docker leftovers'    'Stopped containers, unused networks, dangling images, build cache.'
-    trash      permanent 'Trash'               'Deleted files cannot be recovered.'
+    trash      permanent 'Trash'               "$trash_warning"
   )
   local -A tier_color=(safe 32 optional 33 permanent 31)
   local bold=$'\e[1m' dim=$'\e[2m' off=$'\e[0m'
@@ -474,7 +477,7 @@ diskclean() {
   local tmp
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/diskclean.XXXXXX") || return
   {
-    local key tier name note kib total_kib item
+    local key tier name note kib total_kib item folder
     local -a reply items usage found
     local -A names tiers sizes
 
@@ -482,7 +485,7 @@ diskclean() {
       [[ -t 2 ]] && print -nu2 -- $'\r\e[K'"Measuring $name..."
       reply=() usage=() total_kib=0
       if [[ $key == docker ]]; then
-        (( $+commands[docker] )) || continue
+        (( $+commands[docker] )) && docker info &>/dev/null || continue
       else
         _diskclean_targets $key
         reply=(${^reply}(N))
@@ -493,7 +496,8 @@ diskclean() {
         # macOS privacy protection blocks listing the Trash without Full Disk Access.
         if [[ $key != trash ]] || command ls -A ~/.Trash &>/dev/null; then
           (( $#items )) || continue
-          usage=(${(f)"$(command du -sk -- $items 2>/dev/null | sort -rn)"})
+          # xargs for the same argument limit as in _diskclean_clean.
+          usage=(${(f)"$(print -rN -- $items | xargs -0 du -sk -- 2>/dev/null | sort -rn)"})
           for item in $usage; do (( total_kib += ${item%%$'\t'*} )); done
           (( total_kib )) || continue
         fi
@@ -509,7 +513,10 @@ diskclean() {
           for item in ${usage[1,10]}; do
             printf '%7s  %s\n' "$(_diskclean_human ${item%%$'\t'*})" "${${item#*$'\t'}:t}"
           done
-          print -r -- $'\n'"$dim${(D)reply[1]:h}$off"
+          # Old logs come from many folders, so name their common root.
+          folder=${(D)items[1]:h}
+          [[ $key == logs ]] && folder='~/Library/Logs'
+          print -r -- $'\n'"$dim$folder$off"
         elif [[ $key == trash ]]; then
           print -r -- $'\n'"Size hidden: the terminal lacks Full Disk Access."
         fi
@@ -541,7 +548,9 @@ diskclean() {
     done
 
     if [[ $1 == -n ]]; then
-      print -rl -- ${rows##*$'\t'}
+      local -a lines=(${rows##*$'\t'})
+      [[ -t 1 ]] || lines=(${lines//$'\e['<->m/})
+      print -rl -- $lines
       return 0
     fi
 
@@ -581,18 +590,28 @@ diskclean() {
         --bind="start:${marks}pos(1)+transform-footer:$total" \
         --bind="multi:transform-footer:$total" \
         --bind='space:toggle,tab:toggle,j:down,k:up,q:abort' \
+        --bind='double-click:ignore' \
         --bind="n:deselect-all,s:deselect-all+${marks}pos(1)" \
         --bind='enter:transform:[ "$FZF_SELECT_COUNT" -gt 0 ] && echo accept || echo bell') || return
 
     print -r -- $'\n'"${bold}Ready to delete$off"
     total_kib=0
+    local label=total
     for key in ${(f)picked}; do
       size='?'
-      (( sizes[$key] )) && size=$(_diskclean_human $sizes[$key])
+      if (( sizes[$key] )); then
+        size=$(_diskclean_human $sizes[$key])
+      else
+        label='total, plus unknown sizes'
+      fi
       (( total_kib += sizes[$key] ))
       print -r -- "  ${(l:6:)size}  ${(r:21:)names[$key]}"$'\e['"$tier_color[$tiers[$key]]m$tiers[$key]$off"
+      # Repeated here because a small window hides the preview.
+      [[ $key == trash ]] && print -r -- "          $trash_warning"
     done
-    print -r -- "  ${(l:6:)$(_diskclean_human $total_kib)}  total"
+    size='?'
+    (( total_kib )) && size=$(_diskclean_human $total_kib)
+    print -r -- "  ${(l:6:)size}  $label"
     if ! read -q "?Delete these permanently? [y/N] "; then
       print -r -- $'\n'"Nothing was deleted."
       return 1
