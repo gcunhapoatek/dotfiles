@@ -391,6 +391,12 @@ rm -f "$tmp/sl/claude-statusline-git-planted"
 command cp "$tmp/planted" "$tmp/sl/claude-statusline-git-planted"
 has yes "$(render "$json")" planted-branch "own cache reused"
 
+git init -q -b cached-branch "$tmp/untracked"
+mkdir "$tmp/untracked/dir"
+touch "$tmp/untracked/dir/a" "$tmp/untracked/dir/b" "$tmp/untracked/dir/c"
+json="$(jq -n --arg d "$tmp/untracked" '{session_id: "untracked", workspace: {current_dir: $d}}')"
+has yes "$(render "$json")" 'cached-branch ?1' "an untracked directory counts once"
+
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
 

@@ -137,7 +137,7 @@ branch_only() {
 # "? path" untracked; detached HEAD falls back to the short commit id.
 full_status() {
   GIT_NO_LAZY_FETCH=1 git -C "$1" -c core.fsmonitor=false --no-optional-locks status \
-    --porcelain=v2 --branch --untracked-files=all --ignore-submodules=dirty 2>/dev/null |
+    --porcelain=v2 --branch --untracked-files=normal --ignore-submodules=dirty 2>/dev/null |
     awk '
       $1 == "#" && $2 == "branch.oid"  { oid = substr($3, 1, 7) }
       $1 == "#" && $2 == "branch.head" { head = $3 }
