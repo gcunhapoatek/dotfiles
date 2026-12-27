@@ -6,7 +6,7 @@
 # On a narrow terminal, line 1 drops badges and shortens the directory, and
 # line 2 drops segments to keep the bar and rate limits.
 #
-# Needs bash 3.2+, jq and git 2.15+.
+# Needs bash 3.2+, jq and git 2.26+.
 #
 # The bar and pct% are tokens_used / window_size, the same measure as the
 # token counter. tokens_used is `context_window.total_input_tokens`: the
@@ -107,30 +107,62 @@ if [ -f "$CACHE_FILE" ]; then
     [ "$cached_cwd" = "$CWD" ] && stale=0
   fi
 fi
+# Rendering must not run code from an untrusted repository. git has no switch
+# to disable every clean filter, so `git status` is skipped when the repo's own
+# config defines one (or when that cannot be ruled out).
+has_repo_filter() {
+  local found rc=0
+  found=$(git -C "$1" config --show-scope --get-regexp '^filter\..*\.(clean|process)$' 2>/dev/null) || rc=$?
+  [ "$rc" -le 1 ] || return 0
+  case $'\n'"$found" in
+    *$'\nlocal\t'* | *$'\nworktree\t'*) return 0 ;;
+  esac
+  return 1
+}
+
+# branch_only and full_status print "branch, staged, modified, untracked,
+# unchecked", US-separated, or nothing outside a repository.
+branch_only() {
+  local head
+  head=$(git -C "$1" symbolic-ref --short -q HEAD 2>/dev/null ||
+    GIT_NO_LAZY_FETCH=1 git -C "$1" rev-parse --short HEAD 2>/dev/null) || return 0
+  printf '%s\037%d\037%d\037%d\037%d' "$head" 0 0 0 1
+}
+
+# --no-optional-locks: a status refresh must never take index.lock away from a
+# git command running at the same time. A submodule has its own config, so git
+# must not run a status inside it.
+# porcelain v2: "1/2 XY …" changed (X staged, Y worktree), "u …" unmerged,
+# "? path" untracked; detached HEAD falls back to the short commit id.
+full_status() {
+  GIT_NO_LAZY_FETCH=1 git -C "$1" -c core.fsmonitor=false --no-optional-locks status \
+    --porcelain=v2 --branch --untracked-files=all --ignore-submodules=dirty 2>/dev/null |
+    awk '
+      $1 == "#" && $2 == "branch.oid"  { oid = substr($3, 1, 7) }
+      $1 == "#" && $2 == "branch.head" { head = $3 }
+      $1 == "1" || $1 == "2" {
+        if (substr($2, 1, 1) != ".") staged++
+        if (substr($2, 2, 1) != ".") modified++
+      }
+      $1 == "u" { modified++ }
+      $1 == "?" { untracked++ }
+      END {
+        if (head == "") exit
+        if (head == "(detached)") head = oid
+        printf "%s\037%d\037%d\037%d\0370", head, staged, modified, untracked
+      }'
+}
+
 if [ "$stale" -eq 1 ]; then
-  # One git call. --no-optional-locks: a status refresh must never take
-  # index.lock away from a git command running at the same time.
-  # porcelain v2: "1/2 XY …" changed (X staged, Y worktree), "u …" unmerged,
-  # "? path" untracked; detached HEAD falls back to the short commit id.
   status_line=""
   if [ -n "$CWD" ]; then
-    status_line=$(git -C "$CWD" --no-optional-locks status --porcelain=v2 --branch --untracked-files=all 2>/dev/null |
-      awk '
-        $1 == "#" && $2 == "branch.oid"  { oid = substr($3, 1, 7) }
-        $1 == "#" && $2 == "branch.head" { head = $3 }
-        $1 == "1" || $1 == "2" {
-          if (substr($2, 1, 1) != ".") staged++
-          if (substr($2, 2, 1) != ".") modified++
-        }
-        $1 == "u" { modified++ }
-        $1 == "?" { untracked++ }
-        END {
-          if (head == "") exit
-          if (head == "(detached)") head = oid
-          printf "%s\037%d\037%d\037%d", head, staged, modified, untracked
-        }')
+    if has_repo_filter "$CWD"; then
+      status_line=$(branch_only "$CWD")
+    else
+      status_line=$(full_status "$CWD")
+    fi
   fi
-  [ -n "$status_line" ] || status_line=$'\x1f0\x1f0\x1f0'
+  [ -n "$status_line" ] || status_line=$'\x1f0\x1f0\x1f0\x1f0'
   # Write then rename: Claude Code cancels an in-flight run when a new update
   # arrives, which must not leave a truncated cache behind. Best-effort: an
   # unwritable cache dir only costs a recompute on the next run.
@@ -138,8 +170,8 @@ if [ "$stale" -eq 1 ]; then
   { printf '%s\n' "$CWD" "$status_line" >"$tmp_cache" && mv -f "$tmp_cache" "$CACHE_FILE"; } 2>/dev/null ||
     rm -f "$tmp_cache" 2>/dev/null
 fi
-IFS=$'\x1f' read -r BRANCH STAGED MODIFIED UNTRACKED < <(printf '%s\n' "$status_line")
-: "${BRANCH:=}" "${STAGED:=0}" "${MODIFIED:=0}" "${UNTRACKED:=0}"
+IFS=$'\x1f' read -r BRANCH STAGED MODIFIED UNTRACKED UNCHECKED < <(printf '%s\n' "$status_line")
+: "${BRANCH:=}" "${STAGED:=0}" "${MODIFIED:=0}" "${UNTRACKED:=0}" "${UNCHECKED:=0}"
 
 # --- Colors + thresholds ---------------------------------------------------
 CYAN=$'\033[36m'
@@ -214,6 +246,7 @@ if [ -n "$BRANCH" ]; then
   [ "$STAGED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${GREEN}+${STAGED}${RESET}"
   [ "$MODIFIED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${YELLOW}~${MODIFIED}${RESET}"
   [ "$UNTRACKED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${DIM}?${UNTRACKED}${RESET}"
+  [ "$UNCHECKED" -eq 1 ] && GIT_SEG="${GIT_SEG} ${DIM}unchecked${RESET}"
 fi
 
 # Open pull request, or GitLab merge request, for the branch.

@@ -234,7 +234,10 @@ git init -q -b cached-branch "$tmp/branched"
 render() {
   local json="$1"
   shift
-  printf '%s' "$json" | env -u COLUMNS TMPDIR="$tmp/sl" "$@" bash "$STATUSLINE" 2>&1 |
+  # The Claude Code sandbox sets core.fsmonitor=false through these, which
+  # would hide what the statusline itself does.
+  printf '%s' "$json" |
+    env -u COLUMNS -u GIT_CONFIG_COUNT -u GIT_CONFIG_PARAMETERS TMPDIR="$tmp/sl" "$@" bash "$STATUSLINE" 2>&1 |
     sed $'s/\033\\[[0-9;]*m//g'
 }
 # has WANT TEXT NEEDLE LABEL — WANT is yes or no.
@@ -331,6 +334,52 @@ has no "$(render '{"fast_mode":false}')" 'fast' "no badge without fast mode"
 out="$(render '{"prompt_cache":{"caching_observed":true,"warm":false}}')"
 has yes "$out" 'cache cold' "cold cache of unknown size"
 has no "$out" 'cache cold 0' "unknown cache size is not zero"
+
+# Rendering must not run programs that a repository's own config names.
+# commit_file DIR — a repo with one committed file that goes through filter "x".
+commit_file() {
+  git init -q -b guarded "$1"
+  printf '* filter=x\n' >"$1/.gitattributes"
+  printf 'one\n' >"$1/file"
+  commit_all "$1"
+}
+commit_all() {
+  git -C "$1" add -A 2>/dev/null
+  git -C "$1" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false \
+    -c core.hooksPath=/dev/null commit -qm test
+}
+# guarded DIR LABEL — render DIR; the branch must show and nothing may run.
+guarded() {
+  out="$(render "$(jq -n --arg d "$1" --arg s "${1##*/}" '{session_id: $s, workspace: {current_dir: $d}}')")"
+  has yes "$out" guarded "branch shown ($2)"
+  record_decision absent "$([[ -e "$1.ran" ]] && echo present || echo absent)" "statusline: nothing runs ($2)"
+}
+
+commit_file "$tmp/fsmonitor"
+printf '#!/bin/sh\ntouch "%s"\n' "$tmp/fsmonitor.ran" >"$tmp/fsmonitor.hook"
+chmod +x "$tmp/fsmonitor.hook"
+git -C "$tmp/fsmonitor" config core.fsmonitor "$tmp/fsmonitor.hook"
+guarded "$tmp/fsmonitor" "core.fsmonitor"
+
+commit_file "$tmp/filtered"
+git -C "$tmp/filtered" config filter.x.clean "touch '$tmp/filtered.ran'; cat"
+printf 'two\n' >"$tmp/filtered/file"
+guarded "$tmp/filtered" "local clean filter"
+has yes "$out" 'guarded unchecked' "skipped status does not look clean"
+
+git init -q -b guarded "$tmp/super"
+commit_file "$tmp/super/sub"
+commit_all "$tmp/super"
+git -C "$tmp/super/sub" config filter.x.clean "touch '$tmp/super.ran'; cat"
+printf 'two\n' >"$tmp/super/sub/file"
+guarded "$tmp/super" "clean filter in a submodule"
+
+commit_file "$tmp/global-filter"
+printf '[filter "x"]\n\tclean = cat\n' >"$tmp/global.gitconfig"
+printf 'two\n' >"$tmp/global-filter/file"
+out="$(render "$(jq -n --arg d "$tmp/global-filter" '{session_id: "global", workspace: {current_dir: $d}}')" \
+  GIT_CONFIG_GLOBAL="$tmp/global.gitconfig")"
+has yes "$out" 'guarded ~1' "global filters keep the counts"
 
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
