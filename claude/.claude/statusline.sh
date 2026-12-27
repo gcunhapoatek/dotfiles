@@ -98,7 +98,8 @@ CACHE_TTL=5
 stale=1
 cached_cwd=""
 status_line=""
-if [ -f "$CACHE_FILE" ]; then
+# The /tmp fallback is shared: trust only a real file of our own.
+if [ -f "$CACHE_FILE" ] && [ -O "$CACHE_FILE" ] && [ ! -L "$CACHE_FILE" ]; then
   # GNU form first: GNU `stat -f` means "file system" and prints to stdout
   # before failing, while BSD `stat -c` fails without output.
   mtime=$(stat -c %Y "$CACHE_FILE" 2>/dev/null || stat -f %m "$CACHE_FILE" 2>/dev/null || echo 0)
@@ -166,9 +167,11 @@ if [ "$stale" -eq 1 ]; then
   # Write then rename: Claude Code cancels an in-flight run when a new update
   # arrives, which must not leave a truncated cache behind. Best-effort: an
   # unwritable cache dir only costs a recompute on the next run.
-  tmp_cache="${CACHE_FILE}.$$"
-  { printf '%s\n' "$CWD" "$status_line" >"$tmp_cache" && mv -f "$tmp_cache" "$CACHE_FILE"; } 2>/dev/null ||
-    rm -f "$tmp_cache" 2>/dev/null
+  # mktemp, so nobody can plant a symlink at the name before we write to it.
+  if tmp_cache=$(mktemp "${CACHE_FILE}.XXXXXX" 2>/dev/null); then
+    { printf '%s\n' "$CWD" "$status_line" >"$tmp_cache" && mv -f "$tmp_cache" "$CACHE_FILE"; } 2>/dev/null ||
+      rm -f "$tmp_cache" 2>/dev/null
+  fi
 fi
 IFS=$'\x1f' read -r BRANCH STAGED MODIFIED UNTRACKED UNCHECKED < <(printf '%s\n' "$status_line")
 : "${BRANCH:=}" "${STAGED:=0}" "${MODIFIED:=0}" "${UNTRACKED:=0}" "${UNCHECKED:=0}"

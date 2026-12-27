@@ -381,6 +381,16 @@ out="$(render "$(jq -n --arg d "$tmp/global-filter" '{session_id: "global", work
   GIT_CONFIG_GLOBAL="$tmp/global.gitconfig")"
 has yes "$out" 'guarded ~1' "global filters keep the counts"
 
+# A cache file is trusted only when it is a real file of ours. The other-owner
+# case needs a second user, so it has no test.
+json="$(jq -n --arg d "$tmp/plain" '{session_id: "planted", workspace: {current_dir: $d}}')"
+printf '%s\n%s\037%d\037%d\037%d\037%d\n' "$tmp/plain" planted-branch 0 0 0 0 >"$tmp/planted"
+ln -s "$tmp/planted" "$tmp/sl/claude-statusline-git-planted"
+has no "$(render "$json")" planted-branch "symlinked cache ignored"
+rm -f "$tmp/sl/claude-statusline-git-planted"
+command cp "$tmp/planted" "$tmp/sl/claude-statusline-git-planted"
+has yes "$(render "$json")" planted-branch "own cache reused"
+
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
 
