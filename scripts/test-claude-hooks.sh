@@ -397,6 +397,15 @@ touch "$tmp/untracked/dir/a" "$tmp/untracked/dir/b" "$tmp/untracked/dir/c"
 json="$(jq -n --arg d "$tmp/untracked" '{session_id: "untracked", workspace: {current_dir: $d}}')"
 has yes "$(render "$json")" 'cached-branch ?1' "an untracked directory counts once"
 
+# Wide characters take two terminal columns each.
+for locale in en_US.UTF-8 C; do
+  line1="$(render '{"workspace":{"current_dir":"/x/日本語日本語日本語日本語"}}' COLUMNS=32 LC_ALL="$locale" | sed -n 1p)"
+  has yes "$line1" '…' "wide directory name is cut ($locale)"
+  # "[claude] " plus at most 8 wide characters and "…" is 26 columns.
+  wide="$(printf '%s' "$line1" | jq -Rr '[explode[] | if . > 12000 then 2 else 1 end] | add')"
+  record_decision yes "$([[ $wide -le 26 ]] && echo yes || echo "$wide")" "statusline: wide line 1 fits ($locale)"
+done
+
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
 

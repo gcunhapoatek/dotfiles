@@ -227,15 +227,39 @@ DUR_SEC=$((DUR_MS / 1000))
 MINS=$((DUR_SEC / 60))
 SECS=$((DUR_SEC % 60))
 
-# truncate STRING MAX: at most MAX characters, ending in "…" when cut.
+# Terminal columns of a code point: 2 for East Asian wide characters and emoji,
+# else 1. jq has no hex literals.
+JQ_COLUMNS='def columns:
+  if (. >= 4352 and . <= 4447) or (. >= 9728 and . <= 10175) or
+     (. >= 11904 and . <= 42191) or (. >= 44032 and . <= 55203) or
+     (. >= 63744 and . <= 64255) or (. >= 65072 and . <= 65103) or
+     (. >= 65280 and . <= 65376) or (. >= 65504 and . <= 65510) or
+     (. >= 127744 and . <= 128767) or (. >= 129280 and . <= 129791) or
+     (. >= 131072 and . <= 262141)
+  then 2 else 1 end;'
+
+# display_width STRING: leaves its width in terminal columns in WIDTH.
+display_width() {
+  local LC_ALL=C
+  case "$1" in
+    # jq reads UTF-8 in any locale; bash counts bytes under LANG=C.
+    *[!\ -~]*) WIDTH=$(jq -rn --arg s "$1" "$JQ_COLUMNS"'$s | explode | map(columns) | add' | tr -d '\r') ;;
+    *) WIDTH=${#1} ;;
+  esac
+}
+
+# truncate STRING MAX: at most MAX columns, ending in "…" when cut.
 truncate() {
-  if [ "${#1}" -le "$2" ]; then
+  display_width "$1"
+  if [ "$WIDTH" -le "$2" ]; then
     printf '%s' "$1"
     return
   fi
-  # jq counts characters in any locale; bash counts bytes under LANG=C.
-  jq -rn --arg s "$1" --argjson max "$2" \
-    'if ($s | length) > $max then $s[0:$max - 1] + "…" else $s end' | tr -d '\r'
+  jq -rn --arg s "$1" --argjson max "$2" "$JQ_COLUMNS"'
+    ($s | explode) as $points
+    | [foreach $points[] as $point (0; . + ($point | columns))]
+    | map(select(. <= $max - 1)) | length as $kept
+    | ($points[0:$kept] | implode) + "…"' | tr -d '\r'
 }
 
 # --- Git segment for line 1 ------------------------------------------------
@@ -286,7 +310,7 @@ FAST_BADGE=""
 # Claude Code sets COLUMNS. It asks for 4 spare columns plus twice the
 # statusLine "padding"; 6 covers a padding of 0 or 1.
 COLS=$(int_or 0 "${COLUMNS:-}")
-# fits LINE: true when LINE fits; leaves its visible length in WIDTH.
+# fits LINE: true when LINE fits; leaves its visible width in WIDTH.
 fits() {
   local plain="$1" code glyph
   for code in "$CYAN" "$GREEN" "$YELLOW" "$RED" "$DIM" "$RESET"; do
@@ -296,7 +320,7 @@ fits() {
   for glyph in █ ░ ↻ ⑂ …; do
     plain="${plain//"$glyph"/x}"
   done
-  WIDTH=${#plain}
+  display_width "$plain"
   [ "$COLS" -eq 0 ] || [ "$WIDTH" -le $((COLS - 6)) ]
 }
 
@@ -317,7 +341,9 @@ for drop in style label effort dir; do
       FAST_BADGE=""
       ;;
     dir)
-      max=$((${#DIR} - (WIDTH - COLS + 6)))
+      over=$((WIDTH - COLS + 6))
+      display_width "$DIR"
+      max=$((WIDTH - over))
       [ "$max" -ge 5 ] || max=5
       DIR=$(truncate "$DIR" "$max")
       ;;
