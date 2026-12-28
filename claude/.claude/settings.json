@@ -203,6 +203,25 @@
   "enabledPlugins": {
     "lua-lsp@claude-plugins-official": true
   },
+  "syncClaudeAiSkills": false,
+  "skillOverrides": {
+    "angular-developer": "off",
+    "find-skills": "off",
+    "vercel-react-best-practices": "off"
+  },
+  "deniedMcpServers": [
+    { "serverName": "chrome-devtools" },
+    { "serverName": "playwright" },
+    { "serverName": "claude.ai Adobe Customer Journey Analytics" },
+    { "serverName": "claude.ai Atlassian MCP" },
+    { "serverName": "claude.ai Braze" },
+    { "serverName": "claude.ai Claude Docs" },
+    { "serverName": "claude.ai Collibra" },
+    { "serverName": "claude.ai Crossbeam" },
+    { "serverName": "claude.ai Google Slides" },
+    { "serverName": "claude.ai Responsive" },
+    { "serverName": "claude.ai Workday" }
+  ],
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
