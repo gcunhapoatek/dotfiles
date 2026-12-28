@@ -28,7 +28,11 @@ zsh/.zshrc                                  ◀──  ~/.zshrc
 ## Prerequisites
 
 - macOS with [Homebrew](https://brew.sh) and the Xcode command line tools
-  (they provide `make` and `git`).
+  (they provide `make` and `git`). If the installer's "Next steps" created
+  `~/.zprofile`, run `mv ~/.zprofile ~/.zprofile.bak` before `make install`;
+  stow won't overwrite a regular file. The tracked `zsh/.zprofile` already runs
+  `brew shellenv`, so move anything else worth keeping to `~/.zprofile.local`.
+  Skip this if `~/.zprofile` is already a symlink into the repo.
 - **oh-my-zsh**, in any order relative to `make install`: the `zsh` package keeps
   its `custom/` under `~/.config/zsh/custom` (`ZSH_CUSTOM`), so stowing never
   creates `~/.oh-my-zsh`. Keep the installer away from the stowed `~/.zshrc`:
