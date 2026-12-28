@@ -44,8 +44,10 @@ zsh-cache() {
   zstat -A cached +mtime "$file" 2>/dev/null
   if [[ ! -s $file || ~/.zshrc -nt $file ]] || (( installed[1] > cached[1] )); then
     mkdir -p "${file:h}"
-    if ! "${@:2}" >| "$file"; then
-      rm -f "$file"
+    # Renamed into place: other shells must never source a half-written file.
+    local tmp="$file.$$"
+    if ! { "${@:2}" >| "$tmp" && mv -f "$tmp" "$file" }; then
+      rm -f "$tmp"
       print -u2 "zsh-cache: '${*:2}' failed"
       return 1
     fi
