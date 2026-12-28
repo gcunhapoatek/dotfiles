@@ -42,8 +42,10 @@ brew "shellcheck"                   # shell script linter, per CLAUDE.md validat
 brew "stylua"                       # lua formatter for nvim/ — `stylua --check`
 brew "lua-language-server"          # on PATH for Claude Code's lua-lsp plugin (nvim uses mason's copy)
 
-# ----- Language toolchains (needed by mason to build nvim tools) -----
+# ----- Language toolchains and package managers -----
 brew "go"                           # mason builds goimports/gofumpt with it
+brew "pnpm"                         # Node package manager; store cache is in the zsh disk cleanup
+brew "uv"                           # Python package manager; cache is in the zsh disk cleanup
 
 # ----- Git stack -----
 brew "gh"                           # github cli, → gh/ package
@@ -64,6 +66,7 @@ brew "media-control"                # now-playing stream for sketchybar media_st
 # ----- GUI apps -----
 cask "aerospace"                    # tiling window manager → aerospace/ package
 cask "ghostty"                      # terminal emulator → ghostty/ package
+cask "brave-browser"
 
 # ----- Fonts -----
 cask "font-fira-code-nerd-font"     # Ghostty font-family → ghostty/ package
