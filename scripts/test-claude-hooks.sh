@@ -112,6 +112,9 @@ record allow "$rc" "git push origin +HEAD on a feature branch"
 # must not swallow its terminator.
 run_case "$HOOKS/pre-tool-use.sh" allow $'git commit -F - <<EOF\nnote: git push -f origin main \\\nEOF'
 run_case "$HOOKS/pre-tool-use.sh" block $'bash <<EOF\ngit push -f origin main\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" block $'git commit -F - <<EOF && git push -f origin main\nnote\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" block $'git commit -F - <<EOF && \\\ngit push -f origin main\nnote\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" allow $'git commit -F - <<EOF && git push origin feature\ngit push -f origin main\nEOF'
 
 # A forced push to a variable or a pruning glob can reach a protected branch,
 # comments are not commands, and search patterns are data.

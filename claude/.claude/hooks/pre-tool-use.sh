@@ -67,13 +67,14 @@ joined="$(printf '%s' "$cmd" | perl -0777 -pe 's/\\\n//g')"
 # itself, so keep its body. Otherwise strip heredoc bodies (<<DELIM … DELIM,
 # including <<'DELIM', <<"DELIM", and <<-DELIM with tab-indented terminators).
 # Both work on the raw command: a comment or a heredoc body line ending in a
-# backslash would otherwise swallow the line after it.
+# backslash would otherwise swallow the line after it. The rest of the opener
+# line stays, continuations included: a push after `<<EOF &&` is still a command.
 heredoc_to_shell_re="(^|[[:space:];&|(/])${shells}([[:space:]][^|;&]*)?<<|<<-?[[:space:]]*[\"']?[[:alnum:]_]+[\"']?[^|]*\|[[:space:]]*([^|[:space:]]*/)?${shells}([[:space:]]|$)"
 if matches "$joined" "$heredoc_to_shell_re"; then
   scan="$cmd"
 else
   scan="$(printf '%s' "$cmd" | perl -0777 -pe '
-    s/<<-?\s*([\x27"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(\n|\z)//smg;
+    s/<<-?\s*([\x27"]?)(\w+)\1((?:\\\n|[^\n])*)\n.*?\n\s*\2\s*(\n|\z)/$3\n/smg;
   ' 2>/dev/null)" || scan="$joined"
 fi
 
