@@ -114,7 +114,7 @@ Check the [nvm README](https://github.com/nvm-sh/nvm) for a newer install tag.
 
 | Package | Stowed to | Contents |
 | --- | --- | --- |
-| `claude` | `~/.claude/` | Global Claude Code config: `CLAUDE.md`, `settings.json`, agents, hooks, skills, status line |
+| `claude` | `~/.claude/` | Global Claude Code config: `CLAUDE.md`, `settings.json`, agents, hooks, skills, status line, keybindings |
 | `agents` | `~/.agents/` | Lock file for third-party agent skills (see [`make skills`](#commands)) |
 
 `.stowrc` sets `--no-folding`, so every file gets its own symlink; this is safe

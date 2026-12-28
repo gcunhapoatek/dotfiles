@@ -1,0 +1,15 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+  "$docs": "https://code.claude.com/docs/en/keybindings",
+  "bindings": [
+    {
+      "context": "Chat",
+      "bindings": {
+        "ctrl+x l": "chat:modelPicker",
+        "ctrl+x t": "chat:thinkingToggle",
+        "ctrl+x f": "chat:fastMode",
+        "ctrl+x w": "chat:workflowKeywordToggle"
+      }
+    }
+  ]
+}
