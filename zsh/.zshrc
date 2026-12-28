@@ -87,10 +87,11 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 export MANPAGER="bat -plman"
 export GPG_TTY=$TTY
-# Start gpg-agent outside any sandbox: Claude Code's sandboxed `git commit`
-# can reach the agent socket but can't spawn the agent itself. Backgrounded and
-# disowned: it can take hundreds of ms and nothing in startup needs the agent.
+# Start gpg's daemons outside any sandbox: Claude Code's sandboxed `git commit`
+# can reach their sockets but can't spawn them itself. Backgrounded and
+# disowned: it can take hundreds of ms and nothing in startup needs them.
 gpgconf --launch gpg-agent &!
+gpgconf --launch keyboxd &!
 
 # --- fzf ---------------------------------------------------------------------
 
