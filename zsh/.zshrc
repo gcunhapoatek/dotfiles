@@ -32,12 +32,17 @@ SAVEHIST=100000
 # zsh-cache <name> <command...> — cache a command's output under
 # $XDG_CACHE_HOME/zsh/<name>.zsh and leave its path in $REPLY. Tool init output
 # only changes when the tool does, and each fork costs ~10ms per shell. The cache
-# is rebuilt when missing, when the (symlink-resolved, so brew upgrades count)
-# binary is newer, or when this file is newer (the arguments may have changed).
+# is rebuilt when missing, when the (symlink-resolved) binary was installed after
+# it, or when this file is newer (the arguments may have changed). Install time
+# is the binary's ctime: brew keeps the bottle's build date as the mtime.
 # Hyphenated, not underscored: Claude Code's shell snapshot drops `_` functions.
+zmodload -F zsh/stat b:zstat
 zsh-cache() {
   local file="$XDG_CACHE_HOME/zsh/$1.zsh" bin="${commands[$2]:A}"
-  if [[ ! -s $file || $bin -nt $file || ~/.zshrc -nt $file ]]; then
+  local -a installed cached
+  zstat -A installed +ctime "$bin" 2>/dev/null
+  zstat -A cached +mtime "$file" 2>/dev/null
+  if [[ ! -s $file || ~/.zshrc -nt $file ]] || (( installed[1] > cached[1] )); then
     mkdir -p "${file:h}"
     if ! "${@:2}" >| "$file"; then
       rm -f "$file"
