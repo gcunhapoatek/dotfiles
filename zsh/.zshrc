@@ -65,6 +65,12 @@ fi
 # Other Alt keys need no binding: Esc then the key sends the same sequence.
 bindkey '^[[3;3~' kill-word
 
+# Ghostty injects this only into the shell it spawns, so `reload` (exec zsh)
+# would lose it. The script returns early when already loaded.
+if [[ -n $GHOSTTY_RESOURCES_DIR ]]; then
+  source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
+fi
+
 # oh-my-zsh sets list-colors to '' (zsh defaults); use LS_COLORS in completion.
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
