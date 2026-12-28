@@ -49,7 +49,7 @@ endef
 
 .DEFAULT_GOAL := help
 # Every target is listed here, including each check-* piece of `check`.
-.PHONY: help install brew restow stow unstow check check-stow check-brew check-parity check-claude check-skills check-syntax status clean skills skills-update sketchybar-icon-map
+.PHONY: help install brew restow stow unstow check check-stow check-brew check-parity check-claude check-skills check-syntax check-ghostty status clean skills skills-update sketchybar-icon-map
 # `check` prints sections in order; parallel jobs would interleave them.
 .NOTPARALLEL:
 
@@ -99,8 +99,8 @@ unstow: ## Unstow a single package: make unstow PKG=nvim
 		&& printf "  $(OK) unstowed $(C_BOLD)%s$(C_RESET)\n" "$(PKG)" \
 		|| { printf "  $(FAIL) failed to unstow %s\n" "$(PKG)"; exit 1; }
 
-check: ## Run every check (stow, brew, parity, claude config, skills, syntax); fails if any fails
-	@$(MAKE) --no-print-directory -k check-stow check-brew check-parity check-claude check-skills check-syntax
+check: ## Run every check (stow, brew, parity, claude config, skills, syntax, ghostty); fails if any fails
+	@$(MAKE) --no-print-directory -k check-stow check-brew check-parity check-claude check-skills check-syntax check-ghostty
 
 check-stow: ## Stow dry-run for every package
 	$(call banner,Stow dry-run)
@@ -166,6 +166,15 @@ check-syntax: ## shellcheck, bash -n, zsh -n, stylua and jq over tracked files (
 	else \
 		exit 1; \
 	fi
+
+# The binary is not on PATH. Local only: CI runs on Linux.
+GHOSTTY := /Applications/Ghostty.app/Contents/MacOS/ghostty
+
+check-ghostty: ## Validate the Ghostty config
+	$(call banner,Ghostty config)
+	@$(GHOSTTY) +validate-config --config-file=$(DOTFILES_DIR)/ghostty/.config/ghostty/config \
+		&& printf "  $(OK) ghostty config valid\n" \
+		|| { printf "  $(FAIL) ghostty config invalid\n"; exit 1; }
 
 # Per-machine overrides the tracked configs source when present (see README).
 LOCAL_FILES := .gitconfig.local .zshrc.local .zprofile.local

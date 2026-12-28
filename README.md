@@ -145,7 +145,7 @@ nested `.claude` directories.
 
 It runs these in order and reports all failures before exiting. Each step is
 also its own target (`make check-stow`, `check-brew`, `check-parity`,
-`check-claude`, `check-skills`, `check-syntax`):
+`check-claude`, `check-skills`, `check-syntax`, `check-ghostty`):
 
 1. `stow -n` on every package (conflicts with existing files in `$HOME`)
 2. `brew bundle check` (missing Homebrew dependencies)
@@ -153,6 +153,7 @@ also its own target (`make check-stow`, `check-brew`, `check-parity`,
 4. `scripts/check-claude-config.sh` (settings and lock JSON, hook paths and exec bits, `bash -n` + `shellcheck` on scripts, agent and skill frontmatter, hook regression tests)
 5. `scripts/agent-skills.sh check` (every locked skill is installed)
 6. `shellcheck` (errors only), `bash -n`, `zsh -n`, `stylua --check` and `jq empty` over tracked files, mirroring CI
+7. `ghostty +validate-config` on the tracked Ghostty config (local only; CI runs on Linux)
 
 </details>
 
