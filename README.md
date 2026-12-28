@@ -111,6 +111,23 @@ Gitignored, and loaded by the tracked configs when present:
 | `~/.zshrc.local` | Private aliases, API keys, per-machine PATH |
 | `~/.zprofile.local` | Login-shell secrets |
 
+## Client accounts
+
+Put client repos in `~/Developer/clients/<client>/` and their `[user]` settings
+in `~/.config/git/clients/<client>.inc`, then add to `~/.gitconfig.local`:
+
+```ini
+[includeIf "gitdir:~/Developer/clients/<client>/"]
+    path = ~/.config/git/clients/<client>.inc
+[includeIf "hasconfig:remote.*.url:git@<host>:*/**"]   # clones elsewhere
+    path = ~/.config/git/clients/<client>.inc
+```
+
+Log in with `gh auth login -h <host>`. For a second github.com account, match
+`https://github.com/<org>/**` instead, set
+`GH_CONFIG_DIR="$HOME/.config/gh/accounts/<client>"` (for example with
+`direnv`) before logging in, and clone over HTTPS.
+
 ## Not tracked (intentional)
 
 - `~/.config/gh/hosts.yml`: auth tokens.
