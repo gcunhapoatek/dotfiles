@@ -43,13 +43,14 @@ map("n", "<leader>bb", "<cmd>edit #<cr>", { desc = "Switch to last buffer" })
 map("v", "<", "<gv", { desc = "Indent left" })
 map("v", ">", ">gv", { desc = "Indent right" })
 
--- Move lines (Alt-j/k) — works on terminals that map Alt
-map("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move line down" })
-map("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move line up" })
-map("i", "<A-j>", "<Esc><cmd>m .+1<cr>==gi", { desc = "Move line down" })
-map("i", "<A-k>", "<Esc><cmd>m .-2<cr>==gi", { desc = "Move line up" })
-map("v", "<A-j>", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
-map("v", "<A-k>", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
+-- Move lines. AeroSpace owns Alt-j/k; Ctrl-Shift needs a terminal with the
+-- Kitty keyboard protocol (Ghostty has it).
+map("n", "<C-S-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move line down" })
+map("n", "<C-S-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move line up" })
+map("i", "<C-S-j>", "<Esc><cmd>m .+1<cr>==gi", { desc = "Move line down" })
+map("i", "<C-S-k>", "<Esc><cmd>m .-2<cr>==gi", { desc = "Move line up" })
+map("v", "<C-S-j>", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
+map("v", "<C-S-k>", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
 
 -- No `zz`-centering remaps on <C-d>/<C-u>/n/N: the extra recenter fights
 -- snacks.scroll's smooth-scroll animation (plugins/snacks.lua).

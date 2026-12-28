@@ -38,6 +38,26 @@ return {
 					dev = { "~/Developer" },
 				},
 			},
+			-- AeroSpace takes the default Alt keys for these toggles.
+			win = {
+				input = {
+					keys = {
+						["<c-s-h>"] = { "toggle_hidden", mode = { "i", "n" } },
+						["<c-s-f>"] = { "toggle_follow", mode = { "i", "n" } },
+						["<c-s-m>"] = { "toggle_maximize", mode = { "i", "n" } },
+						["<c-s-p>"] = { "toggle_preview", mode = { "i", "n" } },
+						["<c-s-r>"] = { "toggle_regex", mode = { "i", "n" } },
+					},
+				},
+				list = {
+					keys = {
+						["<c-s-h>"] = "toggle_hidden",
+						["<c-s-f>"] = "toggle_follow",
+						["<c-s-m>"] = "toggle_maximize",
+						["<c-s-p>"] = "toggle_preview",
+					},
+				},
+			},
 		},
 		notifier = { enabled = true },
 		quickfile = { enabled = true },
