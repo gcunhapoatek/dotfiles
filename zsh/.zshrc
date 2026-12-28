@@ -66,6 +66,7 @@ if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
 else
   print -u2 "oh-my-zsh not found at $ZSH: install it as described in the README prerequisites"
   autoload -Uz compinit && compinit
+  autoload -Uz add-zsh-hook
 fi
 
 # AeroSpace takes Alt-d: Option+forward Delete kills the next word instead.
