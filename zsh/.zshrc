@@ -199,7 +199,7 @@ NVMRC_NODE_ICON=$''
 # nvmrc-msg <color> <message> — print an icon-prefixed, colored status line.
 # Colors are zsh %F codes: green (use/install ok), yellow (revert), red (miss).
 nvmrc-msg() {
-  print -P "%F{$1}${NVMRC_NODE_ICON}%f  $2"
+  print -u2 -P "%F{$1}${NVMRC_NODE_ICON}%f  $2"
 }
 
 load-nvmrc() {
@@ -215,7 +215,7 @@ load-nvmrc() {
 
     if [[ $nvmrc_node_version == "N/A" ]]; then
       nvmrc-msg yellow "node %F{cyan}${requested}%f not installed — running %Bnvm install%b"
-      nvm install
+      nvm install >&2
     elif [[ $nvmrc_node_version != "$(nvm version)" ]]; then
       nvmrc-msg green "switching to node %F{cyan}${nvmrc_node_version}%f %F{8}(.nvmrc)%f"
       nvm use --silent
