@@ -3,9 +3,10 @@
 #
 # Order matters:
 #   1. oh-my-zsh (runs compinit; later sections rely on compdef)
-#   2. tool config: fzf, completions, nvm, SDKMAN, oktoast
-#   3. ~/.zshrc.local, so per-machine values override everything above
-#   4. banner, zoxide, then the zle plugins (syntax-highlighting last)
+#   2. environment, then tool config: fzf, completions, nvm, SDKMAN, oktoast
+#   3. zle plugin settings
+#   4. ~/.zshrc.local, so per-machine values override everything above
+#   5. banner, zoxide, then the zle plugins (syntax-highlighting last)
 #
 # Tools from the Brewfile are used unguarded, so a missing one fails loudly
 # (run `make install`). Only tools installed some other way get a
@@ -61,7 +62,7 @@ zsh-cache ls-colors vivid generate catppuccin-mocha && export LS_COLORS="$(<$REP
 # Not in the Brewfile (its installer needs a clean $ZSH), so check it: a missing
 # install must degrade to a warning, not a shell that errors on every prompt.
 # Later sections call compdef, which oh-my-zsh's compinit normally provides.
-if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
+if [[ -r $ZSH/oh-my-zsh.sh ]]; then
   source "$ZSH/oh-my-zsh.sh"
 else
   print -u2 "oh-my-zsh not found at $ZSH: install it as described in the README prerequisites"
@@ -110,6 +111,7 @@ export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git --strip-c
 _fzf_compgen_path() {
   fd --hidden --follow --exclude .git . "$1"
 }
+
 _fzf_compgen_dir() {
   fd --type d --hidden --follow --exclude .git . "$1"
 }
@@ -209,7 +211,7 @@ load-nvmrc() {
     local requested
     requested="$(nvm_process_nvmrc "$nvmrc_path")" || return
     local nvmrc_node_version
-    nvmrc_node_version=$(nvm version "$requested")
+    nvmrc_node_version="$(nvm version "$requested")"
 
     if [[ $nvmrc_node_version == "N/A" ]]; then
       nvmrc-msg yellow "node %F{cyan}${requested}%f not installed — running %Bnvm install%b"
@@ -267,8 +269,9 @@ nvm-chpwd-check
 # --- Java: SDKMAN lazy-load --------------------------------------------------
 # sdkman-init.sh costs ~250ms per shell. Installed candidates are already on
 # PATH with their <NAME>_HOME (sdkman-prepend-candidates in .zshenv); defer
-# the rest until the first `sdk` call. Safe while sdkman_auto_env=false in
-# $SDKMAN_DIR/etc/config — init's chpwd hook is the only thing deferred away.
+# the rest, `sdk` tab completion included, until the first `sdk` call. Safe
+# while sdkman_auto_env=false in $SDKMAN_DIR/etc/config, since init's chpwd
+# hook is deferred too.
 
 sdk() {
   unset -f sdk
@@ -322,7 +325,7 @@ fi
 
 # --- Must come last ----------------------------------------------------------
 
-# zoxide asks to be initialised last; only the plugins below must follow it.
+# zoxide asks to be initialized last; only the plugins below must follow it.
 zsh-cache zoxide zoxide init zsh && source "$REPLY"
 
 # Brew-installed zle plugins. zsh-syntax-highlighting must be sourced last.

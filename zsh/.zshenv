@@ -1,5 +1,5 @@
 # Sourced for every shell (interactive, non-interactive, scripts).
-# Env vars here are visible to cron jobs, `ssh host cmd`, and script subshells.
+# Env vars here are visible to `ssh host cmd`, and script subshells.
 
 typeset -U path PATH
 
