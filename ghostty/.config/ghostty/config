@@ -29,7 +29,6 @@ macos-option-as-alt = left
 shell-integration-features = no-cursor,ssh-env,ssh-terminfo
 
 # Cursor Settings
-cursor-style = block
 # Blinking was reported at ~10-15% idle CPU on 120Hz ProMotion panels
 # (ghostty-org/ghostty discussion #10397, unconfirmed upstream).
 cursor-style-blink = false
