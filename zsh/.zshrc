@@ -133,9 +133,10 @@ unset fzf_tree_preview
 
 # History lines are "<n>\t<command>"; {2..} drops the history number. printf,
 # not echo: fzf runs binds with $SHELL, and zsh's echo expands \n, \t, ... so
-# commands containing backslashes would be copied mangled.
+# commands containing backslashes would be copied mangled. The history widget
+# indents continuation lines with a tab; perl strips it again.
 export FZF_CTRL_R_OPTS="
-  --bind 'ctrl-y:execute-silent(printf %s {2..} | pbcopy)+abort'
+  --bind 'ctrl-y:execute-silent(printf %s {2..} | perl -0pe \"s/\\n\\t/\\n/g\" | pbcopy)+abort'
   --color header:italic
   --header 'Press CTRL-Y to copy command into clipboard'"
 
