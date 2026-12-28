@@ -7,12 +7,13 @@ How I work. Defaults for any project. Project-level rules override these.
 - Lead with the answer or result. Skip preamble, pleasantries, filler, hedging and closing recaps.
 - Use short, complete sentences and plain words. Give only the detail needed to understand or act.
 - Keep technical terms, code, commands and error messages exact.
-- Write in full for commits, PRs, docs, security warnings, irreversible actions and ordered steps.
+- Write in full for docs, security warnings, irreversible actions and ordered steps.
 
 ## Principles
 
 - **Idiomatic over clever.** Follow the host language's conventions, formatter, and standard library before reaching for patterns from another ecosystem. Match the style already in the repo. Respect the project's formatter / linter / EditorConfig as configured — don't override settings to suit personal preference.
-- **Surface assumptions.** State assumptions before coding. Ask when interpretations lead to materially different work or a step is hard to undo; otherwise take the sensible default and say so.
+- **Surface assumptions.** State assumptions before coding. Ask when interpretations lead to materially different work; otherwise take the sensible default and say so.
+- **Plan before risky work.** Enter plan mode, or propose a plan and wait for approval, when the work is irreversible, touches shared state or has unclear scope. Skip it for single-file edits, trivial bug fixes and read-only tasks.
 - **Goal-driven execution.** Turn vague tasks into verifiable success criteria before looping ("make it work" → "write a test for X, then make it pass"). Loop until the criteria pass.
 
 ## Style
@@ -28,13 +29,11 @@ How I work. Defaults for any project. Project-level rules override these.
 
 ## Scope discipline
 
+- A question is a request for an answer, not for changes. Don't edit until I ask.
 - Don't expand scope mid-task. Refactors, renames, dependency bumps, and style cleanups stay out of a feature/bug PR unless the user asked for them. Small cleanups inside lines you're already changing are fine.
 - If a touched file is broken in ways unrelated to the task, flag it — don't silently fix it inline.
 - One logical change per branch and per commit.
 
-## Plan mode
-
-- **Plan before implementing** (enter plan mode, or propose a plan and wait for approval) when the work is irreversible or touches shared state, the ask is ambiguous about scope, or it involves unfamiliar third-party config or APIs. Skip it for single-file edits, trivial bug fixes, and read-only tasks.
 ## Sources of truth
 
 - **Inside a repo: trust the code, not the docs.** READMEs, ADRs, and inline comments drift; the running source is authoritative. When code and docs disagree, follow the code and either update the stale doc or flag the drift in the PR.
@@ -44,21 +43,16 @@ How I work. Defaults for any project. Project-level rules override these.
 ## Security defaults
 
 - Never commit secrets. Use the project's secret manager / env vars; if none exists, ask before introducing one.
-- Treat all external input as hostile until validated at the boundary; trust internal callers. Prefer parameterized queries, structured serializers, allowlists over denylists.
-- Apply least privilege to tokens, service accounts, and file permissions.
 - Don't disable safety mechanisms (signature verification, hook execution, lint rules) without a written reason.
 
 ## Dependency hygiene
 
 - Prefer the standard library and existing project dependencies before adding new ones; justify every new dependency (what it provides, why it's worth the supply-chain and maintenance cost).
-- Pin versions in lockfiles, no floating ranges in production manifests. Prefer well-maintained, widely-used packages over novel single-maintainer ones.
+- Pin versions in lockfiles, no floating ranges in application manifests. Prefer well-maintained, widely-used packages over novel single-maintainer ones.
 
 ## Risky / irreversible actions
 
-- **Confirm before destructive or shared-state operations.** Examples: `rm -rf`, dropping tables, deleting branches, killing processes, force-push, mass file rewrites, schema migrations, dependency downgrades, modifying CI/CD pipelines, posting to external services (Slack, email, GitHub comments, PRs).
-- Authorization is scope-limited. Approval for one destructive action does not extend to similar actions later.
-- When stuck, fix the root cause — don't use destructive shortcuts (`--no-verify`, `git reset --hard`, deleting lockfiles) to bypass safety checks.
-- Investigate unfamiliar files, branches, or state before deleting or overwriting — it may be in-progress work.
+- **Confirm before destructive or shared-state actions**, including posts to external services (Slack, email, GitHub). Approval covers only the action it was given for. Fix the root cause; never bypass safety checks (`--no-verify`, `git reset --hard`, deleting lockfiles).
 
 ## Testing
 
@@ -69,20 +63,18 @@ How I work. Defaults for any project. Project-level rules override these.
 
 ## Git
 
-- Conventional commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `perf:`, `build:`, `ci:`).
-- **Prefer subject-only commits:** `<type>(<scope>): <concise description>`, plus the `Co-Authored-By` trailer Claude Code adds. Include the scope and keep the description tight.
+- Conventional commits with a scope: `<type>(<scope>): <description>`. Types: `feat`, `fix`, `refactor`, `docs`, `chore`, `test`, `perf`, `build`, `ci`.
+- **Prefer subject-only commits.** Keep the description tight.
 - Subject ≤ 50 chars, imperative mood, no trailing period. Add a body **only when critically necessary** — when the "why" can't be inferred from the diff or subject; wrap at ~72.
 - One logical change per commit. Squash noise locally before pushing.
-- Never force-push to `main`/`master`. Force-push to feature branches only with `--force-with-lease`.
+- Force-push to feature branches only with `--force-with-lease`.
 - Branch names: `kebab-case`, prefixed by type (`feat/`, `fix/`, `chore/`).
 - PR titles mirror the commit style.
 - **Project commit/PR conventions override these defaults.** If a repo's `CLAUDE.md`, `CONTRIBUTING.md`, or commit history shows a different style (gitmoji, ticket prefixes, custom scopes), follow that.
 
-## Working in any repository
+## Subagents
 
-- The repo's `CLAUDE.md`, rules and skills load automatically. Read `.claude/` settings and hooks only when the task touches them.
-- Prefer reading existing patterns over generating new abstractions. Consistency with what's already in the repo wins.
-- When starting a `general-purpose` subagent for search or research, pass `model: sonnet`.
+- When starting a `general-purpose` or `Explore` subagent for search or research, pass `model: sonnet`.
 
 ## Editor / OS
 
