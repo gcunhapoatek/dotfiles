@@ -65,6 +65,6 @@ brew "media-control"                # now-playing stream for sketchybar media_st
 cask "aerospace"                    # tiling window manager → aerospace/ package
 cask "ghostty"                      # terminal emulator → ghostty/ package
 
-# ----- Fonts (referenced by ghostty/.config/ghostty/config) -----
-cask "font-fira-code-nerd-font"
+# ----- Fonts -----
+cask "font-fira-code-nerd-font"     # Ghostty font-family → ghostty/ package
 cask "font-sketchybar-app-font"     # ligature glyphs for sketchybar front_app icon
