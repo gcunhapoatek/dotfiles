@@ -61,6 +61,10 @@ else
   autoload -Uz compinit && compinit
 fi
 
+# AeroSpace takes Alt-d: Option+forward Delete kills the next word instead.
+# Other Alt keys need no binding: Esc then the key sends the same sequence.
+bindkey '^[[3;3~' kill-word
+
 # oh-my-zsh sets list-colors to '' (zsh defaults); use LS_COLORS in completion.
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
