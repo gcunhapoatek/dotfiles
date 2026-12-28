@@ -42,8 +42,9 @@ fzfprev() {
 fe() {
   local -a files
   files=("${(@f)$(fzfprev --multi --select-1 --exit-0 --query="${1-}")}") || return
-  # Word-split so an EDITOR with arguments (`code -w`) still works.
-  ${=EDITOR:-nvim} "${files[@]}"
+  # Word-split so an EDITOR with arguments (`code -w`) still works. --: nvim
+  # would run a file named `+cmd` as an Ex command.
+  ${=EDITOR:-nvim} -- "${files[@]}"
 }
 
 # rgf [query] — live ripgrep in fzf; enter opens the match in $EDITOR at its line.
@@ -63,7 +64,7 @@ rgf() {
     --preview 'bat --color=always --decorations=always --style=numbers --highlight-line {2} {1}' \
     --preview-window '+{2}/2' \
     --bind 'ctrl-/:change-preview-window(down|hidden|)' \
-    --bind 'enter:become(${=EDITOR:-nvim} +{2} {1})'
+    --bind 'enter:become(${=EDITOR:-nvim} +{2} -- {1})'
 }
 
 # fbr [query] — fuzzy-pick a local or remote branch, most recent first, and
