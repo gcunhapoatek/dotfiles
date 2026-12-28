@@ -36,7 +36,7 @@ Per-file validation (run these on touched files before considering a change done
 | JSON config                  | `jq empty <file>`                                |
 | `claude/.claude/` hooks, statusline, skills | `scripts/check-claude-config.sh` (runs `scripts/test-claude-hooks.sh`) |
 | `aerospace.toml`             | `aerospace reload-config` (when AeroSpace running)|
-| `zsh/.zshrc`, `zsh/.zprofile`| `zsh -n <file>`                                  |
+| `zsh/.zshrc`, `zsh/.zprofile`, `zsh/.zshenv` | `zsh -n <file>`                  |
 | `ghostty/.config/ghostty/config` | `make check-ghostty`                          |
 
 There is no traditional test suite besides the hook regression tests (`scripts/test-claude-hooks.sh`); the table above is the validation matrix.
