@@ -3,8 +3,8 @@
 # Show what's missing:  brew bundle check --file=Brewfile
 
 # ----- Taps -----
-tap "nikitabobko/tap"               # provides the aerospace cask
-tap "FelixKratz/formulae"           # provides sketchybar and borders
+tap "nikitabobko/tap", trusted: { cask: "aerospace" }                      # provides the aerospace cask
+tap "FelixKratz/formulae", trusted: { formulae: ["sketchybar", "borders"] } # provides sketchybar and borders
 
 # ----- Core dotfile management -----
 brew "stow"                         # symlink farm — drives this repo
