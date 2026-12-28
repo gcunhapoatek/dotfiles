@@ -61,6 +61,11 @@ sdkman-prepend-candidates
 
 export EDITOR="nvim"
 
+# Salesforce CLI: no ~/.sf log files, no telemetry, and Homebrew does the updates.
+export SF_DISABLE_LOG_FILE=true
+export SF_DISABLE_TELEMETRY=true
+export SF_AUTOUPDATE_DISABLE=true
+
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CACHE_HOME="$HOME/.cache"

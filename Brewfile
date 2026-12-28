@@ -52,7 +52,7 @@ brew "gh"                           # github cli, → gh/ package
 brew "git-delta"                    # diff pager (referenced by [core] pager = delta)
 
 # ----- Salesforce -----
-brew "sf"                           # salesforce cli; SF_* env in .zshrc
+brew "sf"                           # salesforce cli; SF_* env in .zshenv
 
 # ----- GPG signing (used by ~/.gitconfig.local: commit.gpgSign = true) -----
 brew "gnupg"
