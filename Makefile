@@ -172,9 +172,12 @@ GHOSTTY := /Applications/Ghostty.app/Contents/MacOS/ghostty
 
 check-ghostty: ## Validate the Ghostty config
 	$(call banner,Ghostty config)
-	@$(GHOSTTY) +validate-config --config-file=$(DOTFILES_DIR)/ghostty/.config/ghostty/config \
-		&& printf "  $(OK) ghostty config valid\n" \
-		|| { printf "  $(FAIL) ghostty config invalid\n"; exit 1; }
+	@# Captured: ghostty truncates its output when that is a file, wiping earlier checks.
+	@if out=$$($(GHOSTTY) +validate-config --config-file=$(DOTFILES_DIR)/ghostty/.config/ghostty/config 2>&1); then \
+		printf "  $(OK) ghostty config valid\n"; \
+	else \
+		printf "%s\n  $(FAIL) ghostty config invalid\n" "$$out"; exit 1; \
+	fi
 
 # Per-machine overrides the tracked configs source when present (see README).
 LOCAL_FILES := .gitconfig.local .zshrc.local .zprofile.local
