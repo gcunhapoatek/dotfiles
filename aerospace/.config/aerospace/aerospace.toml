@@ -5,13 +5,13 @@ config-version = 2
 # You can use it to add commands that run after AeroSpace startup.
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 # JankyBorders draws focused-window borders. Catppuccin Mocha lavender / surface1.
-# style=square matches Ghostty's square corners (window-decoration = none).
+# style=round suits every app but Ghostty, squared per window in on-window-detected.
 # aerospace_events.sh bridges `aerospace subscribe` (workspace, focus, window,
 # monitor events) to sketchybar triggers — it replaces the exec-on-workspace-change,
 # on-focus-changed notification callbacks. Not re-run by reload-config;
 # restart AeroSpace after changing it.
 after-startup-command = [
-    'exec-and-forget borders active_color=0xffb4befe inactive_color=0xff45475a width=2.0 style=square',
+    'exec-and-forget borders active_color=0xffb4befe inactive_color=0xff45475a width=2.0 style=round',
     'exec-and-forget ~/.config/sketchybar/plugins/aerospace_events.sh',
 ]
 
@@ -49,7 +49,13 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 # Utility apps float instead of tiling; their windows are small or modal.
 # Bundle IDs: https://nikitabobko.github.io/AeroSpace/goodies#list-of-apple-application-ids
 # See: https://nikitabobko.github.io/AeroSpace/guide#on-window-detected-callback
+# Ghostty's corners are square (window-decoration = none). apply-to is per window
+# and lost if borders restarts; then run:
+#   aerospace run-callback on-window-detected --for-every-window
+# The sleep lets borders start and draw the border, else the override is dropped.
+# pgrep: with no daemon running, this call would become the daemon.
 on-window-detected = [
+    { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = 'exec-and-forget sleep 1; pgrep -x borders >/dev/null && borders apply-to=$AEROSPACE_WINDOW_ID style=square' },
     { if = 'test %{app-bundle-id} = com.apple.systempreferences', run = 'layout floating' },
     { if = 'test %{app-bundle-id} = com.apple.finder', run = 'layout floating' },
     { if = 'test %{app-bundle-id} = com.apple.calculator', run = 'layout floating' },
