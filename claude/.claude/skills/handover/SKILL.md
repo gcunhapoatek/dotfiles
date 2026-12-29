@@ -10,11 +10,8 @@ allowed-tools: Bash(date -u *)
 
 Goal: print one Markdown block at session-pause time that the user copies into a fresh session to resume the work without re-reading the full transcript. Curated, structured, terse. Not a chat replay.
 
-## When to run
+## Context and arguments
 
-Only when the user invokes `/handover`: a natural pause point (feature done, blocker hit, switching tasks), or context filling up.
-
-- Run it before auto-compaction, since compaction is lossy and a handover is curated state. Hooks can't run `/handover` for you: go by the statusline's bar colour, which follows the auto-compact window: yellow from 70% of it, red from 90%. The bar's length and % measure the full window: with the 400K default on 1M models, compaction runs near 367K tokens, about 37% on the bar.
 - If the transcript was cleared or compacted, say so in `Goal` and mark sections you can't fill `(lost to compaction)`. Don't fill gaps from guesswork: git, files on disk and the compaction summary are valid sources; mark anything deduced `(inferred)`.
 - If the user passed arguments, treat them as the focus: lead with that work and trim the rest harder.
 
@@ -24,7 +21,7 @@ Only when the user invokes `/handover`: a natural pause point (feature done, blo
 - No fences inside the block; use inline code.
 - Trailer, exactly one line: `Copy it with /copy (pick the block) and paste it as the first message of the new session.`
 - **Write no files.** The handover lives only in the reply.
-- Size: target 40–80 lines, never over 120. Trim `Files touched`, then `Pointers`, then finished items in `State`. Never trim `Next concrete step` or `Don't redo`.
+- Size: keep only what the next session needs to act. When it runs long, trim `Files touched`, then `Pointers`, then finished items in `State`. Never trim `Next concrete step` or `Don't redo`.
 
 ## Template
 
