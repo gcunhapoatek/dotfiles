@@ -65,16 +65,6 @@
       "sourceUrl": "https://github.com/blader/humanizer.git",
       "updatedAt": "2026-12-23T18:39:21.539Z"
     },
-    "no-ai-slop": {
-      "commit": "000650b156983f5159695b441477f4e63b25dc85",
-      "installedAt": "2026-09-17T19:58:02.052Z",
-      "skillFolderHash": "3d8be37cd59f6601cbc33676ecaf5b42865daf63",
-      "skillPath": "skills/no-ai-slop/SKILL.md",
-      "source": "petergyang/no-ai-slop",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/petergyang/no-ai-slop.git",
-      "updatedAt": "2026-12-21T14:42:38.705Z"
-    },
     "vercel-react-best-practices": {
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "installedAt": "2026-06-30T19:03:17.703Z",
