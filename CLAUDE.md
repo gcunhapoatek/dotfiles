@@ -56,9 +56,6 @@ A change is done when **all** of these hold:
 
 - **Branches:** commit directly on local `main`; no feature branches in this repo. Never force-push `main`.
 - **Commits:** Conventional Commits (`feat(nvim): ...`). One logical change per commit. Subject ≤ 50 chars, imperative, lower-case, no trailing period.
-- **PR titles:** mirror the commit style. ≤ 70 chars. The PR body holds the detail.
-- **PR body:** 1–3 bullet summary of *what* and *why*, then a short test-plan checklist of what to verify after stowing.
-
 ## Editing rules
 
 **Ground unfamiliar config in upstream docs.** Before writing unfamiliar or version-specific syntax for any tool or plugin here, read its current documentation from the upstream repo/site — config schemas, plugin APIs, and CLI flags drift between releases.
