@@ -16,8 +16,12 @@ aerospace subscribe focused-workspace-changed window-detected focus-changed mode
     case "$line" in
     *'"_event":"mode-changed"'*)
       # {"_event":"mode-changed","mode":"service"} — also sent once on connect.
-      mode="${line#*\"mode\":\"}"
-      mode="${mode%%\"*}"
+      # A line without a mode reads as main, which hides the pill.
+      mode=main
+      if [[ "$line" == *'"mode":"'* ]]; then
+        mode="${line#*\"mode\":\"}"
+        mode="${mode%%\"*}"
+      fi
       sketchybar --trigger aerospace_mode_change MODE="$mode"
       ;;
     *'"_event":"focused-workspace-changed"'* | *'"_event":"window-detected"'* | *'"_event":"focus-changed"'*)
