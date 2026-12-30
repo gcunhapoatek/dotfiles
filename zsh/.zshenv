@@ -27,6 +27,13 @@ fi
 export NVM_DIR="$HOME/.nvm"
 
 nvm-prepend-default-bin() {
+  # A node already on PATH is the parent's `nvm use`: keep it in front.
+  local -a active=(${(M)path:#$NVM_DIR/versions/node/*/bin})
+  active=(${^active}(N-/))
+  if (( $#active )); then
+    path=("$active[1]" $path)
+    return 0
+  fi
   local version alias_file="$NVM_DIR/alias/default" hops=0
   # Aliases chain (default → lts/* → lts/lithium → v26.13.1): follow alias
   # files until the value is no longer one. Bounded in case of a cycle.
@@ -51,10 +58,16 @@ nvm-prepend-default-bin
 export SDKMAN_DIR="$HOME/.sdkman"
 
 sdkman-prepend-candidates() {
-  local candidate_dir
+  local candidate_dir name
+  local -a active
   for candidate_dir in "$SDKMAN_DIR"/candidates/*/current(N); do
+    name=${candidate_dir:h:t}
+    # Likewise, a version already on PATH is the parent's `sdk use`.
+    active=(${(M)path:#$SDKMAN_DIR/candidates/$name/*/bin})
+    active=(${^active}(N-/))
+    (( $#active )) && candidate_dir=${active[1]:h}
     path=("$candidate_dir/bin" $path)
-    export "${(U)${candidate_dir:h:t}}_HOME=$candidate_dir"
+    export "${(U)name}_HOME=$candidate_dir"
   done
 }
 sdkman-prepend-candidates
