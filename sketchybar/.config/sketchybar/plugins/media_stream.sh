@@ -4,17 +4,29 @@
 # title/artist to a cache file, then fires media_update; plugins/media.sh
 # renders from that cache, so a sketchybar reload repaints without a new query.
 #
-# Started by sketchybarrc on every load. The pidfile keeps it single-instance
-# across reloads; as a child of the brew service it stops with sketchybar.
+# Started by sketchybarrc on every load. The newest copy wins: it stops the one
+# named in the pidfile, so a reload picks up changes to this script and restarts a
+# stuck stream. As a child of the brew service it stops with sketchybar.
 
 STATE="${TMPDIR:-/tmp}/sketchybar-media-${USER}"
 PIDFILE="${TMPDIR:-/tmp}/sketchybar-media-stream-${USER}.pid"
 US=$'\x1f' # ASCII unit separator: not IFS whitespace, so empty fields survive
 
+# The parent goes first so it can't respawn a child. Children are listed before
+# that, because they are reparented once it dies.
+stop_tree() {
+  local child children
+  children="$(pgrep -P "$1")"
+  kill "$1" 2>/dev/null
+  for child in $children; do
+    stop_tree "$child"
+  done
+}
+
 if [ -r "$PIDFILE" ]; then
   OLD="$(cat "$PIDFILE" 2>/dev/null)"
   if [ -n "$OLD" ] && ps -p "$OLD" -o command= 2>/dev/null | grep -q 'media_stream\.sh'; then
-    exit 0
+    stop_tree "$OLD"
   fi
 fi
 printf '%s' "$$" >"$PIDFILE"
