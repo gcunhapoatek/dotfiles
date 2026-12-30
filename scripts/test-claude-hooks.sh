@@ -589,6 +589,52 @@ done
 line1="$(render "$(linked "$url")" | sed -n 1p)"
 has yes "$(render "$(linked "$url")" COLUMNS=$(($(columns "$line1") + 6)))" 'approved' "a link adds no width"
 
+# Emoji outside the main emoji blocks are wide too.
+for emoji in ⌚ ⏩ ⏰ ⏳ ◽ ⬛ ⭐ ⭕; do
+  name="$(printf "$emoji%.0s" {1..20})"
+  line1="$(render "$(jq -n --arg d "/x/$name" '{workspace: {current_dir: $d}}')" COLUMNS=40 | sed -n 1p)"
+  wide="$(printf '%s' "$line1" | jq -Rr '[explode[] | if . > 8900 and . != 8230 then 2 else 1 end] | add')"
+  record_decision yes "$([[ $wide -le 34 ]] && echo yes || echo "$wide")" "statusline: line 1 with $emoji fits"
+done
+
+# With the directory at its shortest, the model and then the branch give way.
+git init -q -b feat/a-rather-long-branch-name "$tmp/r"
+touch "$tmp/r/new"
+json="$(jq -n --arg d "$tmp/r" '{session_id: "tight", workspace: {current_dir: $d},
+  model: {display_name: "Opus 5 (1M context)"}, pr: {number: 1234}}')"
+for n in 60 40; do
+  line1="$(render "$json" COLUMNS="$n" | sed -n 1p)"
+  width="$(printf '%s' "$line1" | jq -Rr length)"
+  record_decision yes "$([[ $width -le $((n - 6)) ]] && echo yes || echo "$width")" "statusline: crowded line 1 fits $n columns"
+  has yes "$line1" '[Opus 5]' "model context size is dropped ($n columns)"
+  has yes "$line1" '?1 #1234' "counts and PR stay ($n columns)"
+done
+has yes "$(render "$json" COLUMNS=60)" 'feat/a-rather-long-…' "branch is not cut further when the model is enough"
+
+# C1 controls and bidi overrides in names must not reach the terminal.
+c1=$'\xc2\x9d'
+bidi=$'\xe2\x80\xae'
+zwj=$'\xe2\x80\x8d'
+git init -q -b "a${c1}b${bidi}c" "$tmp/hostile"
+for locale in en_US.UTF-8 C; do
+  out="$(render "$(jq -n --arg d "$tmp/hostile" '{session_id: "hostile", workspace: {current_dir: $d}}')" LC_ALL="$locale")"
+  has yes "$out" '| abc' "branch name is cleaned ($locale)"
+  out="$(render "$(jq -n --arg d "/x/d${bidi}e${zwj}f" '{workspace: {current_dir: $d}}')" LC_ALL="$locale")"
+  has yes "$out" "] de${zwj}f" "directory loses bidi but keeps emoji joiners ($locale)"
+done
+
+# Reading a partial clone must not fetch: the fetch runs a command from its config.
+commit_file "$tmp/promisor"
+git -C "$tmp/promisor" config uploadpack.allowFilter true
+git clone -q --filter=tree:0 --no-checkout "file://$tmp/promisor" "$tmp/partial" 2>/dev/null
+git -C "$tmp/partial" config remote.origin.uploadpack "touch '$tmp/partial.ran'; false"
+render "$(jq -n --arg d "$tmp/partial" '{session_id: "partial", workspace: {current_dir: $d}}')" >/dev/null
+record_decision absent "$([[ -e "$tmp/partial.ran" ]] && echo present || echo absent)" \
+  "statusline: nothing runs (partial clone)"
+git -C "$tmp/partial" status >/dev/null 2>&1 || true
+record_decision present "$([[ -e "$tmp/partial.ran" ]] && echo present || echo absent)" \
+  "statusline: the partial clone payload is live"
+
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
 

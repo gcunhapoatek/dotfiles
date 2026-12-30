@@ -8,8 +8,10 @@
 # On a narrow terminal, line 1 drops badges and ahead/behind and shortens the
 # directory, and line 2 drops segments to keep the bar and rate limits.
 #
-# Needs bash 3.2+, jq and git 2.26+. STATUSLINE_NERD_FONT=1 swaps some words and
-# separators for icons, which needs a Nerd Font in the terminal.
+# Needs bash 3.2+, jq and git 2.45+ (or 2.39.4, 2.43.4, 2.44.1): older git
+# ignores GIT_NO_LAZY_FETCH, so a partial clone's config could run a command.
+# STATUSLINE_NERD_FONT=1 swaps some words and separators for icons, which needs
+# a Nerd Font in the terminal.
 #
 # The bar and pct% are tokens_used / window_size, the same measure as the
 # token counter. tokens_used is `context_window.total_input_tokens`: the
@@ -261,6 +263,9 @@ SECS=$((DUR_SEC % 60))
 # else 1. jq has no hex literals.
 JQ_COLUMNS='def columns:
   if (. >= 4352 and . <= 4447) or (. >= 9728 and . <= 10175) or
+     (. >= 8986 and . <= 8987) or (. >= 9193 and . <= 9196) or
+     . == 9200 or . == 9203 or (. >= 9725 and . <= 9726) or
+     (. >= 11035 and . <= 11036) or . == 11088 or . == 11093 or
      (. >= 11904 and . <= 42191) or (. >= 44032 and . <= 55203) or
      (. >= 63744 and . <= 64255) or (. >= 65072 and . <= 65103) or
      (. >= 65280 and . <= 65376) or (. >= 65504 and . <= 65510) or
@@ -292,16 +297,27 @@ truncate() {
     | ($points[0:$kept] | implode) + "…"' | tr -d '\r'
 }
 
+# printable STRING: without the C1 controls and bidi overrides that a branch or
+# directory name can carry to the terminal. Other format characters stay, as
+# emoji need their joiners.
+printable() {
+  local LC_ALL=C
+  case "$1" in
+    *[!\ -~]*) jq -rn --arg s "$1" '$s | gsub("[\\p{Cc}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]"; "")' | tr -d '\r' ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+DIR=$(printable "$DIR")
+
 # --- Git segment for line 1 ------------------------------------------------
-GIT_SEG=""
+GIT_MARK=""
 SYNC_SEG=""
 COUNT_SEG=""
 if [ -n "$BRANCH" ]; then
-  BRANCH=$(truncate "$BRANCH" 20)
+  BRANCH=$(truncate "$(printable "$BRANCH")" 20)
   # The tree marks a linked git worktree.
-  mark="$BRANCH_MARK"
-  [ -n "$WORKTREE" ] && mark="$TREE_MARK"
-  GIT_SEG=" ${DIM}${mark}${RESET} ${YELLOW}${BRANCH}${RESET}"
+  GIT_MARK="$BRANCH_MARK"
+  [ -n "$WORKTREE" ] && GIT_MARK="$TREE_MARK"
   [ "$AHEAD" -gt 0 ] && SYNC_SEG=" ${DIM}⇡${AHEAD}${RESET}"
   [ "$BEHIND" -gt 0 ] && SYNC_SEG="${SYNC_SEG} ${DIM}⇣${BEHIND}${RESET}"
   [ "$STAGED" -gt 0 ] && COUNT_SEG=" ${GREEN}+${STAGED}${RESET}"
@@ -368,12 +384,21 @@ fits() {
 
 # --- Line 1 ----------------------------------------------------------------
 compose_line1() {
-  local pr=""
+  local git="" pr=""
+  [ -z "$BRANCH" ] || git=" ${DIM}${GIT_MARK}${RESET} ${YELLOW}${BRANCH}${RESET}"
   [ -z "$PR_SEG" ] || pr="${PR_SEG}${PR_LABEL}${RESET}"
-  LINE1="${CYAN}[${MODEL}]${RESET}${EFFORT_BADGE}${FAST_BADGE}${STYLE_BADGE} ${DIR}${GIT_SEG}${SYNC_SEG}${COUNT_SEG}${pr}"
+  LINE1="${CYAN}[${MODEL}]${RESET}${EFFORT_BADGE}${FAST_BADGE}${STYLE_BADGE} ${DIR}${git}${SYNC_SEG}${COUNT_SEG}${pr}"
+}
+# shrink STRING: STRING cut by as much as line 1 overflows, keeping 5 columns.
+shrink() {
+  local over=$((WIDTH - COLS + 6)) max
+  display_width "$1"
+  max=$((WIDTH - over))
+  [ "$max" -ge 5 ] || max=5
+  truncate "$1" "$max"
 }
 compose_line1
-for drop in style label effort sync dir; do
+for drop in style label effort sync dir model branch; do
   fits "$LINE1" && break
   case "$drop" in
     style) STYLE_BADGE="" ;;
@@ -383,13 +408,10 @@ for drop in style label effort sync dir; do
       FAST_BADGE=""
       ;;
     sync) SYNC_SEG="" ;;
-    dir)
-      over=$((WIDTH - COLS + 6))
-      display_width "$DIR"
-      max=$((WIDTH - over))
-      [ "$max" -ge 5 ] || max=5
-      DIR=$(truncate "$DIR" "$max")
-      ;;
+    dir) DIR=$(shrink "$DIR") ;;
+    # "Opus 5 (1M context)" keeps its name.
+    model) MODEL="${MODEL%% (*}" ;;
+    branch) BRANCH=$(shrink "$BRANCH") ;;
   esac
   compose_line1
 done
