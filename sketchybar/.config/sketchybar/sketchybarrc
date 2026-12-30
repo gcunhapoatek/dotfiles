@@ -99,7 +99,7 @@ sketchybar --add item aerospace_controller left \
            --set aerospace_controller drawing=off \
                                       script="$PLUGIN_DIR/aerospace.sh" \
                                       update_freq=15 \
-           --subscribe aerospace_controller aerospace_workspace_change
+           --subscribe aerospace_controller aerospace_workspace_change system_woke display_change
 
 ##### Left Items #####
 # Blank spacer between the workspace pills and the front_app/media group.
@@ -129,7 +129,7 @@ sketchybar --add item front_app_controller left \
            --set front_app_controller drawing=off \
                                       script="$PLUGIN_DIR/front_app.sh" \
                                       update_freq=15 \
-           --subscribe front_app_controller aerospace_workspace_change
+           --subscribe front_app_controller aerospace_workspace_change system_woke display_change
 
 # Blank spacer between the front_app group and now playing.
 sketchybar --add item media_sep left \
