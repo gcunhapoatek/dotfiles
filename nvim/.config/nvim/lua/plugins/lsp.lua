@@ -150,6 +150,13 @@ return {
 				"golangci-lint",
 			},
 		},
+		config = function(_, opts)
+			local installer = require("mason-tool-installer")
+			installer.setup(opts)
+			-- The plugin runs itself from a VimEnter autocmd, which has already
+			-- fired by VeryLazy.
+			installer.run_on_start()
+		end,
 	},
 	{
 		"neovim/nvim-lspconfig",
