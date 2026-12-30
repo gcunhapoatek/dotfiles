@@ -235,7 +235,13 @@ on-mode-changed = []
     esc = 'mode main' # no reload-config: auto-reload-config already applies saves
     r = ['flatten-workspace-tree', 'mode main'] # reset layout
     f = ['layout floating tiling', 'mode main'] # Toggle between floating and tiling layout
-    backspace = ['close-all-windows-but-current', 'mode main']
+    # Closing unfocused windows sends no AeroSpace event, so refresh the bar by
+    # hand; the sleep gives the apps time to close.
+    backspace = [
+        'close-all-windows-but-current',
+        'exec-and-forget sleep 1; sketchybar --trigger aerospace_workspace_change',
+        'mode main',
+    ]
 
     alt-shift-h = ['join-with left', 'mode main']
     alt-shift-j = ['join-with down', 'mode main']
