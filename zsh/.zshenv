@@ -42,11 +42,15 @@ nvm-prepend-default-bin() {
     alias_file="$NVM_DIR/alias/$version"
   done
   [[ -n $version ]] || return 0
-  # nvm stores alias as "22.22.2" but directories are "v22.22.2".
-  [[ "$version" != v* ]] && version="v$version"
-  if [[ -d "$NVM_DIR/versions/node/$version/bin" ]]; then
-    path=("$NVM_DIR/versions/node/$version/bin" $path)
-  fi
+  # nvm stores "22.22.2" but directories are "v22.22.2". A partial "22", or
+  # "node"/"stable", means the highest installed version that matches.
+  local -a found
+  case $version in
+    node|stable) found=($NVM_DIR/versions/node/v*/bin(Nn/)) ;;
+    *) found=($NVM_DIR/versions/node/v${version#v}{,.*}/bin(Nn/)) ;;
+  esac
+  (( $#found )) && path=("$found[-1]" $path)
+  return 0
 }
 nvm-prepend-default-bin
 
