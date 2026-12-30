@@ -203,6 +203,24 @@ run_in "$tmp/repo" block "git -C $tmp/on\\ main push -f"
 run_in "$tmp/on-main" allow "git -C \"$tmp/off main\" push -f"
 run_in "$tmp/repo" block "bash -c \"cd '$tmp/on main' && git push -f\""
 
+# Tags, attached option values and search patterns are not forced pushes.
+run_in "$tmp/on-main" allow "git push -f --tags"
+run_in "$tmp/on-main" allow "git push -f --tags origin"
+run_in "$tmp/repo" block "git push -f --tags origin main"
+while read -r expect input; do
+  [[ -n "$expect" ]] || continue
+  run_case "$HOOKS/pre-tool-use.sh" "$expect" "$input"
+done <<'EOF'
+allow git push -odeploy origin main
+allow git push -ofoo origin main
+block git push -fo ci.skip origin main
+block git push -uf origin main
+allow git grep "git push -f origin main"
+allow git -C /tmp grep "git push -f origin main"
+allow git log --grep "git push -f origin main"
+allow git log --grep="git push -f origin main"
+EOF
+
 # Large commands must finish well inside the hook's 5 s timeout.
 big="$(perl -e 'print "ls", q{ "some quoted words"} x 5500')"
 for input in "$big" "$big push"; do

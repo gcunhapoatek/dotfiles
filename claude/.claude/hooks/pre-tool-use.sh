@@ -19,7 +19,7 @@
 # false-positive — unless the heredoc feeds a shell interpreter, in which case
 # the body is the script and is scanned. That copy also drops comments and
 # backslash-newline continuations. Quoted text that is data (a -m/--body/--title
-# argument, or anything quoted in echo/printf/grep/rg) is blanked; other quoted
+# argument, or anything quoted in echo/printf/grep/rg/git grep) is blanked; other quoted
 # strings are kept with the quotes removed, so `bash -c "git push -f"` is still
 # caught. The check runs per simple command (split on ; && || | & newlines,
 # subshells and substitutions) so flags from one command don't leak into
@@ -84,8 +84,8 @@ fi
 # anything quoted in an echo/printf/grep/rg. Other quoted strings stay, since
 # they may be a real argument (`git push -f origin "main"`) or code
 # (`bash -c "..."`, `ssh host "..."`).
-data_cmd_re='^\s*(?:echo|printf|grep|rg)\s'
-data_flag_re='(?:^|\s)(?:-[a-zA-Z]*m|-[tb]|--(?:message|body|title|notes|subject|description|comment|reason))(?:=|\s*)$'
+data_cmd_re='^\s*(?:echo|printf|grep|rg|git(?:\s+-C\s+\S+)?\s+grep)\s'
+data_flag_re='(?:^|\s)(?:-[a-zA-Z]*m|-[tb]|--(?:message|body|title|notes|subject|description|comment|reason|grep))(?:=|\s*)$'
 scan="$(printf '%s' "$scan" | CMD_RE="$data_cmd_re" FLAG_RE="$data_flag_re" perl -0777 -ne '
   my ($data_cmd, $data_flag) = (qr/$ENV{CMD_RE}/, qr/$ENV{FLAG_RE}/);
   # $bound: a "#" here would start a comment.
@@ -163,7 +163,7 @@ cwd_after_cd() {
 
 # check_push ARGS... — the arguments of one `git push`, run in $repo_dir.
 check_push() {
-  local force=0 all=0 delete=0 prune=0 tok dst positional=0 skip=0 named=0
+  local force=0 all=0 delete=0 prune=0 tok dst flags positional=0 skip=0 named=0
   local -a refspecs=()
   for tok in "$@"; do
     if [[ $skip -eq 1 ]]; then
@@ -178,10 +178,13 @@ check_push() {
     --pru | --prun | --prune) prune=1 ;;
     -d | --de | --del | --dele | --delet | --delete) delete=1 ;;
     -o | --push-option | --repo | --receive-pack | --exec) skip=1 ;;
+    --tags) named=1 ;; # pushes tags only, not the checked-out branch
     --*) ;;
     -*)
-      [[ "$tok" == *f* ]] && force=1
-      [[ "$tok" == *d* ]] && delete=1
+      flags="${tok%%o*}" # what follows -o is its value
+      [[ "$flags" == *f* ]] && force=1
+      [[ "$flags" == *d* ]] && delete=1
+      [[ "$tok" == "${flags}o" ]] && skip=1
       ;;
     # Redirections are not refspecs; a bare operator also takes the next word.
     '>' | '>>' | '<' | [0-9]'>' | [0-9]'>>') skip=1 ;;
