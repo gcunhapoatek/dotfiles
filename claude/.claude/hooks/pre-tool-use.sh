@@ -21,9 +21,10 @@
 # backslash-newline continuations. Quoted text that is data (a -m/--body/--title
 # argument, or anything quoted in echo/printf/grep/rg) is blanked; other quoted
 # strings are kept with the quotes removed, so `bash -c "git push -f"` is still
-# caught. The check runs per simple command (split on ; && || | & newlines and
-# subshell delimiters) so flags from one command don't leak into another. `cd`
-# and `git -C` are followed to find which repository's branch is checked out.
+# caught. The check runs per simple command (split on ; && || | & newlines,
+# subshells and substitutions) so flags from one command don't leak into
+# another. `cd` and `git -C` are followed to find which repository's branch is
+# checked out.
 #
 # Must stay bash 3.2 compatible: macOS /bin/bash is what `env bash` resolves to.
 
@@ -150,13 +151,13 @@ cwd_after_cd() {
   for tok in "$@"; do
     case "$tok" in
     -L | -P | -e | -- | *[\<\>]*) ;;
-    *) dirs+=("$tok") ;;
+    *) dirs+=("${tok//$sp/ }") ;;
     esac
   done
   case ${#dirs[@]} in
   0) cwd="$HOME" ;;
   1) cwd="$(join_dir "$cwd" "${dirs[0]}")" ;;
-  *) cwd='?' ;; # a path with spaces, split apart once its quotes were removed
+  *) cwd='?' ;; # an unquoted path that splits into several words
   esac
 }
 
@@ -170,11 +171,12 @@ check_push() {
       continue
     fi
     case "$tok" in
-    -f | --force | --force-with-lease*) force=1 ;;
-    --all) all=1 ;;
-    --mirror) all=1; force=1 ;; # mirror overwrites and deletes remote refs
-    --prune) prune=1 ;;
-    -d | --delete) delete=1 ;;
+    # git accepts any unambiguous abbreviation of a long option.
+    -f | --force | --force-w*) force=1 ;;
+    --al | --all) all=1 ;;
+    --mi | --mir | --mirr | --mirro | --mirror) all=1; force=1 ;; # overwrites and deletes
+    --pru | --prun | --prune) prune=1 ;;
+    -d | --de | --del | --dele | --delet | --delete) delete=1 ;;
     -o | --push-option | --repo | --receive-pack | --exec) skip=1 ;;
     --*) ;;
     -*)
@@ -222,13 +224,124 @@ check_push() {
   return 0
 }
 
-# Quotes removed, ${VAR}/${VAR:?…}/${VAR:-…} → $VAR (so braces can delimit
-# groups), then one simple command per line. `$(` leaves its `$` behind so the
-# argument it fills still reads as a variable.
-segments="$(printf '%s' "$scan" | tr -d "\"'" | perl -pe 's/\$\{(\w+)(?::?[-?=+][^}]*)?\}/\$$1/g; s/\$\(/\$\n/g; s/\|\||&&|[;|&(){}`]/\n/g')"
+# One simple command per line, with quotes removed. A perl scanner, not a split
+# on metacharacters, so that:
+#   - a substitution leaves $SUB in its command, and its body comes separately
+#   - a quoted string stays one word, its whitespace masked as \002. One that
+#     mentions push is also scanned as code (`bash -c "..."`).
+#   - subshell and substitution bodies sit between \003( and \003) lines, and
+#     a command next to a pipe or before `&` starts with \003|
+#   - `2>&1` and `&>file` are redirections, not separators
+segments="$(printf '%s' "$scan" | perl -0777 -ne '
+  my @out;
+
+  sub code { my ($c) = @_; pos($c) = 0; parse(\$c, "") }
+
+  sub body {
+    my ($t, $end) = @_;
+    push @out, "\x03(";
+    parse($t, $end);
+    push @out, "\x03)";
+  }
+
+  sub word {
+    my ($s) = @_;
+    (my $flat = $s) =~ tr/"\x27\\//d;
+    if ($s =~ /\s/ && $flat =~ /push/) {
+      push @out, "\x03(";
+      code($s);
+      push @out, "\x03)";
+    }
+    $s =~ s/\s/\x02/g;
+    return $s;
+  }
+
+  sub double_quoted {
+    my ($t) = @_;
+    my $s = "";
+    while (pos($$t) < length $$t) {
+      if ($$t =~ /\G"/gc) { last }
+      if ($$t =~ /\G\\([\\"\$`])/gc) { $s .= $1 }
+      elsif ($$t =~ /\G\$\(/gc) { body($t, ")"); $s .= "\$SUB" }
+      elsif ($$t =~ /\G`/gc) { body($t, "`"); $s .= "\$SUB" }
+      elsif ($$t =~ /\G([^"\\\$`]+)/gc || $$t =~ /\G(.)/sgc) { $s .= $1 }
+    }
+    return $s;
+  }
+
+  sub parse {
+    my ($t, $end) = @_;
+    my ($seg, $prev) = ("", "");
+    my $flush = sub {
+      my ($sep) = @_;
+      if ($seg !~ /\S/) {
+        $prev = $sep if $sep ne "\n";
+      } else {
+        my $piped = $prev eq "|" || $sep eq "|" || $sep eq "&";
+        push @out, ($piped ? "\x03|" : "") . $seg;
+        $prev = $sep;
+      }
+      $seg = "";
+    };
+    while (pos($$t) < length $$t) {
+      if ($end ne "" && $$t =~ /\G\Q$end\E/gc) { last }
+      if ($$t =~ /\G(?:\$|[<>])\(/gc) { body($t, ")"); $seg .= "\$SUB" }
+      elsif ($$t =~ /\G`/gc) { body($t, "`"); $seg .= "\$SUB" }
+      elsif ($$t =~ /\G\(/gc) { $flush->(";"); body($t, ")"); $prev = "" }
+      elsif ($$t =~ /\G\x27([^\x27]*)\x27/gc) { $seg .= word($1) }
+      elsif ($$t =~ /\G"/gc) { $seg .= word(double_quoted($t)) }
+      elsif ($$t =~ /\G\x27/gc) { }
+      elsif ($$t =~ /\G\\(.)/sgc) {
+        my $c = $1;
+        $seg .= $c =~ /\s/ ? "\x02" : $c =~ /["\x27]/ ? "\\" : "\\$c";
+      }
+      elsif ($$t =~ /\G(&>>?|>>|<<<?|[<>]&|>\||[<>])/gc) {
+        my $op = $1;
+        $op =~ s/^&|\|$//;
+        $op = ">" if $op eq ">&" && $$t !~ /\G(?=[\d-])/;
+        # Keep `main>log` two words; only digits (a descriptor) may touch.
+        $seg .= " " if substr($seg, -8) !~ /(?:^|\s)\d*$/;
+        $seg .= $op;
+      }
+      elsif ($$t =~ /\G(\|\||&&|;;|\|&|[;|&\n{})])/gc) {
+        my $sep = $1;
+        $flush->($sep eq "|&" ? "|" : $sep =~ /^(?:\||&|\n)$/ ? $sep : ";");
+      }
+      elsif ($$t =~ /\G([^\$`()\x27"\\&<>;|\n{}]+)/gc || $$t =~ /\G(.)/sgc) {
+        $seg .= $1;
+      }
+    }
+    $flush->(";");
+  }
+
+  tr/\x02\x03//d;
+  s/\$\{(\w+)(?::?[-?=+][^}\$`]*)?\}/\$$1/g;
+  code($_);
+  print join("\n", @out);
+')"
 
 cwd=.
+sp=$'\002' # a space inside a quoted word
+saved=()
+depth=0
 while IFS= read -r seg; do
+  case "$seg" in
+  $'\003(')
+    saved[depth]="$cwd"
+    depth=$((depth + 1))
+    continue
+    ;;
+  $'\003)')
+    depth=$((depth - 1))
+    cwd="${saved[depth]}"
+    continue
+    ;;
+  esac
+  piped=0
+  if [[ "$seg" == $'\003|'* ]]; then
+    piped=1
+    seg="${seg:2}"
+  fi
   # Not ${seg//[[:space:]]/}: quadratic in bash 3.2 on long segments.
   [[ "$seg" == *[![:space:]]* ]] || continue
   set -f
@@ -243,7 +356,8 @@ while IFS= read -r seg; do
     *) break ;;
     esac
   done
-  if [[ $first -lt $n ]]; then
+  # A `cd` next to a pipe or before `&` moves only its own subshell.
+  if [[ $first -lt $n && $piped -eq 0 ]]; then
     case "${toks[$first]}" in
     cd | pushd) cwd_after_cd "${toks[@]:$((first + 1))}" ;;
     popd) cwd='?' ;;
@@ -267,7 +381,8 @@ while IFS= read -r seg; do
     while [[ $j -lt $n ]]; do
       case "${toks[$j]}" in
       -C)
-        repo_dir="$(join_dir "$repo_dir" "${toks[$((j + 1))]:-}")"
+        dir="${toks[$((j + 1))]:-}"
+        repo_dir="$(join_dir "$repo_dir" "${dir//$sp/ }")"
         j=$((j + 2))
         ;;
       --git-dir | --work-tree)

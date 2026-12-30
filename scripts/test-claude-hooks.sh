@@ -162,6 +162,47 @@ run_in "$tmp/on-main" allow "git -C $tmp/repo push -f"
 run_in "$tmp/on-main" allow "cd $tmp/repo && git push -f"
 run_in "$tmp/repo" allow 'cd "$DIR" && git push -f origin feature'
 
+# Substitutions, redirections and abbreviated flags must not hide a forced push.
+while read -r expect input; do
+  [[ -n "$expect" ]] || continue
+  run_case "$HOOKS/pre-tool-use.sh" "$expect" "$input"
+done <<'EOF'
+block git push $(true) -f origin main
+block git push `true` -f origin main
+block git push origin 2>&1 -f main
+block git push &>push.log -f origin main
+block git push >& push.log -f origin main
+block git push --force-w origin main
+block git push --del origin main
+block git push --mirr origin
+block git push -f --al origin
+block git push --pru origin 'refs/heads/*:refs/heads/*'
+block echo "$(git push -f origin main)"
+block echo "`git push -f origin main`"
+block git commit -m "$(git push -f origin main)"
+block echo ${X:-$(git push -f origin main)}
+block bash -c "bash -c \"git push -f origin main\""
+block bash -c "true; git push -f origin main"
+allow git push origin feature 2>&1 | tail -n 1
+allow git push -f origin feature &>push.log
+EOF
+
+# Subshells keep their `cd` to themselves, and quoted paths stay one word.
+git init -q -b main "$tmp/on main"
+git init -q -b feature "$tmp/off main"
+run_in "$tmp/on-main" block "(cd $tmp/repo) && git push -f"
+run_in "$tmp/on-main" block "cd $tmp/repo | true; git push -f"
+run_in "$tmp/on-main" block "true | cd $tmp/repo; git push -f"
+run_in "$tmp/on-main" block "cd $tmp/repo & git push -f"
+run_in "$tmp/on-main" block "echo \$(cd $tmp/repo) && git push -f"
+run_in "$tmp/repo" allow "(cd $tmp/on-main) && git push -f"
+run_in "$tmp/repo" block "(cd $tmp/on-main && git push -f)"
+run_in "$tmp/repo" block "git -C \"$tmp/on main\" push -f"
+run_in "$tmp/repo" block "cd \"$tmp/on main\" && git push -f"
+run_in "$tmp/repo" block "git -C $tmp/on\\ main push -f"
+run_in "$tmp/on-main" allow "git -C \"$tmp/off main\" push -f"
+run_in "$tmp/repo" block "bash -c \"cd '$tmp/on main' && git push -f\""
+
 # Large commands must finish well inside the hook's 5 s timeout.
 big="$(perl -e 'print "ls", q{ "some quoted words"} x 5500')"
 for input in "$big" "$big push"; do
