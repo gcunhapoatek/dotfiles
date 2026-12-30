@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Per-monitor front-app indicator with MRU state cache.
-# $NAME = front_app.<mon>, where <mon> is AeroSpace's
-# %{monitor-appkit-nsscreen-screens-id} (the numbering sketchybar's `display=`
-# uses). Script runs for every front_app.* item on each
-# aerospace_workspace_change event (AeroSpace workspace/focus/window changes):
+# Run by the hidden front_app_controller item on each aerospace_workspace_change
+# event (AeroSpace workspace/focus/window changes):
 #   1. Refresh cache from globally focused window (monitor, workspace, app).
-#      Idempotent — multiple invocations for the same event write the same key.
-#   2. Render this item's monitor from its (monitor, workspace) cache entry,
-#      falling back to first window in the workspace if no entry exists or the
-#      cached app no longer has a window there.
+#   2. Render every front_app.<mon> item from its (monitor, workspace) cache
+#      entry, falling back to first window in the workspace if no entry exists or
+#      the cached app no longer has a window there.
+# <mon> is AeroSpace's %{monitor-appkit-nsscreen-screens-id} (the numbering
+# sketchybar's `display=` uses).
 #
 # Cache lives under $TMPDIR per-user; survives sketchybar reloads, clears on
 # reboot. Bash 3.2 compatible.
 source "$CONFIG_DIR/icon_map.sh"
+source "$CONFIG_DIR/workspaces.sh"
 
 STATE_DIR="${TMPDIR:-/tmp}/sketchybar-front-app-${USER}"
 mkdir -p "$STATE_DIR"
@@ -28,41 +28,41 @@ if [ -n "$FOCUSED" ]; then
   fi
 fi
 
-# --- 2. Render this monitor -----------------------------------------------
+# --- 2. Render every monitor ----------------------------------------------
 # `list-workspaces --monitor N` takes AeroSpace's spatial monitor-id, not the
 # NSScreen index, so filter the --all listing instead.
-MON="${NAME##*.}"
-VIS=$(aerospace list-workspaces --all --format '%{monitor-appkit-nsscreen-screens-id}%{tab}%{workspace-is-visible}%{tab}%{workspace}' 2>/dev/null |
-  awk -F'\t' -v mon="$MON" '$1 == mon && $2 == "true" { print $3; exit }')
-if [ -z "$VIS" ]; then
-  sketchybar --set "$NAME" drawing=off
-  exit 0
-fi
+VISIBLE=$(aerospace list-workspaces --all --format '%{monitor-appkit-nsscreen-screens-id}%{tab}%{workspace-is-visible}%{tab}%{workspace}' 2>/dev/null)
+WINDOWS=$(aerospace list-windows --all --format '%{workspace}%{tab}%{app-name}' 2>/dev/null)
 
-APP=""
-CACHE_FILE="$STATE_DIR/mon$MON-ws$VIS"
-if [ -f "$CACHE_FILE" ]; then
-  APP=$(cat "$CACHE_FILE" 2>/dev/null)
-fi
+ARGS=()
+for mon in $(seq 1 "$MAX_MONITORS"); do
+  VIS=$(awk -F'\t' -v mon="$mon" '$1 == mon && $2 == "true" { print $3; exit }' <<<"$VISIBLE")
+  APPS=""
+  if [ -n "$VIS" ]; then
+    APPS=$(awk -F'\t' -v ws="$VIS" '$1 == ws { print $2 }' <<<"$WINDOWS")
+  fi
 
-# Verify cached app still has a window in the visible workspace.
-if [ -n "$APP" ]; then
-  HIT=$(aerospace list-windows --workspace "$VIS" --format '%{app-name}' 2>/dev/null | grep -Fx -- "$APP" | head -n 1)
-  if [ -z "$HIT" ]; then
+  APP=""
+  CACHE_FILE="$STATE_DIR/mon$mon-ws$VIS"
+  if [ -n "$VIS" ] && [ -f "$CACHE_FILE" ]; then
+    APP=$(cat "$CACHE_FILE" 2>/dev/null)
+  fi
+
+  # Verify cached app still has a window in the visible workspace.
+  if [ -n "$APP" ] && ! grep -qFx -- "$APP" <<<"$APPS"; then
     APP=""
     rm -f "$CACHE_FILE"
   fi
-fi
 
-# Fallback: first window in workspace (tree order).
-if [ -z "$APP" ]; then
-  APP=$(aerospace list-windows --workspace "$VIS" --format '%{app-name}' 2>/dev/null | head -n 1)
-fi
+  # Fallback: first window in workspace (tree order).
+  [ -n "$APP" ] || APP="${APPS%%$'\n'*}"
 
-if [ -z "$APP" ]; then
-  sketchybar --set "$NAME" drawing=off
-  exit 0
-fi
+  if [ -z "$APP" ]; then
+    ARGS+=(--set "front_app.$mon" drawing=off)
+  else
+    __icon_map "$APP"
+    ARGS+=(--set "front_app.$mon" drawing=on icon="$icon_result" label="$APP")
+  fi
+done
 
-__icon_map "$APP"
-sketchybar --set "$NAME" drawing=on icon="$icon_result" label="$APP"
+sketchybar "${ARGS[@]}"
