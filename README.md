@@ -47,6 +47,13 @@ brew services start sketchybar   # starts at login from now on
 open -a AeroSpace                # starts at login from now on
 ```
 
+Two macOS settings, both under System Settings:
+
+- **Menu Bar:** set "Automatically hide and show the menu bar" to **Always**, so
+  SketchyBar can take its place.
+- **Privacy & Security → Accessibility:** allow AeroSpace, which needs it to
+  manage windows.
+
 Then add identity and secrets to the [`*.local` files](#per-machine-overrides-local)
 and run `make check`. It reports missing agent skills until you finish the Node
 step.
