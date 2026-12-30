@@ -61,7 +61,7 @@ rgf() {
     --delimiter '\t' \
     --bind "start:reload:$rg_cmd" \
     --bind "change:reload:$rg_cmd" \
-    --preview 'bat --color=always --decorations=always --style=numbers --highlight-line {2} {1}' \
+    --preview 'bat --color=always --decorations=always --style=numbers --highlight-line {2} -- {1}' \
     --preview-window '+{2}/2' \
     --bind 'ctrl-/:change-preview-window(down|hidden|)' \
     --bind 'enter:become(${=EDITOR:-nvim} +{2} -- {1})'
