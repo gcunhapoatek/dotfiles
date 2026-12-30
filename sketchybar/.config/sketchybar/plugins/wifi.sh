@@ -17,8 +17,12 @@ IFACE=""
 if [ -z "$IFACE" ]; then
   IFACE="$(networksetup -listallhardwareports 2>/dev/null |
     awk '/Hardware Port: Wi-Fi/{getline; print $2; exit}')"
-  IFACE="${IFACE:-en0}"
-  printf '%s' "$IFACE" >"$IFACE_CACHE"
+  # Only a resolved port is cached, so a failed lookup is retried next poll.
+  if [ -n "$IFACE" ]; then
+    printf '%s' "$IFACE" >"$IFACE_CACHE"
+  else
+    IFACE=en0
+  fi
 fi
 
 SSID="$(ipconfig getsummary "$IFACE" 2>/dev/null | awk -F' SSID : ' '/ SSID : / {print $2; exit}')"
