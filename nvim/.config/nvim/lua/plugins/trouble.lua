@@ -1,6 +1,8 @@
 return {
 	"folke/trouble.nvim",
 	cmd = "Trouble",
+	-- Provides the `todo` source, and otherwise loads only once a file is open.
+	dependencies = { "folke/todo-comments.nvim" },
 	opts = {},
 	keys = {
 		{ "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", desc = "Diagnostics (Trouble)" },
