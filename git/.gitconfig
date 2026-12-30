@@ -155,10 +155,11 @@
 	# -D, not -d: squash-merged branches never count as merged to git. Only
 	# branches whose upstream is gone are listed, but that includes ones with
 	# unpushed local commits: check `git branch -vv` before running. Pruning
-	# comes from fetch.prune.
+	# comes from fetch.prune. A branch tracking another local branch also shows
+	# as gone once that one is deleted, hence the refs/remotes/ match.
 	cleanup = "!git fetch && \
-		git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | \
-		awk '/\\[gone\\]/ {print $1}' | \
+		git for-each-ref --format='%(refname:short) %(upstream:track) %(upstream)' refs/heads | \
+		awk '/\\[gone\\] refs\\/remotes\\// {print $1}' | \
 		xargs -n 1 git branch -D"
 
 # gh as the GitHub credential helper (from `gh auth setup-git`). The empty
