@@ -280,7 +280,6 @@ return {
 					end
 
 					-- Route `gq` through conform when it has a formatter for this ft.
-					-- Only evaluated on `gq`, so conform stays lazy until then.
 					vim.bo[buf].formatexpr = "v:lua.require'conform'.formatexpr()"
 				end,
 			})

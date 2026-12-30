@@ -7,7 +7,9 @@ local prettier = { "prettierd" }
 
 return {
 	"stevearc/conform.nvim",
-	event = { "BufWritePre" },
+	-- Loaded with the buffer: loading on BufWritePre alone is too late for conform
+	-- to format that first save.
+	event = { "BufReadPre", "BufNewFile", "BufWritePre" },
 	cmd = { "ConformInfo" },
 	keys = {
 		{
