@@ -87,7 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: bash -n on tracked shell scripts
+      - name: bash -n on tracked shell scripts and sketchybarrc
         run: |
           fail=0
           while IFS= read -r f; do
@@ -95,7 +95,7 @@ jobs:
               echo "::error::syntax error: $f"
               fail=1
             fi
-          done < <(git ls-files '*.sh')
+          done < <(git ls-files '*.sh' sketchybar/.config/sketchybar/sketchybarrc)
           exit $fail
       - name: zsh -n on the zsh package
         run: |
