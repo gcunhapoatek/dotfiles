@@ -1,7 +1,8 @@
 gui:
+  nerdFontsVersion: '3'
   theme:
     activeBorderColor:
-      - '#94e2d5'
+      - '#b4befe'
       - bold
     inactiveBorderColor:
       - '#a6adc8'
@@ -9,10 +10,16 @@ gui:
       - '#89b4fa'
     selectedLineBgColor:
       - '#313244'
+    inactiveViewSelectedLineBgColor:
+      - '#313244'
+    markedBaseCommitFgColor:
+      - '#89b4fa'
+    markedBaseCommitBgColor:
+      - '#f9e2af'
     cherryPickedCommitBgColor:
       - '#45475a'
     cherryPickedCommitFgColor:
-      - '#94e2d5'
+      - '#b4befe'
     unstagedChangesColor:
       - '#f38ba8'
     defaultFgColor:
@@ -21,3 +28,10 @@ gui:
       - '#f9e2af'
     authorColors:
       '*': '#b4befe'
+git:
+  diffRenderers:
+    # Colors and layout come from [delta] in ~/.gitconfig.
+    - command: delta --paging=never --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
+os:
+  # Edits open in the parent Neovim when lazygit runs inside it.
+  editPreset: nvim-remote

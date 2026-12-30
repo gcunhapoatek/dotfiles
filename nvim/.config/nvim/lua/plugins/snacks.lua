@@ -15,6 +15,8 @@ return {
 			},
 		},
 		explorer = { enabled = true },
+		-- Keep the theme in lazygit's own config instead of one derived from highlights.
+		lazygit = { configure = false },
 		indent = { enabled = true },
 		input = { enabled = true },
 		picker = {
