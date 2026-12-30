@@ -12,7 +12,7 @@ fzfprev() {
     --ghost 'Type in your query' \
     --border-label ' FZF PREVIEW ' --input-label ' Input ' --header-label ' File Type ' \
     --footer-label ' Hashes ' \
-    --preview 'bat --color=always --decorations=always --style=numbers --line-range=:500 {}' \
+    --preview 'bat --color=always --decorations=always --style=numbers --line-range=:500 -- {}' \
     --bind 'result:transform-list-label:
         if [[ -z $FZF_QUERY ]]; then
           printf " %s items " $FZF_MATCH_COUNT
@@ -20,7 +20,7 @@ fzfprev() {
           printf " %s matches for [%s] " $FZF_MATCH_COUNT "$FZF_QUERY"
         fi' \
     --bind 'focus:bg-cancel+transform-preview-label:[[ -n {} ]] && printf " Previewing [%s] " {}' \
-    --bind 'focus:+bg-transform-header:[[ -n {} ]] && file --brief {}' \
+    --bind 'focus:+bg-transform-header:[[ -n {} ]] && file --brief -- {}' \
     --bind 'focus:+bg-transform-footer:f={}
         if [[ ! -f $f ]]; then
           :
@@ -33,7 +33,7 @@ fzfprev() {
           printf "SHA1:   %s\n" "$(sha1sum < "$f" | cut -d" " -f1)"
           printf "SHA256: %s\n" "$(sha256sum < "$f" | cut -d" " -f1)"
         fi' \
-    --bind 'ctrl-r:change-list-label( Reloading the list )+reload(git ls-files 2>/dev/null || fd --type f --hidden --follow --exclude .git --strip-cwd-prefix)' \
+    --bind 'ctrl-r:change-list-label( Reloading the list )+reload(git -c core.quotePath=false ls-files 2>/dev/null || fd --type f --hidden --follow --exclude .git --strip-cwd-prefix)' \
     "$@"
 }
 
