@@ -209,7 +209,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash \"$HOME/.claude/statusline.sh\"",
+    "command": "STATUSLINE_NERD_FONT=1 bash \"$HOME/.claude/statusline.sh\"",
     "padding": 1,
     "refreshInterval": 30
   },

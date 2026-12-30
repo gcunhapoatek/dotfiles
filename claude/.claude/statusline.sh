@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Global statusLine command. Reads Claude Code's JSON session data on stdin
 # and prints two lines:
-#   Line 1: [Model] effort fast [style] cwd | ⑂worktree branch +staged ~modified ?untracked #PR state
-#   Line 2: <bar> pct% | tokens_used/window_size | $cost | +added/-removed | Mm Ss or HhMm | cache | 5h% 7d%
-# On a narrow terminal, line 1 drops badges and shortens the directory, and
-# line 2 drops segments to keep the bar and rate limits.
+#   Line 1: [Model] effort fast [style] cwd | ⑂worktree branch ⇡ahead ⇣behind +staged ~modified ?untracked #PR state
+#   Line 2: <bar> pct% | tokens_used/window_size | $cost | +added/-removed | Mm Ss or HhMm | cache | miss: cause | 5h% ⇡pace ↻reset 7d% ⇡pace ↻reset
+# Pace is how many points the used % is ahead of the time passed in the window.
+# The #PR number links to the pull request.
+# On a narrow terminal, line 1 drops badges and ahead/behind and shortens the
+# directory, and line 2 drops segments to keep the bar and rate limits.
 #
-# Needs bash 3.2+, jq and git 2.26+.
+# Needs bash 3.2+, jq and git 2.26+. STATUSLINE_NERD_FONT=1 swaps some words and
+# separators for icons, which needs a Nerd Font in the terminal.
 #
 # The bar and pct% are tokens_used / window_size, the same measure as the
 # token counter. tokens_used is `context_window.total_input_tokens`: the
@@ -32,7 +35,7 @@ input="$(cat)"
 # --- jq extraction (single call, US-separated to keep empty fields stable) --
 # Control characters are flattened so a value cannot cut the record short, shift
 # fields or send escapes to the terminal. Windows jq writes CRLF, hence the tr.
-IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL RL5_AT RL7_AT CACHE_SEEN CACHE_WARM CACHE_EXPIRES PR_NUM PR_STATE PR_KIND COMPACT_PCT FAST_MODE RECACHE_TOK < <(
+IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE RL5 RL7 EFFORT WORKTREE LINES_ADD LINES_DEL RL5_AT RL7_AT CACHE_SEEN CACHE_WARM CACHE_EXPIRES PR_NUM PR_STATE PR_KIND COMPACT_PCT FAST_MODE RECACHE_TOK MISS_AT MISS_CAUSE PR_URL < <(
   printf '%s' "$input" | jq -r '
     def int: if type == "number" then floor else . end;
     [
@@ -60,8 +63,12 @@ IFS=$'\x1f' read -r MODEL CWD SESSION_ID IN_TOK CTX_SIZE COST_USD DUR_MS STYLE R
       .pr.kind // "",
       (.context_window.used_percentage // "" | int),
       (.fast_mode == true),
-      (.prompt_cache.recache_tokens_if_cold // 0 | int)
-    ] | map(tostring | gsub("[[:cntrl:]]"; " ")) | join("\u001f")' 2>/dev/null | tr -d '\r'
+      (.prompt_cache.recache_tokens_if_cold // 0 | int),
+      (.prompt_cache.last_miss_at // 0 | int),
+      ([.prompt_cache.last_miss_cause.causes? | arrays | .[] | strings | select(. != "unknown")]
+        | if length > 1 then "\(.[0]) +\(length - 1)" else .[0] // "" end),
+      .pr.url // ""
+    ]| map(tostring | gsub("[[:cntrl:]]"; " ")) | join("\u001f")' 2>/dev/null | tr -d '\r'
 )
 
 # Malformed or empty input leaves fields blank; keep the arithmetic below quiet.
@@ -77,6 +84,7 @@ RL5_AT=$(int_or 0 "${RL5_AT:-}")
 RL7_AT=$(int_or 0 "${RL7_AT:-}")
 CACHE_EXPIRES=$(int_or 0 "${CACHE_EXPIRES:-}")
 RECACHE_TOK=$(int_or 0 "${RECACHE_TOK:-}")
+MISS_AT=$(int_or 0 "${MISS_AT:-}")
 : "${COST_USD:=0}" "${MODEL:=claude}" "${CWD:=}"
 # session_id becomes part of a path: accept only the characters ids are made of.
 [[ "${SESSION_ID:-}" =~ ^[A-Za-z0-9_-]+$ ]] || SESSION_ID=no-session
@@ -122,7 +130,8 @@ has_repo_filter() {
 }
 
 # branch_only and full_status print "branch, staged, modified, untracked,
-# unchecked", US-separated, or nothing outside a repository.
+# unchecked", US-separated, or nothing outside a repository. full_status adds
+# "ahead, behind".
 branch_only() {
   local head
   head=$(git -C "$1" symbolic-ref --short -q HEAD 2>/dev/null ||
@@ -141,6 +150,8 @@ full_status() {
     awk '
       $1 == "#" && $2 == "branch.oid"  { oid = substr($3, 1, 7) }
       $1 == "#" && $2 == "branch.head" { head = $3 }
+      # "+2 -1", absent without an upstream.
+      $1 == "#" && $2 == "branch.ab"   { ahead = substr($3, 2); behind = substr($4, 2) }
       $1 == "1" || $1 == "2" {
         if (substr($2, 1, 1) != ".") staged++
         if (substr($2, 2, 1) != ".") modified++
@@ -150,7 +161,7 @@ full_status() {
       END {
         if (head == "") exit
         if (head == "(detached)") head = oid
-        printf "%s\037%d\037%d\037%d\0370", head, staged, modified, untracked
+        printf "%s\037%d\037%d\037%d\0370\037%d\037%d", head, staged, modified, untracked, ahead, behind
       }'
 }
 
@@ -173,8 +184,9 @@ if [ "$stale" -eq 1 ]; then
       rm -f "$tmp_cache" 2>/dev/null
   fi
 fi
-IFS=$'\x1f' read -r BRANCH STAGED MODIFIED UNTRACKED UNCHECKED < <(printf '%s\n' "$status_line")
+IFS=$'\x1f' read -r BRANCH STAGED MODIFIED UNTRACKED UNCHECKED AHEAD BEHIND < <(printf '%s\n' "$status_line")
 : "${BRANCH:=}" "${STAGED:=0}" "${MODIFIED:=0}" "${UNTRACKED:=0}" "${UNCHECKED:=0}"
+: "${AHEAD:=0}" "${BEHIND:=0}"
 
 # --- Colors + thresholds ---------------------------------------------------
 CYAN=$'\033[36m'
@@ -190,6 +202,24 @@ elif [ "$COMPACT_PCT" -ge 70 ]; then
   BAR_COLOR="$YELLOW"
 else
   BAR_COLOR="$GREEN"
+fi
+
+# --- Icons -----------------------------------------------------------------
+BRANCH_MARK='|'
+TREE_MARK='| ⑂'
+FAST_MARK=fast
+CACHE_MARK=cache
+COLD_MARK='cache cold'
+# The icons in use, for fits() to count.
+ICONS=''
+if [ "${STATUSLINE_NERD_FONT:-}" = "1" ]; then
+  # Bytes, because bash 3.2 has no \u escapes.
+  BRANCH_MARK=$'\xef\x90\x98'
+  TREE_MARK=$'\xef\x86\xbb'
+  FAST_MARK=$'\xef\x83\xa7'
+  CACHE_MARK=$'\xf3\xb0\x86\xbc'
+  COLD_MARK=$'\xef\x8b\x9c'
+  ICONS="$BRANCH_MARK $TREE_MARK $FAST_MARK $CACHE_MARK $COLD_MARK"
 fi
 
 # --- Progress bar ----------------------------------------------------------
@@ -264,21 +294,27 @@ truncate() {
 
 # --- Git segment for line 1 ------------------------------------------------
 GIT_SEG=""
+SYNC_SEG=""
+COUNT_SEG=""
 if [ -n "$BRANCH" ]; then
   BRANCH=$(truncate "$BRANCH" 20)
-  GIT_SEG=" ${DIM}|${RESET}"
-  # Worktree marker — present only for linked git worktrees.
-  [ -n "$WORKTREE" ] && GIT_SEG="${GIT_SEG} ${DIM}⑂${RESET}"
-  GIT_SEG="${GIT_SEG} ${YELLOW}${BRANCH}${RESET}"
-  [ "$STAGED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${GREEN}+${STAGED}${RESET}"
-  [ "$MODIFIED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${YELLOW}~${MODIFIED}${RESET}"
-  [ "$UNTRACKED" -gt 0 ] && GIT_SEG="${GIT_SEG} ${DIM}?${UNTRACKED}${RESET}"
-  [ "$UNCHECKED" -eq 1 ] && GIT_SEG="${GIT_SEG} ${DIM}unchecked${RESET}"
+  # The tree marks a linked git worktree.
+  mark="$BRANCH_MARK"
+  [ -n "$WORKTREE" ] && mark="$TREE_MARK"
+  GIT_SEG=" ${DIM}${mark}${RESET} ${YELLOW}${BRANCH}${RESET}"
+  [ "$AHEAD" -gt 0 ] && SYNC_SEG=" ${DIM}⇡${AHEAD}${RESET}"
+  [ "$BEHIND" -gt 0 ] && SYNC_SEG="${SYNC_SEG} ${DIM}⇣${BEHIND}${RESET}"
+  [ "$STAGED" -gt 0 ] && COUNT_SEG=" ${GREEN}+${STAGED}${RESET}"
+  [ "$MODIFIED" -gt 0 ] && COUNT_SEG="${COUNT_SEG} ${YELLOW}~${MODIFIED}${RESET}"
+  [ "$UNTRACKED" -gt 0 ] && COUNT_SEG="${COUNT_SEG} ${DIM}?${UNTRACKED}${RESET}"
+  [ "$UNCHECKED" -eq 1 ] && COUNT_SEG="${COUNT_SEG} ${DIM}unchecked${RESET}"
 fi
 
 # Open pull request, or GitLab merge request, for the branch.
 PR_SEG=""
 PR_LABEL=""
+LINK_OPEN=""
+LINK_CLOSE=""
 if [ -n "$BRANCH" ] && [ -n "${PR_NUM:-}" ]; then
   PR_MARK="#"
   [ "${PR_KIND:-}" = "mr" ] && PR_MARK="!"
@@ -289,7 +325,13 @@ if [ -n "$BRANCH" ] && [ -n "${PR_NUM:-}" ]; then
     draft) PR_COLOR="$DIM" PR_LABEL=" draft" ;;
     *) PR_COLOR="$DIM" PR_LABEL="" ;;
   esac
-  PR_SEG=" ${PR_COLOR}${PR_MARK}${PR_NUM}"
+  # OSC 8 hyperlink. The jq step turned control characters into spaces, so
+  # refusing spaces also refuses a URL that could end the sequence early.
+  if [[ "${PR_URL:-}" =~ ^https://[^[:space:]]+$ ]]; then
+    LINK_OPEN=$'\033]8;;'"${PR_URL}"$'\a'
+    LINK_CLOSE=$'\033]8;;\a'
+  fi
+  PR_SEG=" ${PR_COLOR}${LINK_OPEN}${PR_MARK}${PR_NUM}${LINK_CLOSE}"
 fi
 
 # --- Output style badge (hide when absent or "default") --------------------
@@ -304,7 +346,7 @@ EFFORT_BADGE=""
 
 # --- Fast mode badge -------------------------------------------------------
 FAST_BADGE=""
-[ "${FAST_MODE:-}" = "true" ] && FAST_BADGE=" ${YELLOW}fast${RESET}"
+[ "${FAST_MODE:-}" = "true" ] && FAST_BADGE=" ${YELLOW}${FAST_MARK}${RESET}"
 
 # --- Fit to the terminal ---------------------------------------------------
 # Claude Code sets COLUMNS. It asks for 4 spare columns plus twice the
@@ -313,11 +355,11 @@ COLS=$(int_or 0 "${COLUMNS:-}")
 # fits LINE: true when LINE fits; leaves its visible width in WIDTH.
 fits() {
   local plain="$1" code glyph
-  for code in "$CYAN" "$GREEN" "$YELLOW" "$RED" "$DIM" "$RESET"; do
+  for code in "$CYAN" "$GREEN" "$YELLOW" "$RED" "$DIM" "$RESET" "$LINK_OPEN" "$LINK_CLOSE"; do
     plain="${plain//"$code"/}"
   done
   # One byte per glyph, so the count also holds under LANG=C.
-  for glyph in █ ░ ↻ ⑂ …; do
+  for glyph in █ ░ ↻ ⑂ … ⇡ ⇣ $ICONS; do
     plain="${plain//"$glyph"/x}"
   done
   display_width "$plain"
@@ -328,10 +370,10 @@ fits() {
 compose_line1() {
   local pr=""
   [ -z "$PR_SEG" ] || pr="${PR_SEG}${PR_LABEL}${RESET}"
-  LINE1="${CYAN}[${MODEL}]${RESET}${EFFORT_BADGE}${FAST_BADGE}${STYLE_BADGE} ${DIR}${GIT_SEG}${pr}"
+  LINE1="${CYAN}[${MODEL}]${RESET}${EFFORT_BADGE}${FAST_BADGE}${STYLE_BADGE} ${DIR}${GIT_SEG}${SYNC_SEG}${COUNT_SEG}${pr}"
 }
 compose_line1
-for drop in style label effort dir; do
+for drop in style label effort sync dir; do
   fits "$LINE1" && break
   case "$drop" in
     style) STYLE_BADGE="" ;;
@@ -340,6 +382,7 @@ for drop in style label effort dir; do
       EFFORT_BADGE=""
       FAST_BADGE=""
       ;;
+    sync) SYNC_SEG="" ;;
     dir)
       over=$((WIDTH - COLS + 6))
       display_width "$DIR"
@@ -387,12 +430,18 @@ CACHE_SEG=""
 if [ "${CACHE_SEEN:-}" = "true" ]; then
   cache_left=$(time_left "$CACHE_EXPIRES")
   if [ "${CACHE_WARM:-}" = "true" ] && [ -n "$cache_left" ]; then
-    CACHE_SEG=" ${DIM}|${RESET} ${GREEN}cache ${cache_left}${RESET}"
+    CACHE_SEG=" ${DIM}|${RESET} ${GREEN}${CACHE_MARK} ${cache_left}${RESET}"
   else
     recache=""
     [ "$RECACHE_TOK" -gt 0 ] && recache=" $(human "$RECACHE_TOK")"
-    CACHE_SEG=" ${DIM}|${RESET} ${YELLOW}cache cold${recache}${RESET}"
+    CACHE_SEG=" ${DIM}|${RESET} ${YELLOW}${COLD_MARK}${recache}${RESET}"
   fi
+fi
+
+# Why the prompt cache last missed, for five minutes after the miss.
+MISS_SEG=""
+if [ -n "${MISS_CAUSE:-}" ] && [ "$MISS_AT" -gt 0 ] && [ $((NOW - MISS_AT)) -lt 300 ]; then
+  MISS_SEG=" ${DIM}|${RESET} ${YELLOW}miss: ${MISS_CAUSE}${RESET}"
 fi
 
 # Rate limits are absent for non-subscribers.
@@ -405,35 +454,53 @@ rl_color() {
     printf '%s' "$GREEN"
   fi
 }
-# rl_window LABEL PCT RESETS_AT SHOW_RESET
+# rl_pace PCT RESETS_AT WINDOW_SECONDS: points by which usage is ahead of the
+# time passed. Under 10 is noise, mostly early in a window.
+rl_pace() {
+  local left=$(($2 - NOW)) pace
+  [ "$left" -gt 0 ] && [ "$left" -le "$3" ] || return 0
+  pace=$(($1 - ($3 - left) * 100 / $3))
+  [ "$pace" -lt 10 ] || printf ' %s⇡%s%s' "$YELLOW" "$pace" "$RESET"
+}
+# rl_window LABEL PCT RESETS_AT WINDOW_SECONDS
 rl_window() {
   local left=""
   [ "$2" -ge 0 ] || return 0
-  [ "$4" -eq 1 ] && left=$(time_left "$3")
+  [ "$SHOW_RESET" -eq 1 ] && left=$(time_left "$3")
   printf ' %s%s:%s%%%s' "$(rl_color "$2")" "$1" "$2" "$RESET"
+  [ "$SHOW_PACE" -eq 0 ] || rl_pace "$2" "$3" "$4"
   [ -z "$left" ] || printf ' %s↻%s%s' "$DIM" "$left" "$RESET"
 }
-# rl_segment SHOW_RESET
 rl_segment() {
   local windows
-  windows="$(rl_window 5h "$RL5" "$RL5_AT" "$1")$(rl_window 7d "$RL7" "$RL7_AT" "$1")"
+  windows="$(rl_window 5h "$RL5" "$RL5_AT" 18000)$(rl_window 7d "$RL7" "$RL7_AT" 604800)"
   [ -z "$windows" ] || printf ' %s|%s%s' "$DIM" "$RESET" "$windows"
 }
-RL_SEG=$(rl_segment 1)
+SHOW_RESET=1
+SHOW_PACE=1
+RL_SEG=$(rl_segment)
 
 compose_line2() {
-  LINE2="${BAR_COLOR}${BAR}${RESET} ${PCT_INT}%${TOK_SEG}${COST_SEG}${CHURN_SEG}${DUR_SEG}${CACHE_SEG}${RL_SEG}"
+  LINE2="${BAR_COLOR}${BAR}${RESET} ${PCT_INT}%${TOK_SEG}${COST_SEG}${CHURN_SEG}${DUR_SEG}${CACHE_SEG}${MISS_SEG}${RL_SEG}"
 }
 compose_line2
-for drop in resets duration churn cache tokens cost; do
+for drop in resets miss duration churn cache tokens cost pace; do
   fits "$LINE2" && break
   case "$drop" in
-    resets) RL_SEG=$(rl_segment 0) ;;
+    resets)
+      SHOW_RESET=0
+      RL_SEG=$(rl_segment)
+      ;;
+    miss) MISS_SEG="" ;;
     duration) DUR_SEG="" ;;
     churn) CHURN_SEG="" ;;
     cache) CACHE_SEG="" ;;
     tokens) TOK_SEG="" ;;
     cost) COST_SEG="" ;;
+    pace)
+      SHOW_PACE=0
+      RL_SEG=$(rl_segment)
+      ;;
   esac
   compose_line2
 done

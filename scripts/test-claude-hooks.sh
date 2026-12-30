@@ -299,7 +299,8 @@ render() {
   # The Claude Code sandbox sets core.fsmonitor=false through these, which
   # would hide what the statusline itself does.
   printf '%s' "$json" |
-    env -u COLUMNS -u GIT_CONFIG_COUNT -u GIT_CONFIG_PARAMETERS TMPDIR="$tmp/sl" "$@" bash "$STATUSLINE" 2>&1 |
+    env -u COLUMNS -u STATUSLINE_NERD_FONT -u GIT_CONFIG_COUNT -u GIT_CONFIG_PARAMETERS \
+      TMPDIR="$tmp/sl" "$@" bash "$STATUSLINE" 2>&1 |
     sed $'s/\033\\[[0-9;]*m//g'
 }
 # has WANT TEXT NEEDLE LABEL — WANT is yes or no.
@@ -363,7 +364,7 @@ record_decision absent "$([[ -e "$tmp/escaped" ]] && echo present || echo absent
 
 # The colour follows the auto-compact window; bar and pct% follow the full one.
 bar_colour() {
-  printf '%s' "$1" | env -u COLUMNS TMPDIR="$tmp/sl" bash "$STATUSLINE" | sed -n $'2s/^\033\\[\\([0-9]*\\)m.*/\\1/p'
+  printf '%s' "$1" | env -u COLUMNS -u STATUSLINE_NERD_FONT TMPDIR="$tmp/sl" bash "$STATUSLINE" | sed -n $'2s/^\033\\[\\([0-9]*\\)m.*/\\1/p'
 }
 json='{"context_window":{"total_input_tokens":360000,"context_window_size":1000000,"used_percentage":92}}'
 record_decision 31 "$(bar_colour "$json")" "statusline: red bar near compaction"
@@ -467,6 +468,126 @@ for locale in en_US.UTF-8 C; do
   wide="$(printf '%s' "$line1" | jq -Rr '[explode[] | if . > 12000 then 2 else 1 end] | add')"
   record_decision yes "$([[ $wide -le 26 ]] && echo yes || echo "$wide")" "statusline: wide line 1 fits ($locale)"
 done
+
+# Nerd Font icons are opt-in; without them the words stay.
+icon_branch=$'\xef\x90\x98'
+icon_tree=$'\xef\x86\xbb'
+icon_fast=$'\xef\x83\xa7'
+icon_cache=$'\xf3\xb0\x86\xbc'
+icon_cold=$'\xef\x8b\x9c'
+# columns LINE: visible width of a rendered line, links excluded.
+columns() { printf '%s' "$1" | sed $'s/\033]8;;[^\007]*\007//g' | jq -Rr length; }
+
+repo="$(jq -n --arg d "$tmp/branched" '{session_id: "icons", workspace: {current_dir: $d}, fast_mode: true,
+  prompt_cache: {caching_observed: true, warm: true, expires_at: (now + 750 | floor)}}')"
+out="$(render "$repo" STATUSLINE_NERD_FONT=1)"
+has yes "$out" "$icon_branch cached-branch" "branch icon"
+has yes "$out" "$icon_fast" "fast icon"
+has no "$out" 'fast' "fast icon replaces the word"
+has yes "$out" "$icon_cache 12m" "cache icon"
+has no "$out" 'cache 12m' "cache icon replaces the word"
+out="$(render "$repo")"
+has yes "$out" '| cached-branch' "branch separator without icons"
+has yes "$out" ' fast ' "fast word without icons"
+has yes "$out" 'cache 12m' "cache word without icons"
+has no "$out" "$icon_branch" "no icons unless asked"
+
+tree="$(jq -n --arg d "$tmp/branched" '{session_id: "icons", workspace: {current_dir: $d, git_worktree: "wt"}}')"
+out="$(render "$tree" STATUSLINE_NERD_FONT=1)"
+has yes "$out" "$icon_tree cached-branch" "worktree icon"
+has no "$out" "$icon_branch" "worktree icon replaces the branch icon"
+has yes "$(render "$tree")" '| ⑂ cached-branch' "worktree marker without icons"
+cold='{"prompt_cache":{"caching_observed":true,"warm":false,"recache_tokens_if_cold":45000}}'
+has yes "$(render "$cold" STATUSLINE_NERD_FONT=1)" "$icon_cold 45K" "cold cache icon"
+
+# A line that exactly fits keeps everything, so each icon counts as one column.
+for locale in en_US.UTF-8 C; do
+  full="$(render "$repo" STATUSLINE_NERD_FONT=1 LC_ALL="$locale")"
+  for n in 1 2; do
+    line="$(printf '%s' "$full" | sed -n "${n}p")"
+    cut="$(render "$repo" STATUSLINE_NERD_FONT=1 LC_ALL="$locale" COLUMNS=$(($(columns "$line") + 6)) | sed -n "${n}p")"
+    record_decision "$line" "$cut" "statusline: exact fit with icons, line $n ($locale)"
+  done
+done
+
+# Commits ahead of and behind the upstream.
+empty_commit() {
+  git -C "$1" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false \
+    -c core.hooksPath=/dev/null commit -q --allow-empty -m "$2"
+}
+git init -q -b cached-branch "$tmp/upstream"
+empty_commit "$tmp/upstream" base
+git clone -q "$tmp/upstream" "$tmp/clone"
+json="$(jq -n --arg d "$tmp/clone" '{session_id: "even", workspace: {current_dir: $d}}')"
+out="$(render "$json")"
+has no "$out" '⇡' "nothing ahead of an even upstream"
+has no "$out" '⇣' "nothing behind an even upstream"
+empty_commit "$tmp/upstream" theirs
+empty_commit "$tmp/clone" ours
+empty_commit "$tmp/clone" more
+git -C "$tmp/clone" fetch -q
+touch "$tmp/clone/new"
+json="$(jq -n --arg d "$tmp/clone" '{session_id: "diverged", workspace: {current_dir: $d}}')"
+has yes "$(render "$json")" 'cached-branch ⇡2 ⇣1 ?1' "commits ahead and behind"
+has yes "$(render "$json")" 'cached-branch ⇡2 ⇣1 ?1' "commits ahead and behind from the cache"
+for locale in en_US.UTF-8 C; do
+  line1="$(render "$json" COLUMNS=33 LC_ALL="$locale" | sed -n 1p)"
+  has no "$line1" '⇡' "narrow terminal drops ahead and behind ($locale)"
+  has yes "$line1" '] clone |' "ahead and behind go before the directory ($locale)"
+done
+has no "$(render "$(jq -n --arg d "$tmp/branched" '{session_id: "alone", workspace: {current_dir: $d}}')")" \
+  '⇡' "no upstream, no ahead count"
+
+# Rate-limit pace: used % minus the % of the window that has passed.
+# limits KEY PCT RESETS_IN
+limits() {
+  jq -n --arg k "$1" --argjson p "$2" --argjson in "$3" \
+    '{rate_limits: {($k): {used_percentage: $p, resets_at: (now + $in | floor)}}}'
+}
+has yes "$(render "$(limits five_hour 62 9000)")" '5h:62% ⇡12 ↻2h' "ahead of pace"
+has yes "$(render "$(limits seven_day 60 302400)")" '7d:60% ⇡10 ↻3d' "seven-day pace"
+has no "$(render "$(limits five_hour 59 9000)")" '⇡' "under 10 points is noise"
+has no "$(render "$(limits five_hour 20 9000)")" '⇡' "behind pace"
+has no "$(render "$(limits five_hour 62 -60)")" '⇡' "no pace after the reset"
+has no "$(render "$(limits five_hour 62 20000)")" '⇡' "no pace beyond the window"
+has no "$(render '{"rate_limits":{"five_hour":{"used_percentage":62}}}')" '⇡' "no pace without a reset time"
+for locale in en_US.UTF-8 C; do
+  line2="$(render "$(limits five_hour 62 9000)" COLUMNS=36 LC_ALL="$locale" | sed -n 2p)"
+  has yes "$line2" '5h:62% ⇡12' "narrow terminal keeps pace ($locale)"
+  has no "$line2" '$0.00' "cost goes before pace ($locale)"
+  line2="$(render "$(limits five_hour 62 9000)" COLUMNS=26 LC_ALL="$locale" | sed -n 2p)"
+  has no "$line2" '⇡' "pace is dropped last ($locale)"
+  has yes "$line2" '5h:62%' "rate limit stays without pace ($locale)"
+done
+
+# Cause of a recent prompt cache miss. miss AGE CAUSES_JSON
+miss() {
+  jq -n --argjson age "$1" --argjson causes "$2" \
+    '{prompt_cache: {last_miss_at: (now - $age | floor), last_miss_cause: {causes: $causes}}}'
+}
+has yes "$(render "$(miss 60 '["tools_changed"]')")" 'miss: tools_changed' "recent miss cause"
+has yes "$(render "$(miss 60 '["tools_changed","model_changed","x"]')")" 'miss: tools_changed +2' "several causes"
+has no "$(render "$(miss 301 '["tools_changed"]')")" 'miss' "old miss hidden"
+has no "$(render "$(miss 60 '["unknown"]')")" 'miss' "unknown cause hidden"
+has no "$(render "$(miss 60 null)")" 'miss' "miss without causes hidden"
+has no "$(render '{"prompt_cache":{"last_miss_at":null,"last_miss_cause":null}}')" 'miss' "no miss yet"
+line2="$(render "$(miss 60 '["tools_changed"]')" COLUMNS=55 | sed -n 2p)"
+has no "$line2" 'miss' "narrow terminal drops the miss cause"
+has yes "$line2" '0m 0s' "miss cause goes before the duration"
+
+# Only a plain https URL makes the pull request number a link.
+linked() {
+  jq -n --arg d "$tmp/branched" --arg u "$1" \
+    '{session_id: "link", workspace: {current_dir: $d}, pr: {number: 12, review_state: "approved", url: $u}}'
+}
+url='https://example.com/owner/repo/pull/12'
+out="$(render "$(linked "$url")")"
+has yes "$out" $'\033]8;;'"$url"$'\a#12\033]8;;\a approved' "pull request link"
+for bad in 'javascript:alert(1)' $'https://example.com/\a' 'https://example.com/a b'; do
+  has no "$(render "$(linked "$bad")")" $'\033]8' "no link for ${bad%%:*} with unsafe content"
+done
+line1="$(render "$(linked "$url")" | sed -n 1p)"
+has yes "$(render "$(linked "$url")" COLUMNS=$(($(columns "$line1") + 6)))" 'approved' "a link adds no width"
 
 mkdir -p "$tmp/nojq"
 has yes "$(printf '{}' | PATH="$tmp/nojq" "$BASH" "$STATUSLINE" 2>&1)" 'jq not found' "missing jq"
