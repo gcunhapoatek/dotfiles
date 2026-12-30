@@ -11,6 +11,8 @@ PACKAGES     := $(filter-out $(EXCLUDE),$(patsubst %/,%,$(wildcard */)))
 # (runtime state). The regex needs a prefix before ".claude", so it does not
 # match claude/.claude, which is that package's real payload.
 STOW         := stow --target=$(HOME) --dir=$(DOTFILES_DIR)
+CHECK_LINKS  := $(DOTFILES_DIR)/scripts/dangling-links.sh check
+PRUNE_LINKS  := $(DOTFILES_DIR)/scripts/dangling-links.sh prune
 
 # --- Output styling -------------------------------------------------------
 # Colors are disabled automatically when stderr is not a TTY or NO_COLOR is set.
@@ -72,6 +74,7 @@ brew: ## Install/update Homebrew deps from Brewfile
 restow: ## Re-symlink every package (idempotent)
 	$(call banner,Restow)
 	$(call count,$(words $(PACKAGES)))
+	@$(PRUNE_LINKS)
 	@fail=0; for pkg in $(PACKAGES); do \
 		if err=$$($(STOW) --restow "$$pkg" 2>&1); then \
 			printf "  $(OK) %s\n" "$$pkg"; \
@@ -102,7 +105,7 @@ unstow: ## Unstow a single package: make unstow PKG=nvim
 check: ## Run every check (stow, brew, parity, claude config, skills, syntax, ghostty); fails if any fails
 	@$(MAKE) --no-print-directory -k check-stow check-brew check-parity check-claude check-skills check-syntax check-ghostty
 
-check-stow: ## Stow dry-run for every package
+check-stow: ## Stow dry-run for every package, and no dangling links
 	$(call banner,Stow dry-run)
 	$(call count,$(words $(PACKAGES)))
 	@fail=0; for pkg in $(PACKAGES); do \
@@ -116,7 +119,9 @@ check-stow: ## Stow dry-run for every package
 			printf "$(C_DIM)%s$(C_RESET)\n" "$$err" | sed 's/^/      /'; \
 			fail=1; \
 		fi; \
-	done; exit $$fail
+	done; \
+	$(CHECK_LINKS) || { printf "  $(FAIL) dangling links — run $(C_BOLD)make restow$(C_RESET)\n"; fail=1; }; \
+	exit $$fail
 
 check-brew: ## Verify every Brewfile dependency is installed
 	$(call banner,Brewfile check)
@@ -194,6 +199,7 @@ status: ## Show per-package stow state and per-machine override files
 		if [ -e "$(HOME)/$$f" ]; then printf " $(OK) %s" "$$f"; \
 		else printf " $(C_DIM)✗ %s$(C_RESET)" "$$f"; fi; \
 	done; printf "\n\n"
+	@$(CHECK_LINKS) || printf "  $(C_YELLOW)~$(C_RESET) dangling links $(C_DIM)(run make restow)$(C_RESET)\n"
 	@for pkg in $(PACKAGES); do \
 		if out=$$($(STOW) -n -v "$$pkg" 2>&1); then \
 			if printf "%s\n" "$$out" | grep -qE '^(LINK|MKDIR):'; then \
@@ -217,7 +223,9 @@ clean: ## Unstow every package (removes all symlinks)
 			printf "$(C_DIM)%s$(C_RESET)\n" "$$err" | sed 's/^/      /'; \
 			fail=1; \
 		fi; \
-	done; exit $$fail
+	done; \
+	$(PRUNE_LINKS) || fail=1; \
+	exit $$fail
 
 skills: ## Install the third-party agent skills in the tracked skills lock (needs Node)
 	$(call banner,Agent skills)
