@@ -10,8 +10,9 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	end,
 })
 
--- Restore cursor position when reopening file
-vim.api.nvim_create_autocmd("BufReadPost", {
+-- Restore cursor position when reopening file. BufWinEnter, not BufReadPost:
+-- the filetype the exclusions need isn't set yet at BufReadPost.
+vim.api.nvim_create_autocmd("BufWinEnter", {
 	group = augroup("last_loc"),
 	callback = function(args)
 		local exclude = { "gitcommit", "gitrebase", "svn", "hgcommit" }
