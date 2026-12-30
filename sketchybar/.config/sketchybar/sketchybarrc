@@ -76,6 +76,7 @@ for mon in $(seq 1 "$MAX_MONITORS"); do
     sketchybar --add item space.$sid.$mon left \
                --set space.$sid.$mon \
                   display=$mon \
+                  drawing=off \
                   background.color=$LAVENDER_CLEAR \
                   background.drawing=on \
                   icon="$sid" \
@@ -117,6 +118,7 @@ for mon in $(seq 1 "$MAX_MONITORS"); do
   sketchybar --add item front_app.$mon left \
              --set front_app.$mon \
                 display=$mon \
+                drawing=off \
                 icon.font="sketchybar-app-font:Regular:16.0" \
                 icon.color=$MAUVE \
                 label.color=$TEXT

@@ -29,10 +29,11 @@ if [ -n "$FOCUSED" ]; then
 fi
 
 # --- 2. Render every monitor ----------------------------------------------
+# A failed query keeps the items as they are rather than hiding them.
 # `list-workspaces --monitor N` takes AeroSpace's spatial monitor-id, not the
 # NSScreen index, so filter the --all listing instead.
-VISIBLE=$(aerospace list-workspaces --all --format '%{monitor-appkit-nsscreen-screens-id}%{tab}%{workspace-is-visible}%{tab}%{workspace}' 2>/dev/null)
-WINDOWS=$(aerospace list-windows --all --format '%{workspace}%{tab}%{app-name}' 2>/dev/null)
+VISIBLE=$(aerospace list-workspaces --all --format '%{monitor-appkit-nsscreen-screens-id}%{tab}%{workspace-is-visible}%{tab}%{workspace}' 2>/dev/null) || exit 0
+WINDOWS=$(aerospace list-windows --all --format '%{workspace}%{tab}%{app-name}' 2>/dev/null) || exit 0
 
 ARGS=()
 for mon in $(seq 1 "$MAX_MONITORS"); do

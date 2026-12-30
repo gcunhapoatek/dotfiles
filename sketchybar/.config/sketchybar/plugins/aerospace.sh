@@ -26,6 +26,10 @@ is_tracked() {
   return 1
 }
 
+# A failed query keeps the pills as they are rather than hiding them all.
+WINDOWS="$(aerospace list-windows --all --format '%{workspace}%{tab}%{app-name}' 2>/dev/null)" || exit 0
+SPACES="$(aerospace list-workspaces --all --format '%{workspace}%{tab}%{monitor-appkit-nsscreen-screens-id}%{tab}%{workspace-is-visible}' 2>/dev/null)" || exit 0
+
 # App icons per workspace, deduped per (workspace, app).
 US=$'\x1f' # ASCII unit separator — dedup key delimiter
 seen="${US}"
@@ -39,14 +43,14 @@ while IFS=$'\t' read -r WS APP; do
   __icon_map "$APP"
   var="icons_$WS"
   printf -v "$var" '%s%s' "${!var:-}" "$icon_result"
-done < <(aerospace list-windows --all --format '%{workspace}%{tab}%{app-name}' 2>/dev/null)
+done <<<"$WINDOWS"
 
 # Owning monitor + visibility per workspace.
 while IFS=$'\t' read -r WS MON VIS; do
   is_tracked "$WS" || continue
   printf -v "mon_$WS" '%s' "$MON"
   printf -v "vis_$WS" '%s' "$VIS"
-done < <(aerospace list-workspaces --all --format '%{workspace}%{tab}%{monitor-appkit-nsscreen-screens-id}%{tab}%{workspace-is-visible}' 2>/dev/null)
+done <<<"$SPACES"
 
 ARGS=()
 for mon in $(seq 1 "$MAX_MONITORS"); do
