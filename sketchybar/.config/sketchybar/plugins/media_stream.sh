@@ -37,10 +37,12 @@ publish() {
 }
 
 # --no-diff: every line carries the full payload ({} when nothing is playing).
+# Newlines become spaces: `read` below takes one line per update.
 # The outer loop restarts the stream if media-control's perl adapter dies.
 while true; do
   media-control stream --no-diff --no-artwork 2>/dev/null |
-    jq --unbuffered -r '.payload | "\(.title // "")\u001f\(.artist // "")"' 2>/dev/null |
+    jq --unbuffered -r 'def line: . // "" | gsub("[\r\n]+"; " ");
+      .payload | "\(.title | line)\u001f\(.artist | line)"' 2>/dev/null |
     while IFS="$US" read -r TITLE ARTIST; do
       publish "$TITLE" "$ARTIST"
     done
