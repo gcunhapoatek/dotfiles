@@ -33,6 +33,8 @@ brew "yazi"                         # → yazi/ package (ships `ya`, the flavor 
 brew "ffmpeg"                       # video thumbnails
 brew "poppler"                      # PDF previews
 brew "sevenzip"                     # archive previews and extraction
+brew "resvg"                        # SVG previews
+brew "imagemagick-full", link: :overwrite # font, HEIC and JPEG XL previews; keg-only, so linked here
 
 # ----- CLI helpers called by zsh custom functions -----
 brew "zstd"                         # .zst/.tar.zst for `extract` (bsdtar shells out to it)
@@ -50,6 +52,9 @@ brew "uv"                           # Python package manager; cache is in the zs
 # ----- Git stack -----
 brew "gh"                           # github cli, → gh/ package
 brew "git-delta"                    # diff pager (referenced by [core] pager = delta)
+
+# ----- AWS -----
+brew "awscli"                       # `aws`, called by awsfed in .zshrc
 
 # ----- Salesforce -----
 brew "sf"                           # salesforce cli; SF_* env in .zshenv
