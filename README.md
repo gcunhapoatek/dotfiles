@@ -110,6 +110,7 @@ Gitignored, and loaded by the tracked configs when present:
 | `~/.gitconfig.local` | `[user]`, commit signing, work `includeIf`; included last, so it wins |
 | `~/.zshrc.local` | Private aliases, API keys, per-machine PATH |
 | `~/.zprofile.local` | Login-shell secrets |
+| `~/.config/sketchybar/weather.local` | City for the weather item, on one line; without it wttr.in guesses from your IP |
 
 ## Client accounts
 

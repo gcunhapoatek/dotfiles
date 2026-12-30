@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Fetch current temperature, condition, sunrise and sunset from wttr.in
-# (auto-IP location). Cache last good result so an offline poll keeps the
-# previous reading.
+# Fetch current temperature, condition, sunrise and sunset from wttr.in, for the
+# city in weather.local (one line, untracked) or else the auto-IP location. Cache
+# last good result so an offline poll keeps the previous reading.
 
 source "$CONFIG_DIR/colors.sh"
 
 CACHE="${TMPDIR:-/tmp}/sketchybar-weather-${USER}"
 
-DATA="$(curl -fsS --max-time 4 'https://wttr.in/?format=%t|%C|%S|%s' 2>/dev/null)"
+CITY=
+# `read` fails on a last line without a newline but still fills CITY.
+[ -r "$CONFIG_DIR/weather.local" ] && IFS= read -r CITY <"$CONFIG_DIR/weather.local"
+DATA="$(curl -fsS --max-time 4 "https://wttr.in/${CITY// /+}?format=%t|%C|%S|%s" 2>/dev/null)"
 
 if [ -n "$DATA" ] && [[ "$DATA" == *"|"* ]]; then
   printf '%s' "$DATA" >"$CACHE"
@@ -29,7 +32,8 @@ TEMP="${TEMP#+}"
 # lower-cased. Most specific first: "Light rain, mist" must read as rain.
 COND="$(printf '%s' "$COND" | tr '[:upper:]' '[:lower:]')"
 
-# Sunrise/sunset are in the location's local time, which auto-IP makes ours.
+# Sunrise/sunset are in the location's local time, taken to be ours: a city in
+# another time zone gets the day and night icons at the wrong hours.
 NOW="$(date +%H:%M:%S)"
 NIGHT=
 if [ -n "$SUNRISE" ] && [ -n "$SUNSET" ] && { [[ "$NOW" < "$SUNRISE" ]] || [[ "$NOW" > "$SUNSET" ]]; }; then
