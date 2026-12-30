@@ -1,2311 +1,2324 @@
 #!/usr/bin/env bash
+# sketchybar-app-font version: 3.0.60
 
 ### START-OF-ICON-MAP
 function __icon_map() {
     case "$1" in
-   "Live")
-        icon_result=":ableton:"
+   'Live')
+        icon_result=':ableton:'
         ;;
-   "Accessibility Reader")
-        icon_result=":accessibility_reader:"
+   'Accessibility Reader')
+        icon_result=':accessibility_reader:'
         ;;
-   "Acrobat")
-        icon_result=":acrobat:"
+   'Acrobat')
+        icon_result=':acrobat:'
         ;;
-   "Activity Monitor" | "Aktivitätsanzeige" | "Монітор активності" | "Монитор активности")
-        icon_result=":activity_monitor:"
+   'Activity Monitor'|'Aktivitätsanzeige'|'Монітор активності'|'Монитор активности')
+        icon_result=':activity_monitor:'
         ;;
-   "aw-tauri")
-        icon_result=":activitywatch:"
+   'aw-tauri')
+        icon_result=':activitywatch:'
         ;;
-   "Actual")
-        icon_result=":actual:"
+   'Actual')
+        icon_result=':actual:'
         ;;
-   "AdGuard VPN")
-        icon_result=":adguard_vpn:"
+   'AdGuard VPN')
+        icon_result=':adguard_vpn:'
         ;;
-   "Adobe Bridge"*)
-        icon_result=":adobe_bridge:"
+   'Adobe Bridge'*)
+        icon_result=':adobe_bridge:'
         ;;
-   "AFFiNE")
-        icon_result=":affine:"
+   'AFFiNE')
+        icon_result=':affine:'
         ;;
-   "Affinity")
-        icon_result=":affinity:"
+   'Affinity')
+        icon_result=':affinity:'
         ;;
-   "Affinity Designer")
-        icon_result=":affinity_designer:"
+   'Affinity Designer')
+        icon_result=':affinity_designer:'
         ;;
-   "Affinity Designer 2")
-        icon_result=":affinity_designer_2:"
+   'Affinity Designer 2')
+        icon_result=':affinity_designer_2:'
         ;;
-   "Affinity Photo")
-        icon_result=":affinity_photo:"
+   'Affinity Photo')
+        icon_result=':affinity_photo:'
         ;;
-   "Affinity Photo 2")
-        icon_result=":affinity_photo_2:"
+   'Affinity Photo 2')
+        icon_result=':affinity_photo_2:'
         ;;
-   "Affinity Publisher")
-        icon_result=":affinity_publisher:"
+   'Affinity Publisher')
+        icon_result=':affinity_publisher:'
         ;;
-   "Affinity Publisher 2")
-        icon_result=":affinity_publisher_2:"
+   'Affinity Publisher 2')
+        icon_result=':affinity_publisher_2:'
         ;;
-   "Airmail")
-        icon_result=":airmail:"
+   'Airmail')
+        icon_result=':airmail:'
         ;;
-   "AirPort Utility")
-        icon_result=":airport_utility:"
+   'AirPort Utility')
+        icon_result=':airport_utility:'
         ;;
-   "AirVPN" | "Eddie")
-        icon_result=":airvpn:"
+   'AirVPN'|'Eddie')
+        icon_result=':airvpn:'
         ;;
-   "Alacritty")
-        icon_result=":alacritty:"
+   'Alacritty')
+        icon_result=':alacritty:'
         ;;
-   "AlDente" | "AlDente Pro")
-        icon_result=":aldente:"
+   'AlDente'|'AlDente Pro')
+        icon_result=':aldente:'
         ;;
-   "Alfred" | "Alfred Preferences")
-        icon_result=":alfred:"
+   'Alfred'|'Alfred Preferences')
+        icon_result=':alfred:'
         ;;
-   "AltTab")
-        icon_result=":alttab:"
+   'AltTab')
+        icon_result=':alttab:'
         ;;
-   "AmneziaVPN")
-        icon_result=":amnezia_vpn:"
+   'AmneziaVPN')
+        icon_result=':amnezia_vpn:'
         ;;
-   "Amp")
-        icon_result=":amp:"
+   'Amp')
+        icon_result=':amp:'
         ;;
-   "BlueStacks" | "HD-MultiInstanceManager")
-        icon_result=":android:"
+   'BlueStacks'|'HD-MultiInstanceManager')
+        icon_result=':android:'
         ;;
-   "Android Messages")
-        icon_result=":android_messages:"
+   'Android Messages')
+        icon_result=':android_messages:'
         ;;
-   "Android Studio")
-        icon_result=":android_studio:"
+   'Android Studio')
+        icon_result=':android_studio:'
         ;;
-   "Anki")
-        icon_result=":anki:"
+   'Anki')
+        icon_result=':anki:'
         ;;
-   "Antigravity" | "Antigravity IDE")
-        icon_result=":antigravity:"
+   'Antigravity'|'Antigravity IDE')
+        icon_result=':antigravity:'
         ;;
-   "AnyDesk")
-        icon_result=":anydesk:"
+   'AnyDesk')
+        icon_result=':anydesk:'
         ;;
-   "Anytype")
-        icon_result=":anytype:"
+   'Anytype')
+        icon_result=':anytype:'
         ;;
-   "ApiArk")
-        icon_result=":apiark:"
+   'ApiArk')
+        icon_result=':apiark:'
         ;;
-   "Apifox")
-        icon_result=":apifox:"
+   'Apifox')
+        icon_result=':apifox:'
         ;;
-   "App Anatomy" | "AppAnatomy")
-        icon_result=":app_anatomy:"
+   'App Anatomy'|'AppAnatomy')
+        icon_result=':app_anatomy:'
         ;;
-   "App Eraser")
-        icon_result=":app_eraser:"
+   'App Eraser')
+        icon_result=':app_eraser:'
         ;;
-   "App Store")
-        icon_result=":app_store:"
+   'App Store')
+        icon_result=':app_store:'
         ;;
-   "AppCleaner")
-        icon_result=":appcleaner:"
+   'AppCleaner')
+        icon_result=':appcleaner:'
         ;;
-   "Apple Books" | "Books" | "Bücher" | "Книги")
-        icon_result=":apple_books:"
+   'Apple Books'|'Books'|'Bücher'|'Книги')
+        icon_result=':apple_books:'
         ;;
-   "Apple Configurator")
-        icon_result=":apple_configurator:"
+   'Apple Configurator')
+        icon_result=':apple_configurator:'
         ;;
-   "TV" | "Videos")
-        icon_result=":apple_tv:"
+   'TV'|'Videos')
+        icon_result=':apple_tv:'
         ;;
-   "Arc")
-        icon_result=":arc:"
+   'Arc')
+        icon_result=':arc:'
         ;;
-   "Ardia")
-        icon_result=":ardia:"
+   'Ardia')
+        icon_result=':ardia:'
         ;;
-   "Arduino" | "Arduino IDE")
-        icon_result=":arduino:"
+   'Arduino'|'Arduino IDE')
+        icon_result=':arduino:'
         ;;
-   "Armbian Imager")
-        icon_result=":armbian_imager:"
+   'Armbian Imager')
+        icon_result=':armbian_imager:'
         ;;
-   "ArtCraft Launcher")
-        icon_result=":artcraft_launcher:"
+   'ArtCraft Launcher')
+        icon_result=':artcraft_launcher:'
         ;;
-   "Asana")
-        icon_result=":asana:"
+   'Asana')
+        icon_result=':asana:'
         ;;
-   "Aseprite")
-        icon_result=":aseprite:"
+   'Aseprite')
+        icon_result=':aseprite:'
         ;;
-   "Aside")
-        icon_result=":aside:"
+   'Aside')
+        icon_result=':aside:'
         ;;
-   "Atom")
-        icon_result=":atom:"
+   'Atom')
+        icon_result=':atom:'
         ;;
-   "Atuin")
-        icon_result=":atuin:"
+   'Atuin')
+        icon_result=':atuin:'
         ;;
-   "Audacity")
-        icon_result=":audacity:"
+   'Audacity')
+        icon_result=':audacity:'
         ;;
-   "Audio MIDI Setup")
-        icon_result=":audio_midi_setup:"
+   'Audio MIDI Setup')
+        icon_result=':audio_midi_setup:'
         ;;
-   "Aurral")
-        icon_result=":aurral:"
+   'Aurral')
+        icon_result=':aurral:'
         ;;
-   "AusweisApp")
-        icon_result=":ausweisapp:"
+   'AusweisApp')
+        icon_result=':ausweisapp:'
         ;;
-   "Automator")
-        icon_result=":automator:"
+   'Automator')
+        icon_result=':automator:'
         ;;
-   "Avec")
-        icon_result=":avec:"
+   'Avec')
+        icon_result=':avec:'
         ;;
-   "Azahar")
-        icon_result=":azahar:"
+   'Azahar')
+        icon_result=':azahar:'
         ;;
-   "Backblaze" | "Backblaze Downloader" | "Backblaze Restore")
-        icon_result=":backblaze:"
+   'Backblaze'|'Backblaze Downloader'|'Backblaze Restore')
+        icon_result=':backblaze:'
         ;;
-   "BaiduNetdisk" | "百度网盘")
-        icon_result=":baidunetdisk:"
+   'BaiduNetdisk'|'百度网盘')
+        icon_result=':baidunetdisk:'
         ;;
-   "balenaEtcher" | "Etcher")
-        icon_result=":balena_etcher:"
+   'balenaEtcher'|'Etcher')
+        icon_result=':balena_etcher:'
         ;;
-   "Bambu Studio")
-        icon_result=":bambu_studio:"
+   'Bambu Studio')
+        icon_result=':bambu_studio:'
         ;;
-   "MoneyMoney")
-        icon_result=":bank:"
+   'MoneyMoney')
+        icon_result=':bank:'
         ;;
-   "Basecamp" | "Basecamp.app")
-        icon_result=":basecamp:"
+   'Basecamp'|'Basecamp.app')
+        icon_result=':basecamp:'
         ;;
-   "Basilisk")
-        icon_result=":basilisk:"
+   'Basilisk')
+        icon_result=':basilisk:'
         ;;
-   "Battle.net")
-        icon_result=":battle_net:"
+   'Battle.net')
+        icon_result=':battle_net:'
         ;;
-   "Bazaar")
-        icon_result=":bazaar:"
+   'Bazaar')
+        icon_result=':bazaar:'
         ;;
-   "Bazecor")
-        icon_result=":bazecor:"
+   'Bazecor')
+        icon_result=':bazecor:'
         ;;
-   "BBEdit")
-        icon_result=":bbedit:"
+   'bb'|'bb Nightly')
+        icon_result=':bb:'
         ;;
-   "Bear")
-        icon_result=":bear:"
+   'BBEdit')
+        icon_result=':bbedit:'
         ;;
-   "Beekeeper Studio")
-        icon_result=":beekeeper_studio:"
+   'Bear')
+        icon_result=':bear:'
         ;;
-   "Beeper" | "Beeper Desktop")
-        icon_result=":beeper:"
+   'Beekeeper Studio')
+        icon_result=':beekeeper_studio:'
         ;;
-   "Beszel")
-        icon_result=":beszel:"
+   'Beeper'|'Beeper Desktop')
+        icon_result=':beeper:'
         ;;
-   "Better Stickies")
-        icon_result=":better_stickies:"
+   'Beszel')
+        icon_result=':beszel:'
         ;;
-   "Betterbird")
-        icon_result=":betterbird:"
+   'Better Stickies')
+        icon_result=':better_stickies:'
         ;;
-   "BetterMouse")
-        icon_result=":bettermouse:"
+   'Betterbird')
+        icon_result=':betterbird:'
         ;;
-   "BetterShot")
-        icon_result=":bettershot:"
+   'BetterMouse')
+        icon_result=':bettermouse:'
         ;;
-   "BetterSystemSettings" | "Better System Settings")
-        icon_result=":bettersystemsettings:"
+   'BetterShot')
+        icon_result=':bettershot:'
         ;;
-   "BetterTouchTool")
-        icon_result=":bettertouchtool:"
+   'BetterSystemSettings'|'Better System Settings')
+        icon_result=':bettersystemsettings:'
         ;;
-   "Bilibili" | "哔哩哔哩")
-        icon_result=":bilibili:"
+   'BetterTouchTool')
+        icon_result=':bettertouchtool:'
         ;;
-   "Bionic")
-        icon_result=":bionic:"
+   'Bilibili'|'哔哩哔哩')
+        icon_result=':bilibili:'
         ;;
-   "Bitwarden")
-        icon_result=":bit_warden:"
+   'Bionic')
+        icon_result=':bionic:'
         ;;
-   "Bitwig Studio")
-        icon_result=":bitwig_studio:"
+   'Bitwarden')
+        icon_result=':bit_warden:'
         ;;
-   "Blender")
-        icon_result=":blender:"
+   'Bitwig Studio')
+        icon_result=':bitwig_studio:'
         ;;
-   "Blitzit")
-        icon_result=":blitzit:"
+   'Blender')
+        icon_result=':blender:'
         ;;
-   "Bloom")
-        icon_result=":bloom:"
+   'Blitzit')
+        icon_result=':blitzit:'
         ;;
-   "Bluesky" | "Sky")
-        icon_result=":bluesky:"
+   'Bloom')
+        icon_result=':bloom:'
         ;;
-   "Bluetooth File Exchange" | "Bluetooth")
-        icon_result=":bluetooth:"
+   'Bluesky'|'Sky')
+        icon_result=':bluesky:'
         ;;
-   "BluOS Controller")
-        icon_result=":bluos_controller:"
+   'Bluetooth File Exchange'|'Bluetooth')
+        icon_result=':bluetooth:'
         ;;
-   "YABA" | "Anybox" | "URL Manager Pro")
-        icon_result=":bookmark:"
+   'BluOS Controller')
+        icon_result=':bluos_controller:'
         ;;
-   "Brain.fm")
-        icon_result=":brainfm:"
+   'YABA'|'Anybox'|'URL Manager Pro')
+        icon_result=':bookmark:'
         ;;
-   "Brave Browser")
-        icon_result=":brave_browser:"
+   'Brain.fm')
+        icon_result=':brainfm:'
         ;;
-   "Broadcasts")
-        icon_result=":broadcasts:"
+   'Brave Browser')
+        icon_result=':brave_browser:'
         ;;
-   "Bruno")
-        icon_result=":bruno:"
+   'Broadcasts')
+        icon_result=':broadcasts:'
         ;;
-   "Burn")
-        icon_result=":burn:"
+   'Bruno')
+        icon_result=':bruno:'
         ;;
-   "Burp Suite"*)
-        icon_result=":burp_suite:"
+   'Burn')
+        icon_result=':burn:'
         ;;
-   "BusyCal")
-        icon_result=":busycal:"
+   'Burp Suite'*)
+        icon_result=':burp_suite:'
         ;;
-   "Buzz")
-        icon_result=":buzz:"
+   'BusyCal')
+        icon_result=':busycal:'
         ;;
-   "Caido")
-        icon_result=":caido:"
+   'Buzz')
+        icon_result=':buzz:'
         ;;
-   "Calculator" | "Calculette" | "Rechner" | "Калькулятор")
-        icon_result=":calculator:"
+   'Caido')
+        icon_result=':caido:'
         ;;
-   "Calendar" | "日历" | "Fantastical" | "Cron" | "Amie" | "Calendrier" | "カレンダー" | "Notion Calendar" | "Kalender" | "Календар" | "Календарь")
-        icon_result=":calendar:"
+   'Calculator'|'Calculette'|'Rechner'|'Калькулятор')
+        icon_result=':calculator:'
         ;;
-   "calibre" | "E-book Viewer")
-        icon_result=":calibre:"
+   'Calendar'|'日历'|'Fantastical'|'Cron'|'Amie'|'Calendrier'|'カレンダー'|'Notion Calendar'|'Kalender'|'Календар'|'Календарь')
+        icon_result=':calendar:'
         ;;
-   "Canary Mail")
-        icon_result=":canary_mail:"
+   'calibre'|'E-book Viewer')
+        icon_result=':calibre:'
         ;;
-   "Capacities")
-        icon_result=":capacities:"
+   'Canary Mail')
+        icon_result=':canary_mail:'
         ;;
-   "Caprine")
-        icon_result=":caprine:"
+   'Capacities')
+        icon_result=':capacities:'
         ;;
-   "Carbon Copy Cloner")
-        icon_result=":carbon_copy_cloner:"
+   'Caprine')
+        icon_result=':caprine:'
         ;;
-   "Cato*" | "CatoClient" | "Cato Client" | "Cato Networks Client")
-        icon_result=":cato_client:"
+   'Carbon Copy Cloner')
+        icon_result=':carbon_copy_cloner:'
         ;;
-   "CC Switch")
-        icon_result=":cc_switch:"
+   'Cato'*|'CatoClient'|'Cato Client'|'Cato Networks Client')
+        icon_result=':cato_client:'
         ;;
-   "ChatGPT Atlas")
-        icon_result=":chatgpt_atlas:"
+   'CC Switch')
+        icon_result=':cc_switch:'
         ;;
-   "Cherry Studio")
-        icon_result=":cherry_studio:"
+   'ChatGPT Atlas')
+        icon_result=':chatgpt_atlas:'
         ;;
-   "Chess" | "The Enemy Within")
-        icon_result=":chess:"
+   'Cherry Studio')
+        icon_result=':cherry_studio:'
         ;;
-   "Chilpa")
-        icon_result=":chilpa:"
+   'Chess'|'The Enemy Within')
+        icon_result=':chess:'
         ;;
-   "Amazon Chime")
-        icon_result=":chime:"
+   'Chilpa')
+        icon_result=':chilpa:'
         ;;
-   "Choosy")
-        icon_result=":choosy:"
+   'Amazon Chime')
+        icon_result=':chime:'
         ;;
-   "Cider")
-        icon_result=":cider:"
+   'Choosy')
+        icon_result=':choosy:'
         ;;
-   "Cisco AnyConnect Secure Mobility Client" | "Cisco Secure Client")
-        icon_result=":cisco_anyconnect:"
+   'Cider')
+        icon_result=':cider:'
         ;;
-   "Citra")
-        icon_result=":citra:"
+   'Cisco AnyConnect Secure Mobility Client'|'Cisco Secure Client')
+        icon_result=':cisco_anyconnect:'
         ;;
-   "Citrix Workspace" | "Citrix Viewer")
-        icon_result=":citrix:"
+   'Citra')
+        icon_result=':citra:'
         ;;
-   "ClassIn")
-        icon_result=":classin:"
+   'Citrix Workspace'|'Citrix Viewer')
+        icon_result=':citrix:'
         ;;
-   "Claude")
-        icon_result=":claude:"
+   'ClassIn')
+        icon_result=':classin:'
         ;;
-   "CleanMyMac" | "CleanMyMac X" | "CleanMyMac 3")
-        icon_result=":cleanmymac:"
+   'Claude')
+        icon_result=':claude:'
         ;;
-   "Cleanuparr")
-        icon_result=":cleanuparr:"
+   'CleanMyMac'|'CleanMyMac X'|'CleanMyMac 3')
+        icon_result=':cleanmymac:'
         ;;
-   "ClickUp")
-        icon_result=":click_up:"
+   'Cleanuparr')
+        icon_result=':cleanuparr:'
         ;;
-   "CLion")
-        icon_result=":clion:"
+   'ClickUp')
+        icon_result=':click_up:'
         ;;
-   "Clock")
-        icon_result=":clock:"
+   'CLion')
+        icon_result=':clion:'
         ;;
-   "cmux" | "cmux NIGHTLY")
-        icon_result=":cmux:"
+   'Clock')
+        icon_result=':clock:'
         ;;
-   "coconutBattery")
-        icon_result=":coconut_battery:"
+   'cmux'|'cmux NIGHTLY')
+        icon_result=':cmux:'
         ;;
-   "Code" | "Code - Insiders")
-        icon_result=":code:"
+   'coconutBattery')
+        icon_result=':coconut_battery:'
         ;;
-   "Codex")
-        icon_result=":codex:"
+   'Code'|'Code - Insiders')
+        icon_result=':code:'
         ;;
-   "Cold Turkey Blocker")
-        icon_result=":cold_turkey_blocker:"
+   'Codex')
+        icon_result=':codex:'
         ;;
-   "Color Picker" | "数码测色计" | "Кольоромір" | "Цифровой колориметр" | "Digital Color Meter")
-        icon_result=":color_picker:"
+   'Cold Turkey Blocker')
+        icon_result=':cold_turkey_blocker:'
         ;;
-   "Comet")
-        icon_result=":comet_browser:"
+   'Color Picker'|'数码测色计'|'Кольоромір'|'Цифровой колориметр'|'Digital Color Meter')
+        icon_result=':color_picker:'
         ;;
-   "companyportal" | "portal")
-        icon_result=":companyportal:"
+   'Comet')
+        icon_result=':comet_browser:'
         ;;
-   "Conductor")
-        icon_result=":conductor:"
+   'companyportal'|'portal')
+        icon_result=':companyportal:'
         ;;
-   "Console")
-        icon_result=":console:"
+   'Conductor')
+        icon_result=':conductor:'
         ;;
-   "Contacts")
-        icon_result=":contacts:"
+   'Console')
+        icon_result=':console:'
         ;;
-   "Copilot")
-        icon_result=":copilot:"
+   'Contacts')
+        icon_result=':contacts:'
         ;;
-   "CotEditor")
-        icon_result=":coteditor:"
+   'Copilot')
+        icon_result=':copilot:'
         ;;
-   "Cra")
-        icon_result=":cra:"
+   'CotEditor')
+        icon_result=':coteditor:'
         ;;
-   "Craft")
-        icon_result=":craft:"
+   'Cra')
+        icon_result=':cra:'
         ;;
-   "Creative Cloud")
-        icon_result=":creative_cloud:"
+   'Craft')
+        icon_result=':craft:'
         ;;
-   "Crest")
-        icon_result=":crest:"
+   'Creative Cloud')
+        icon_result=':creative_cloud:'
         ;;
-   "CrossOver")
-        icon_result=":crossover:"
+   'Crest')
+        icon_result=':crest:'
         ;;
-   "Cubase" | "Cubase Pro")
-        icon_result=":cubase:"
+   'CrossOver')
+        icon_result=':crossover:'
         ;;
-   "CurseForge")
-        icon_result=":curseforge:"
+   'Cubase'|'Cubase Pro')
+        icon_result=':cubase:'
         ;;
-   "Cursor" | "Grok Build")
-        icon_result=":cursor:"
+   'CurseForge')
+        icon_result=':curseforge:'
         ;;
-   "Cypress")
-        icon_result=":cypress:"
+   'Cursor'|'Grok Build')
+        icon_result=':cursor:'
         ;;
-   "DaisyDisk")
-        icon_result=":daisy_disk:"
+   'Cypress')
+        icon_result=':cypress:'
         ;;
-   "Dash")
-        icon_result=":dash:"
+   'DaisyDisk')
+        icon_result=':daisy_disk:'
         ;;
-   "dash." | "Dash." | "Dashdot" | "dashdot")
-        icon_result=":dashdot:"
+   'Dash')
+        icon_result=':dash:'
         ;;
-   "DataGrip")
-        icon_result=":datagrip:"
+   'dash.'|'Dash.'|'Dashdot'|'dashdot')
+        icon_result=':dashdot:'
         ;;
-   "DataSpell")
-        icon_result=":dataspell:"
+   'DataGrip')
+        icon_result=':datagrip:'
         ;;
-   "DaVinci Resolve")
-        icon_result=":davinciresolve:"
+   'DataSpell')
+        icon_result=':dataspell:'
         ;;
-   "DBeaver")
-        icon_result=":dbeaver:"
+   'DaVinci Resolve')
+        icon_result=':davinciresolve:'
         ;;
-   "DeepL")
-        icon_result=":deepl:"
+   'DBeaver')
+        icon_result=':dbeaver:'
         ;;
-   "DeepSeek" | "DeepSeek Harness")
-        icon_result=":deepseek:"
+   'DeepL')
+        icon_result=':deepl:'
         ;;
-   "Deezer")
-        icon_result=":deezer:"
+   'DeepSeek'|'DeepSeek Harness')
+        icon_result=':deepseek:'
         ;;
-   "Default")
-        icon_result=":default:"
+   'Deezer')
+        icon_result=':deezer:'
         ;;
-   "Default Folder X")
-        icon_result=":default_folder_x:"
+   'Default')
+        icon_result=':default:'
         ;;
-   "Delta")
-        icon_result=":delta:"
+   'Default Folder X')
+        icon_result=':default_folder_x:'
         ;;
-   "Deluge")
-        icon_result=":deluge:"
+   'Delta')
+        icon_result=':delta:'
         ;;
-   "deno")
-        icon_result=":deno:"
+   'Deluge')
+        icon_result=':deluge:'
         ;;
-   "CleanMyMac X")
-        icon_result=":desktop:"
+   'deno')
+        icon_result=':deno:'
         ;;
-   "Devin")
-        icon_result=":devin:"
+   'Devin')
+        icon_result=':devin:'
         ;;
-   "DEVONthink 3" | "DEVONthink")
-        icon_result=":devonthink3:"
+   'DEVONthink 3'|'DEVONthink')
+        icon_result=':devonthink3:'
         ;;
-   "Dexcom")
-        icon_result=":dexcom:"
+   'Dexcom')
+        icon_result=':dexcom:'
         ;;
-   "Dia")
-        icon_result=":dia:"
+   'Dia')
+        icon_result=':dia:'
         ;;
-   "Dictionary")
-        icon_result=":dictionary:"
+   'Dictionary')
+        icon_result=':dictionary:'
         ;;
-   "DingTalk" | "钉钉" | "阿里钉")
-        icon_result=":dingtalk:"
+   'DingTalk'|'钉钉'|'阿里钉')
+        icon_result=':dingtalk:'
         ;;
-   "Discord" | "Discord Canary" | "Discord PTB")
-        icon_result=":discord:"
+   'Discord'|'Discord Canary'|'Discord PTB')
+        icon_result=':discord:'
         ;;
-   "Disk Drill")
-        icon_result=":disk_drill:"
+   'Disk Drill')
+        icon_result=':disk_drill:'
         ;;
-   "Disk Utility")
-        icon_result=":disk_utility:"
+   'Disk Utility')
+        icon_result=':disk_utility:'
         ;;
-   "Dispatcharr")
-        icon_result=":dispatcharr:"
+   'Dispatcharr')
+        icon_result=':dispatcharr:'
         ;;
-   "Docker" | "Docker Desktop")
-        icon_result=":docker:"
+   'Docker'|'Docker Desktop')
+        icon_result=':docker:'
         ;;
-   "GrandTotal" | "Receipts")
-        icon_result=":dollar:"
+   'GrandTotal'|'Receipts')
+        icon_result=':dollar:'
         ;;
-   "Dolphin")
-        icon_result=":dolphin:"
+   'Dolphin')
+        icon_result=':dolphin:'
         ;;
-   "Dorico" | "Dorico Pro")
-        icon_result=":dorico:"
+   'Dorico'|'Dorico Pro')
+        icon_result=':dorico:'
         ;;
-   "Dota 2")
-        icon_result=":dota2:"
+   'Dota 2')
+        icon_result=':dota2:'
         ;;
-   "Double Commander")
-        icon_result=":doublecmd:"
+   'Double Commander')
+        icon_result=':doublecmd:'
         ;;
-   "Dove")
-        icon_result=":dove:"
+   'Dove')
+        icon_result=':dove:'
         ;;
-   "Downie 4")
-        icon_result=":downie:"
+   'Downie 4')
+        icon_result=':downie:'
         ;;
-   "Drafts")
-        icon_result=":drafts:"
+   'Drafts')
+        icon_result=':drafts:'
         ;;
-   "draw.io")
-        icon_result=":draw_io:"
+   'draw.io')
+        icon_result=':draw_io:'
         ;;
-   "Dropbox")
-        icon_result=":dropbox:"
+   'Dropbox')
+        icon_result=':dropbox:'
         ;;
-   "Dropover")
-        icon_result=":dropover:"
+   'Dropover')
+        icon_result=':dropover:'
         ;;
-   "DSM")
-        icon_result=":dsm:"
+   'DSM')
+        icon_result=':dsm:'
         ;;
-   "DuckDuckGo")
-        icon_result=":duckduckgo:"
+   'DuckDuckGo')
+        icon_result=':duckduckgo:'
         ;;
-   "DVD Player")
-        icon_result=":dvd_player:"
+   'DVD Player')
+        icon_result=':dvd_player:'
         ;;
-   "EA app")
-        icon_result=":ea:"
+   'EA app')
+        icon_result=':ea:'
         ;;
-   "Eagle")
-        icon_result=":eagle:"
+   'Eagle')
+        icon_result=':eagle:'
         ;;
-   "8" | "eight")
-        icon_result=":eight:"
+   '8'|'eight')
+        icon_result=':eight:'
         ;;
-   "Electron")
-        icon_result=":electron:"
+   'Electron')
+        icon_result=':electron:'
         ;;
-   "Element")
-        icon_result=":element:"
+   'Element')
+        icon_result=':element:'
         ;;
-   "Emacs")
-        icon_result=":emacs:"
+   'Emacs')
+        icon_result=':emacs:'
         ;;
-   "Epic Games Launcher")
-        icon_result=":epic_games:"
+   'Epic Games Launcher')
+        icon_result=':epic_games:'
         ;;
-   "EuDic")
-        icon_result=":eudic:"
+   'EuDic')
+        icon_result=':eudic:'
         ;;
-   "Evernote Legacy" | "Evernote")
-        icon_result=":evernote_legacy:"
+   'Evernote Legacy'|'Evernote')
+        icon_result=':evernote_legacy:'
         ;;
-   "Excalidraw")
-        icon_result=":excalidraw:"
+   'Excalidraw')
+        icon_result=':excalidraw:'
         ;;
-   "FaceTime" | "FaceTime 通话")
-        icon_result=":face_time:"
+   'FaceTime'|'FaceTime 通话')
+        icon_result=':face_time:'
         ;;
-   "Feedback Assistant")
-        icon_result=":feedback_assistant:"
+   'Feedback Assistant')
+        icon_result=':feedback_assistant:'
         ;;
-   "Feishu" | "飞书" | "飞书会议")
-        icon_result=":feishu:"
+   'Feishu'|'飞书'|'飞书会议'|'Lark Helper')
+        icon_result=':feishu:'
         ;;
-   "Figma")
-        icon_result=":figma:"
+   'Figma')
+        icon_result=':figma:'
         ;;
-   "FileBot")
-        icon_result=":filebot:"
+   'FileBot')
+        icon_result=':filebot:'
         ;;
-   "FileZilla")
-        icon_result=":filezilla:"
+   'FileZilla')
+        icon_result=':filezilla:'
         ;;
-   "Final Cut Pro")
-        icon_result=":final_cut_pro:"
+   'Final Cut Pro')
+        icon_result=':final_cut_pro:'
         ;;
-   "Finamp")
-        icon_result=":finamp:"
+   'Finamp')
+        icon_result=':finamp:'
         ;;
-   "Find My" | "Локатор")
-        icon_result=":find_my:"
+   'Find My'|'Локатор')
+        icon_result=':find_my:'
         ;;
-   "Finder" | "访达" | "FlowFinder")
-        icon_result=":finder:"
+   'Finder'|'访达'|'FlowFinder')
+        icon_result=':finder:'
         ;;
-   "Firefox")
-        icon_result=":firefox:"
+   'Firefox')
+        icon_result=':firefox:'
         ;;
-   "Firefox Developer Edition" | "Firefox Nightly")
-        icon_result=":firefox_developer_edition:"
+   'Firefox Developer Edition'|'Firefox Nightly')
+        icon_result=':firefox_developer_edition:'
         ;;
-   "5" | "five")
-        icon_result=":five:"
+   '5'|'five')
+        icon_result=':five:'
         ;;
-   "Flaresolverr")
-        icon_result=":flaresolverr:"
+   'Flaresolverr')
+        icon_result=':flaresolverr:'
         ;;
-   "Floorp")
-        icon_result=":floorp:"
+   'Floorp')
+        icon_result=':floorp:'
         ;;
-   "FlowJo")
-        icon_result=":flowjo:"
+   'FlowJo')
+        icon_result=':flowjo:'
         ;;
-   "FlowVision")
-        icon_result=":flowvision:"
+   'FlowVision')
+        icon_result=':flowvision:'
         ;;
-   "FL Studio")
-        icon_result=":flstudio:"
+   'FL Studio')
+        icon_result=':flstudio:'
         ;;
-   "Fluxer")
-        icon_result=":fluxer:"
+   'Fluxer')
+        icon_result=':fluxer:'
         ;;
-   "FMOD Studio")
-        icon_result=":fmod:"
+   'FMOD Studio')
+        icon_result=':fmod:'
         ;;
-   "Folx")
-        icon_result=":folx:"
+   'Folx')
+        icon_result=':folx:'
         ;;
-   "Font Book")
-        icon_result=":font_book:"
+   'Font Book')
+        icon_result=':font_book:'
         ;;
-   "foobar2000")
-        icon_result=":foobar2000:"
+   'foobar2000')
+        icon_result=':foobar2000:'
         ;;
-   "Fork")
-        icon_result=":fork:"
+   'Fork')
+        icon_result=':fork:'
         ;;
-   "ForkLift")
-        icon_result=":forklift:"
+   'ForkLift')
+        icon_result=':forklift:'
         ;;
-   "Foundry VTT" | "Foundry VTT*" | "Foundry Virtual Tabletop" | "Foundry Virtual Tabletop*")
-        icon_result=":foundry_vtt:"
+   'Foundry VTT'*|'Foundry Virtual Tabletop'*)
+        icon_result=':foundry_vtt:'
         ;;
-   "4" | "four")
-        icon_result=":four:"
+   '4'|'four')
+        icon_result=':four:'
         ;;
-   "Foxit PDF Reader")
-        icon_result=":foxit_reader:"
+   'Foxit PDF Reader')
+        icon_result=':foxit_reader:'
         ;;
-   "FreeLLMAPI")
-        icon_result=":free_llm_api:"
+   'FreeLLMAPI')
+        icon_result=':free_llm_api:'
         ;;
-   "FreeCAD")
-        icon_result=":freecad:"
+   'FreeCAD')
+        icon_result=':freecad:'
         ;;
-   "Freeform")
-        icon_result=":freeform:"
+   'Freeform')
+        icon_result=':freeform:'
         ;;
-   "Freenet")
-        icon_result=":freenet:"
+   'Freenet')
+        icon_result=':freenet:'
         ;;
-   "FreeTube")
-        icon_result=":freetube:"
+   'FreeTube')
+        icon_result=':freetube:'
         ;;
-   "FSNotes")
-        icon_result=":fsnotes:"
+   'FSNotes')
+        icon_result=':fsnotes:'
         ;;
-   "Fusion")
-        icon_result=":fusion:"
+   'Fusion')
+        icon_result=':fusion:'
         ;;
-   "Games")
-        icon_result=":games:"
+   'Games')
+        icon_result=':games:'
         ;;
-   "GarageBand")
-        icon_result=":garageband:"
+   'GarageBand')
+        icon_result=':garageband:'
         ;;
-   "System Preferences" | "System Settings" | "系统设置" | "Réglages Système" | "システム設定" | "Systemeinstellungen" | "System­einstellungen" | "Системні параметри" | "Системные настройки" | "Réglages Système")
-        icon_result=":gear:"
+   'System Preferences'|'System Settings'|'系统设置'|'Réglages Système'|'システム設定'|'Systemeinstellungen'|'System­einstellungen'|'Системні параметри'|'Системные настройки'|'Réglages Système')
+        icon_result=':gear:'
         ;;
-   "Gemini" | "Google Gemini")
-        icon_result=":gemini:"
+   'Gemini'|'Google Gemini')
+        icon_result=':gemini:'
         ;;
-   "Ghidra")
-        icon_result=":ghidra:"
+   'Ghidra')
+        icon_result=':ghidra:'
         ;;
-   "Ghostty")
-        icon_result=":ghostty:"
+   'Ghostty')
+        icon_result=':ghostty:'
         ;;
-   "GIMP")
-        icon_result=":gimp:"
+   'GIMP')
+        icon_result=':gimp:'
         ;;
-   "GitHub Desktop" | "GitHub")
-        icon_result=":github:"
+   'GitHub Desktop'|'GitHub')
+        icon_result=':github:'
         ;;
-   "GitHub Copilot")
-        icon_result=":github_copilot:"
+   'GitHub Copilot')
+        icon_result=':github_copilot:'
         ;;
-   "GitKraken")
-        icon_result=":gitkraken:"
+   'GitKraken')
+        icon_result=':gitkraken:'
         ;;
-   "Godot")
-        icon_result=":godot:"
+   'Godot')
+        icon_result=':godot:'
         ;;
-   "GOG Galaxy")
-        icon_result=":gog_galaxy:"
+   'GOG Galaxy')
+        icon_result=':gog_galaxy:'
         ;;
-   "GoLand")
-        icon_result=":goland:"
+   'GoLand')
+        icon_result=':goland:'
         ;;
-   "GoodLinks")
-        icon_result=":goodlinks:"
+   'GoodLinks')
+        icon_result=':goodlinks:'
         ;;
-   "Goodnotes")
-        icon_result=":goodnotes:"
+   'Goodnotes')
+        icon_result=':goodnotes:'
         ;;
-   "Google Chat")
-        icon_result=":google_chat:"
+   'Google Chat')
+        icon_result=':google_chat:'
         ;;
-   "Chromium" | "Google Chrome" | "Google Chrome Canary" | "Thorium")
-        icon_result=":google_chrome:"
+   'Chromium'|'Google Chrome'|'Google Chrome Canary'|'Thorium')
+        icon_result=':google_chrome:'
         ;;
-   "Google Drive")
-        icon_result=":google_drive:"
+   'Google Drive')
+        icon_result=':google_drive:'
         ;;
-   "Google Earth Pro" | "Google Earth")
-        icon_result=":google_earth:"
+   'Google Earth Pro'|'Google Earth')
+        icon_result=':google_earth:'
         ;;
-   "Grammarly Editor")
-        icon_result=":grammarly:"
+   'Grammarly Editor')
+        icon_result=':grammarly:'
         ;;
-   "Granola")
-        icon_result=":granola:"
+   'Granola')
+        icon_result=':granola:'
         ;;
-   "Grapher")
-        icon_result=":grapher:"
+   'Grapher')
+        icon_result=':grapher:'
         ;;
-   "Grayjay")
-        icon_result=":grayjay:"
+   'Grayjay')
+        icon_result=':grayjay:'
         ;;
-   "Grok Bot")
-        icon_result=":grok_bot:"
+   'Grok Bot')
+        icon_result=':grok_bot:'
         ;;
-   "Hammerspoon")
-        icon_result=":hammerspoon:"
+   'Hammerspoon')
+        icon_result=':hammerspoon:'
         ;;
-   "HandBrake")
-        icon_result=":handbrake:"
+   'HandBrake')
+        icon_result=':handbrake:'
         ;;
-   "Hazel")
-        icon_result=":hazel:"
+   'Hazel')
+        icon_result=':hazel:'
         ;;
-   "HBO Max")
-        icon_result=":hbo_max:"
+   'HBO Max')
+        icon_result=':hbo_max:'
         ;;
-   "Helium")
-        icon_result=":helium:"
+   'Helium')
+        icon_result=':helium:'
         ;;
-   "Herdr")
-        icon_result=":herdr:"
+   'Herdr')
+        icon_result=':herdr:'
         ;;
-   "Hermes" | "Hermes Agent" | "Hermes Agent Desktop" | "Hermes Agent"*)
-        icon_result=":hermes_agent:"
+   'Hermes'|'Hermes Agent'|'Hermes Agent Desktop'|'Hermes Agent'*)
+        icon_result=':hermes_agent:'
         ;;
-   "Hex")
-        icon_result=":hex:"
+   'Hex')
+        icon_result=':hex:'
         ;;
-   "Hex Fiend")
-        icon_result=":hex_fiend:"
+   'Hex Fiend')
+        icon_result=':hex_fiend:'
         ;;
-   "HEY")
-        icon_result=":hey:"
+   'HEY')
+        icon_result=':hey:'
         ;;
-   "Holyarrs")
-        icon_result=":holyarrs:"
+   'Holyarrs')
+        icon_result=':holyarrs:'
         ;;
-   "Homarr")
-        icon_result=":homarr:"
+   'Homarr')
+        icon_result=':homarr:'
         ;;
-   "Home")
-        icon_result=":home:"
+   'Home')
+        icon_result=':home:'
         ;;
-   "Home Assistant")
-        icon_result=":home_assistant:"
+   'Home Assistant')
+        icon_result=':home_assistant:'
         ;;
-   "brew-browser" | "WailBrew" | "Cork" | "Homebrew" | "Brewer X" | "Applite" | "BrewMate" | "Brewlet")
-        icon_result=":homebrew:"
+   'brew-browser'|'WailBrew'|'Cork'|'Homebrew'|'Brewer X'|'Applite'|'BrewMate'|'Brewlet')
+        icon_result=':homebrew:'
         ;;
-   "Homebridge")
-        icon_result=":homebridge:"
+   'Homebridge')
+        icon_result=':homebridge:'
         ;;
-   "HTTPie")
-        icon_result=":httpie:"
+   'HTTPie')
+        icon_result=':httpie:'
         ;;
-   "Hyper")
-        icon_result=":hyper:"
+   'Hyper')
+        icon_result=':hyper:'
         ;;
-   "Hyperkey")
-        icon_result=":hyperkey:"
+   'Hyperkey')
+        icon_result=':hyperkey:'
         ;;
-   "i2p" | "i2pd")
-        icon_result=":i2p:"
+   'i2p'|'i2pd')
+        icon_result=':i2p:'
         ;;
-   "iA Writer")
-        icon_result=":ia_writer:"
+   'iA Writer')
+        icon_result=':ia_writer:'
         ;;
-   "Ice Cubes")
-        icon_result=":ice_cubes:"
+   'Ice Cubes')
+        icon_result=':ice_cubes:'
         ;;
-   "IntelliJ IDEA")
-        icon_result=":idea:"
+   'IntelliJ IDEA')
+        icon_result=':idea:'
         ;;
-   "IINA")
-        icon_result=":iina:"
+   'IINA')
+        icon_result=':iina:'
         ;;
-   "Adobe Illustrator"* | "Illustrator")
-        icon_result=":illustrator:"
+   'Adobe Illustrator'*|'Illustrator')
+        icon_result=':illustrator:'
         ;;
-   "Image Playground")
-        icon_result=":image_playground:"
+   'Image Playground')
+        icon_result=':image_playground:'
         ;;
-   "ImHex")
-        icon_result=":imhex:"
+   'ImHex')
+        icon_result=':imhex:'
         ;;
-   "Adobe InDesign"* | "InDesign")
-        icon_result=":indesign:"
+   'Adobe InDesign'*|'InDesign')
+        icon_result=':indesign:'
         ;;
-   "Infuse")
-        icon_result=":infuse:"
+   'Infuse')
+        icon_result=':infuse:'
         ;;
-   "Inkdrop")
-        icon_result=":inkdrop:"
+   'Inkdrop')
+        icon_result=':inkdrop:'
         ;;
-   "Inkscape")
-        icon_result=":inkscape:"
+   'Inkscape')
+        icon_result=':inkscape:'
         ;;
-   "Insomnia")
-        icon_result=":insomnia:"
+   'Insomnia')
+        icon_result=':insomnia:'
         ;;
-   "Instagram")
-        icon_result=":instagram:"
+   'Instagram')
+        icon_result=':instagram:'
         ;;
-   "Instapaper")
-        icon_result=":instapaper:"
+   'Instapaper')
+        icon_result=':instapaper:'
         ;;
-   "Instruments")
-        icon_result=":instruments:"
+   'Instruments')
+        icon_result=':instruments:'
         ;;
-   "Invoice Ninja" | "InvoiceNinja" | "Invoice Ninja"* | "invoiceninja"*)
-        icon_result=":invoice_ninja:"
+   'Invoice Ninja'|'InvoiceNinja'|'Invoice Ninja'*|'invoiceninja'*)
+        icon_result=':invoice_ninja:'
         ;;
-   "iPhone Mirroring")
-        icon_result=":iphone_mirroring:"
+   'iPhone Mirroring')
+        icon_result=':iphone_mirroring:'
         ;;
-   "Iris")
-        icon_result=":iris:"
+   'Iris')
+        icon_result=':iris:'
         ;;
-   "iTerm" | "iTerm2")
-        icon_result=":iterm:"
+   'iTerm'|'iTerm2')
+        icon_result=':iterm:'
         ;;
-   "Product Portal" | "iZotope RX 9" | "iZotope RX 10" | "iZotope RX 11" | "iZotope RX 12" | "iZotope Ozone 9" | "iZotope Ozone 10" | "iZotope Ozone 11" | "iZotope Ozone 12")
-        icon_result=":izotope:"
+   'Product Portal'|'iZotope RX 9'|'iZotope RX 10'|'iZotope RX 11'|'iZotope RX 12'|'iZotope Ozone 9'|'iZotope Ozone 10'|'iZotope Ozone 11'|'iZotope Ozone 12')
+        icon_result=':izotope:'
         ;;
-   "Jan")
-        icon_result=":jan:"
+   'Jan')
+        icon_result=':jan:'
         ;;
-   "Jane Reader")
-        icon_result=":jane_reader:"
+   'Jane Reader')
+        icon_result=':jane_reader:'
         ;;
-   "JDownloader" | "JDownloader2" | "Uninstall JDownloader")
-        icon_result=":jdownloader:"
+   'JDownloader'|'JDownloader2'|'Uninstall JDownloader')
+        icon_result=':jdownloader:'
         ;;
-   "Jellyfin Media Player" | "Jellyfin Desktop")
-        icon_result=":jellyfin:"
+   'Jellyfin Media Player'|'Jellyfin Desktop')
+        icon_result=':jellyfin:'
         ;;
-   "Jellyseerr")
-        icon_result=":jellyseerr:"
+   'Jellyseerr')
+        icon_result=':jellyseerr:'
         ;;
-   "JetBrains Gateway")
-        icon_result=":jetbrains_gateway:"
+   'JetBrains Gateway')
+        icon_result=':jetbrains_gateway:'
         ;;
-   "JetBrains Toolbox")
-        icon_result=":jetbrains_toolbox:"
+   'JetBrains Toolbox')
+        icon_result=':jetbrains_toolbox:'
         ;;
-   "Jira")
-        icon_result=":jira:"
+   'Jira')
+        icon_result=':jira:'
         ;;
-   "Joplin")
-        icon_result=":joplin:"
+   'Joplin')
+        icon_result=':joplin:'
         ;;
-   "Journal")
-        icon_result=":journal:"
+   'Journal')
+        icon_result=':journal:'
         ;;
-   "JuxtaText")
-        icon_result=":juxtatext:"
+   'JuxtaText')
+        icon_result=':juxtatext:'
         ;;
-   "카카오톡" | "KakaoTalk")
-        icon_result=":kakaotalk:"
+   '카카오톡'|'KakaoTalk')
+        icon_result=':kakaotalk:'
         ;;
-   "Kakoune")
-        icon_result=":kakoune:"
+   'Kakoune')
+        icon_result=':kakoune:'
         ;;
-   "Karabiner-Elements Settings" | "Karabiner-Elements")
-        icon_result=":karabiner_elements:"
+   'Karabiner-Elements Settings'|'Karabiner-Elements')
+        icon_result=':karabiner_elements:'
         ;;
-   "Karabiner-EventViewer")
-        icon_result=":karabiner_elements_event_viewer:"
+   'Karabiner-EventViewer')
+        icon_result=':karabiner_elements_event_viewer:'
         ;;
-   "KeePassXC")
-        icon_result=":kee_pass_x_c:"
+   'KeePassXC')
+        icon_result=':kee_pass_x_c:'
         ;;
-   "KensingtonWorks" | "KensingtonWorks2")
-        icon_result=":kensington_works:"
+   'KensingtonWorks'|'KensingtonWorks2')
+        icon_result=':kensington_works:'
         ;;
-   "Kero" | "kero")
-        icon_result=":kero:"
+   'Kero'|'kero')
+        icon_result=':kero:'
         ;;
-   "Keyboard Maestro")
-        icon_result=":keyboard_maestro:"
+   'Keyboard Maestro')
+        icon_result=':keyboard_maestro:'
         ;;
-   "Keychain Access")
-        icon_result=":keychain_access:"
+   'Keychain Access')
+        icon_result=':keychain_access:'
         ;;
-   "Keymapp")
-        icon_result=":keymapp:"
+   'Keymapp')
+        icon_result=':keymapp:'
         ;;
-   "Keynote" | "Keynote 讲演")
-        icon_result=":keynote:"
+   'Keynote'|'Keynote 讲演')
+        icon_result=':keynote:'
         ;;
-   "KiCad")
-        icon_result=":kicad:"
+   'KiCad')
+        icon_result=':kicad:'
         ;;
-   "Kiri" | "kiri")
-        icon_result=":kiri:"
+   'Kiri'|'kiri')
+        icon_result=':kiri:'
         ;;
-   "Kiro")
-        icon_result=":kiro:"
+   'Kiro')
+        icon_result=':kiro:'
         ;;
-   "Kiro Crew")
-        icon_result=":kiro_crew:"
+   'Kiro Crew')
+        icon_result=':kiro_crew:'
         ;;
-   "kitty")
-        icon_result=":kitty:"
+   'kitty')
+        icon_result=':kitty:'
         ;;
-   "KiwiDesk")
-        icon_result=":kiwidesk:"
+   'KiwiDesk')
+        icon_result=':kiwidesk:'
         ;;
-   "Kodi")
-        icon_result=":kodi:"
+   'Kodi')
+        icon_result=':kodi:'
         ;;
-   "KofeFlow")
-        icon_result=":kofeflow:"
+   'KofeFlow')
+        icon_result=':kofeflow:'
         ;;
-   "Krita" | "krita")
-        icon_result=":krita:"
+   'Krita'|'krita')
+        icon_result=':krita:'
         ;;
-   "Ladybird")
-        icon_result=":ladybird:"
+   'Ladybird')
+        icon_result=':ladybird:'
         ;;
-   "LanguageTool for Desktop")
-        icon_result=":languagetool_for_desktop:"
+   'LanguageTool for Desktop')
+        icon_result=':languagetool_for_desktop:'
         ;;
-   "Latest")
-        icon_result=":latest:"
+   'Latest')
+        icon_result=':latest:'
         ;;
-   "League of Legends")
-        icon_result=":league_of_legends:"
+   'League of Legends')
+        icon_result=':league_of_legends:'
         ;;
-   "legcord" | "Legcord")
-        icon_result=":legcord:"
+   'legcord'|'Legcord')
+        icon_result=':legcord:'
         ;;
-   "LibreWolf")
-        icon_result=":libre_wolf:"
+   'LibreWolf')
+        icon_result=':libre_wolf:'
         ;;
-   "LibreOffice")
-        icon_result=":libreoffice:"
+   'LibreOffice')
+        icon_result=':libreoffice:'
         ;;
-   "Lidarr")
-        icon_result=":lidarr:"
+   'Lidarr')
+        icon_result=':lidarr:'
         ;;
-   "Adobe Lightroom")
-        icon_result=":lightroom:"
+   'Adobe Lightroom')
+        icon_result=':lightroom:'
         ;;
-   "Lightroom Classic")
-        icon_result=":lightroomclassic:"
+   'Lightroom Classic')
+        icon_result=':lightroomclassic:'
         ;;
-   "LINE")
-        icon_result=":line:"
+   'LINE')
+        icon_result=':line:'
         ;;
-   "Linear")
-        icon_result=":linear:"
+   'Linear')
+        icon_result=':linear:'
         ;;
-   "Little Snitch" | "Little Snitch Network Monitor")
-        icon_result=":little_snitch:"
+   'Little Snitch'|'Little Snitch Network Monitor')
+        icon_result=':little_snitch:'
         ;;
-   "Little Snitch Mini"*)
-        icon_result=":little_snitch_mini:"
+   'Little Snitch Mini'*)
+        icon_result=':little_snitch_mini:'
         ;;
-   "LM Studio")
-        icon_result=":lm_studio:"
+   'LM Studio')
+        icon_result=':lm_studio:'
         ;;
-   "LobeHub")
-        icon_result=":lobehub:"
+   'LobeHub')
+        icon_result=':lobehub:'
         ;;
-   "LocalSend")
-        icon_result=":localsend:"
+   'LocalSend')
+        icon_result=':localsend:'
         ;;
-   "Logic Pro")
-        icon_result=":logicpro:"
+   'Logic Pro')
+        icon_result=':logicpro:'
         ;;
-   "Logseq")
-        icon_result=":logseq:"
+   'Logseq')
+        icon_result=':logseq:'
         ;;
-   "LuLu")
-        icon_result=":lulu:"
+   'LuLu')
+        icon_result=':lulu:'
         ;;
-   "Lunar")
-        icon_result=":lunar:"
+   'Lunar')
+        icon_result=':lunar:'
         ;;
-   "Maccy")
-        icon_result=":maccy_clip:"
+   'Maccy')
+        icon_result=':maccy_clip:'
         ;;
-   "MacForge")
-        icon_result=":macforge:"
+   'MacForge')
+        icon_result=':macforge:'
         ;;
-   "MacPacker")
-        icon_result=":macpacker:"
+   'MacPacker')
+        icon_result=':macpacker:'
         ;;
-   "MacPass")
-        icon_result=":macpass:"
+   'MacPass')
+        icon_result=':macpass:'
         ;;
-   "macshot" | "macshot.app" | "MacShot")
-        icon_result=":macshot:"
+   'macshot'|'macshot.app'|'MacShot')
+        icon_result=':macshot:'
         ;;
-   "Macterm")
-        icon_result=":macterm:"
+   'Macterm')
+        icon_result=':macterm:'
         ;;
-   "Mactracker")
-        icon_result=":mactracker:"
+   'Mactracker')
+        icon_result=':mactracker:'
         ;;
-   "Magnifier")
-        icon_result=":magnifier:"
+   'Magnifier')
+        icon_result=':magnifier:'
         ;;
-   "Mail" | "MailMate" | "邮件" | "メール" | "Пошта" | "Почта")
-        icon_result=":mail:"
+   'Mail'|'MailMate'|'邮件'|'メール'|'Пошта'|'Почта')
+        icon_result=':mail:'
         ;;
-   "Mailspring")
-        icon_result=":mailspring:"
+   'Mailspring')
+        icon_result=':mailspring:'
         ;;
-   "MakeMKV")
-        icon_result=":makemkv:"
+   'MakeMKV')
+        icon_result=':makemkv:'
         ;;
-   "MAMP" | "MAMP PRO")
-        icon_result=":mamp:"
+   'MAMP'|'MAMP PRO')
+        icon_result=':mamp:'
         ;;
-   "Maps" | "Google Maps" | "マップ" | "Karten" | "Карти" | "Карты")
-        icon_result=":maps:"
+   'Maps'|'Google Maps'|'マップ'|'Karten'|'Карти'|'Карты')
+        icon_result=':maps:'
         ;;
-   "Marked 2")
-        icon_result=":marked_2:"
+   'Marked 2')
+        icon_result=':marked_2:'
         ;;
-   "MarkText" | "MarkText+")
-        icon_result=":marktext:"
+   'MarkText'|'MarkText+')
+        icon_result=':marktext:'
         ;;
-   "Marta")
-        icon_result=":marta:"
+   'Marta')
+        icon_result=':marta:'
         ;;
-   "Mastodon")
-        icon_result=":mastodon:"
+   'Mastodon')
+        icon_result=':mastodon:'
         ;;
-   "Matlab" | "MATLAB" | "MATLABWindow" | "MATLAB_R2024b" | "MATLAB_R2024a" | "MATLAB_R2023b" | "MATLAB_R2023a" | "MATLAB_R2022b" | "MATLAB_R2022a" | "MATLAB_R2021b" | "MATLAB_R2021a")
-        icon_result=":matlab:"
+   'Matlab'|'MATLAB'|'MATLABWindow'|'MATLAB_R2024b'|'MATLAB_R2024a'|'MATLAB_R2023b'|'MATLAB_R2023a'|'MATLAB_R2022b'|'MATLAB_R2022a'|'MATLAB_R2021b'|'MATLAB_R2021a')
+        icon_result=':matlab:'
         ;;
-   "Mattermost")
-        icon_result=":mattermost:"
+   'Mattermost')
+        icon_result=':mattermost:'
         ;;
-   "Max")
-        icon_result=":max:"
+   'Max')
+        icon_result=':max:'
         ;;
-   "MediaInfo")
-        icon_result=":mediainfo:"
+   'MediaInfo')
+        icon_result=':mediainfo:'
         ;;
-   "Google Meet")
-        icon_result=":meet:"
+   'Google Meet')
+        icon_result=':meet:'
         ;;
-   "MEGA")
-        icon_result=":mega:"
+   'MEGA')
+        icon_result=':mega:'
         ;;
-   "Melvor Idle")
-        icon_result=":melvor_idle:"
+   'Melvor Idle')
+        icon_result=':melvor_idle:'
         ;;
-   "Melvor Idle 2" | "Melvor2")
-        icon_result=":melvor_idle_2:"
+   'Melvor Idle 2'|'Melvor2')
+        icon_result=':melvor_idle_2:'
         ;;
-   "Messages" | "信息" | "Nachrichten" | "メッセージ" | "Повідомлення" | "Сообщения")
-        icon_result=":messages:"
+   'Messages'|'信息'|'Nachrichten'|'メッセージ'|'Повідомлення'|'Сообщения')
+        icon_result=':messages:'
         ;;
-   "Messenger")
-        icon_result=":messenger:"
+   'Messenger')
+        icon_result=':messenger:'
         ;;
-   "Microsoft 365 Copilot")
-        icon_result=":microsoft_copilot:"
+   'Microsoft 365 Copilot')
+        icon_result=':microsoft_copilot:'
         ;;
-   "Microsoft Edge")
-        icon_result=":microsoft_edge:"
+   'Microsoft Edge')
+        icon_result=':microsoft_edge:'
         ;;
-   "Microsoft Excel")
-        icon_result=":microsoft_excel:"
+   'Microsoft Excel')
+        icon_result=':microsoft_excel:'
         ;;
-   "Microsoft OneNote" | "OneNote")
-        icon_result=":microsoft_onenote:"
+   'Microsoft OneNote'|'OneNote')
+        icon_result=':microsoft_onenote:'
         ;;
-   "Microsoft Outlook")
-        icon_result=":microsoft_outlook:"
+   'Microsoft Outlook')
+        icon_result=':microsoft_outlook:'
         ;;
-   "Microsoft PowerPoint")
-        icon_result=":microsoft_power_point:"
+   'Microsoft PowerPoint')
+        icon_result=':microsoft_power_point:'
         ;;
-   "Microsoft Remote Desktop")
-        icon_result=":microsoft_remote_desktop:"
+   'Microsoft Remote Desktop')
+        icon_result=':microsoft_remote_desktop:'
         ;;
-   "Microsoft Teams" | "Microsoft Teams (work or school)")
-        icon_result=":microsoft_teams:"
+   'Microsoft Teams'|'Microsoft Teams (work or school)')
+        icon_result=':microsoft_teams:'
         ;;
-   "Microsoft Word")
-        icon_result=":microsoft_word:"
+   'Microsoft Word')
+        icon_result=':microsoft_word:'
         ;;
-   "Migaku")
-        icon_result=":migaku:"
+   'Migaku')
+        icon_result=':migaku:'
         ;;
-   "Mimestream")
-        icon_result=":mimestream:"
+   'Mimestream')
+        icon_result=':mimestream:'
         ;;
-   "Min")
-        icon_result=":min_browser:"
+   'Min')
+        icon_result=':min_browser:'
         ;;
-   "Minecraft" | "Minecraft Launcher")
-        icon_result=":minecraft:"
+   'Minecraft'|'Minecraft Launcher')
+        icon_result=':minecraft:'
         ;;
-   "Miniflux")
-        icon_result=":miniflux:"
+   'Miniflux')
+        icon_result=':miniflux:'
         ;;
-   "Miro")
-        icon_result=":miro:"
+   'Miro')
+        icon_result=':miro:'
         ;;
-   "MKVToolNix")
-        icon_result=":mkvtoolnix:"
+   'MKVToolNix')
+        icon_result=':mkvtoolnix:'
         ;;
-   "Mole")
-        icon_result=":mole:"
+   'Mole')
+        icon_result=':mole:'
         ;;
-   "Molotov")
-        icon_result=":molotov:"
+   'Molotov')
+        icon_result=':molotov:'
         ;;
-   "MongoDB Compass"*)
-        icon_result=":mongodb:"
+   'MongoDB Compass'*)
+        icon_result=':mongodb:'
         ;;
-   "Moonlight")
-        icon_result=":moonlight:"
+   'Moonlight')
+        icon_result=':moonlight:'
         ;;
-   "Motrix")
-        icon_result=":motrix:"
+   'Motrix')
+        icon_result=':motrix:'
         ;;
-   "Movist Pro")
-        icon_result=":movist_pro:"
+   'Movist Pro')
+        icon_result=':movist_pro:'
         ;;
-   "Mp3tag")
-        icon_result=":mp3tag:"
+   'Mp3tag')
+        icon_result=':mp3tag:'
         ;;
-   "mpv")
-        icon_result=":mpv:"
+   'mpv')
+        icon_result=':mpv:'
         ;;
-   "MQTTX")
-        icon_result=":mqttx:"
+   'MQTTX')
+        icon_result=':mqttx:'
         ;;
-   "MTGA")
-        icon_result=":mtga:"
+   'MTGA')
+        icon_result=':mtga:'
         ;;
-   "Mullvad Browser")
-        icon_result=":mullvad_browser:"
+   'Mullvad Browser')
+        icon_result=':mullvad_browser:'
         ;;
-   "Mullvad VPN")
-        icon_result=":mullvad_vpn:"
+   'Mullvad VPN')
+        icon_result=':mullvad_vpn:'
         ;;
-   "Muse")
-        icon_result=":muse:"
+   'Muse')
+        icon_result=':muse:'
         ;;
-   "MuseHub")
-        icon_result=":musehub:"
+   'MuseHub')
+        icon_result=':musehub:'
         ;;
-   "MuseScore" | "MuseScore 4" | "MuseScore Studio")
-        icon_result=":musescore:"
+   'MuseScore'|'MuseScore 4'|'MuseScore Studio')
+        icon_result=':musescore:'
         ;;
-   "Music" | "音乐" | "Musique" | "ミュージック" | "Musik" | "Chromatix" | "Музика" | "Музыка")
-        icon_result=":music:"
+   'Music'|'音乐'|'Musique'|'ミュージック'|'Musik'|'Chromatix'|'Музика'|'Музыка')
+        icon_result=':music:'
         ;;
-   "Muxy")
-        icon_result=":muxy:"
+   'Muxy')
+        icon_result=':muxy:'
         ;;
-   "Native Access")
-        icon_result=":native_instruments:"
+   'Native Access')
+        icon_result=':native_instruments:'
         ;;
-   "Navicat Premium")
-        icon_result=":navicat:"
+   'Nault')
+        icon_result=':nault:'
         ;;
-   "NeoHtop")
-        icon_result=":neohtop:"
+   'Navicat Premium')
+        icon_result=':navicat:'
         ;;
-   "Neon Vision Editor")
-        icon_result=":neon_vision_editor:"
+   'NeoHtop')
+        icon_result=':neohtop:'
         ;;
-   "Neovide" | "neovide")
-        icon_result=":neovide:"
+   'Neon Vision Editor')
+        icon_result=':neon_vision_editor:'
         ;;
-   "Neovim" | "neovim" | "nvim")
-        icon_result=":neovim:"
+   'Neovide'|'neovide')
+        icon_result=':neovide:'
         ;;
-   "网易云音乐" | "NetEaseMusic")
-        icon_result=":netease_music:"
+   'Neovim'|'neovim'|'nvim')
+        icon_result=':neovim:'
         ;;
-   "Netflix")
-        icon_result=":netflix:"
+   '网易云音乐'|'NetEaseMusic')
+        icon_result=':netease_music:'
         ;;
-   "NetNewsWire")
-        icon_result=":netnewswire:"
+   'Netflix')
+        icon_result=':netflix:'
         ;;
-   "MA 1 - Automatic Monitor Alignment")
-        icon_result=":neumann:"
+   'NetNewsWire')
+        icon_result=':netnewswire:'
         ;;
-   "News")
-        icon_result=":news:"
+   'MA 1 - Automatic Monitor Alignment')
+        icon_result=':neumann:'
         ;;
-   "Nextcloud")
-        icon_result=":nextcloud:"
+   'News')
+        icon_result=':news:'
         ;;
-   "Nginx Proxy Manager")
-        icon_result=":nginx_proxy_manager:"
+   'Nextcloud')
+        icon_result=':nextcloud:'
         ;;
-   "Nicotine+")
-        icon_result=":nicotine_plus:"
+   'Nginx Proxy Manager')
+        icon_result=':nginx_proxy_manager:'
         ;;
-   "Nimble Commander" | "NimbleCommander-Unsigned")
-        icon_result=":nimble_commander:"
+   'Nicotine+')
+        icon_result=':nicotine_plus:'
         ;;
-   "9" | "nine")
-        icon_result=":nine:"
+   'Nimble Commander'|'NimbleCommander-Unsigned')
+        icon_result=':nimble_commander:'
         ;;
-   "Nod")
-        icon_result=":nod:"
+   '9'|'nine')
+        icon_result=':nine:'
         ;;
-   "Noodl" | "Noodl Editor")
-        icon_result=":noodl:"
+   'Nod')
+        icon_result=':nod:'
         ;;
-   "NordVPN")
-        icon_result=":nord_vpn:"
+   'Noodl'|'Noodl Editor')
+        icon_result=':noodl:'
         ;;
-   "Notability")
-        icon_result=":notability:"
+   'NordVPN')
+        icon_result=':nord_vpn:'
         ;;
-   "Notes" | "备忘录" | "メモ" | "Notizen" | "Нотатки" | "Заметки")
-        icon_result=":notes:"
+   'Notability')
+        icon_result=':notability:'
         ;;
-   "Notion")
-        icon_result=":notion:"
+   'Notes'|'备忘录'|'メモ'|'Notizen'|'Нотатки'|'Заметки')
+        icon_result=':notes:'
         ;;
-   "Notion Mail")
-        icon_result=":notion_mail:"
+   'Notion')
+        icon_result=':notion:'
         ;;
-   "Nova")
-        icon_result=":nova:"
+   'Notion Mail')
+        icon_result=':notion_mail:'
         ;;
-   "Numbers" | "Numbers 表格")
-        icon_result=":numbers:"
+   'Nova')
+        icon_result=':nova:'
         ;;
-   "Nuvio")
-        icon_result=":nuvio:"
+   'Numbers'|'Numbers 表格')
+        icon_result=':numbers:'
         ;;
-   "nvALT")
-        icon_result=":nvalt:"
+   'Nuvio')
+        icon_result=':nuvio:'
         ;;
-   "Nvidia GeForce Now" | "GeForceNOW")
-        icon_result=":nvidia_geforce_now:"
+   'nvALT')
+        icon_result=':nvalt:'
         ;;
-   "Nzbget")
-        icon_result=":nzbget:"
+   'Nvidia GeForce Now'|'GeForceNOW')
+        icon_result=':nvidia_geforce_now:'
         ;;
-   "Obsidian")
-        icon_result=":obsidian:"
+   'Nzbget')
+        icon_result=':nzbget:'
         ;;
-   "OBS" | "OBS Studio")
-        icon_result=":obsstudio:"
+   'Obsidian')
+        icon_result=':obsidian:'
         ;;
-   "Ollama")
-        icon_result=":ollama:"
+   'OBS'|'OBS Studio')
+        icon_result=':obsstudio:'
         ;;
-   "Omarchy" | "omarchy")
-        icon_result=":omarchy:"
+   'Ollama')
+        icon_result=':ollama:'
         ;;
-   "OmniDiskSweeper")
-        icon_result=":omni_disk_sweeper:"
+   'Omarchy'|'omarchy')
+        icon_result=':omarchy:'
         ;;
-   "OmniFocus")
-        icon_result=":omni_focus:"
+   'OmniDiskSweeper')
+        icon_result=':omni_disk_sweeper:'
         ;;
-   "OmniRoute")
-        icon_result=":omniroute:"
+   'OmniFocus')
+        icon_result=':omni_focus:'
         ;;
-   "OmniWM" | "omniwm")
-        icon_result=":omniwm:"
+   'OmniRoute')
+        icon_result=':omniroute:'
         ;;
-   "1" | "one")
-        icon_result=":one:"
+   'OmniWM'|'omniwm')
+        icon_result=':omniwm:'
         ;;
-   "1Password")
-        icon_result=":one_password:"
+   '1'|'one')
+        icon_result=':one:'
         ;;
-   "OneDrive")
-        icon_result=":onedrive:"
+   '1Password')
+        icon_result=':one_password:'
         ;;
-   "ONLYOFFICE")
-        icon_result=":onlyoffice:"
+   'OneDrive')
+        icon_result=':onedrive:'
         ;;
-   "OpenKnowledge")
-        icon_result=":open_knowledge:"
+   'ONLYOFFICE')
+        icon_result=':onlyoffice:'
         ;;
-   "Open Video Downloader")
-        icon_result=":open_video_downloader:"
+   'OpenKnowledge')
+        icon_result=':open_knowledge:'
         ;;
-   "ChatGPT" | "ChatGPT Classic")
-        icon_result=":openai:"
+   'Open Video Downloader')
+        icon_result=':open_video_downloader:'
         ;;
-   "OpenAI Translator")
-        icon_result=":openai_translator:"
+   'ChatGPT'|'ChatGPT Classic')
+        icon_result=':openai:'
         ;;
-   "OpenChamber")
-        icon_result=":openchamber:"
+   'OpenAI Translator')
+        icon_result=':openai_translator:'
         ;;
-   "OpenClaw")
-        icon_result=":openclaw:"
+   'OpenChamber')
+        icon_result=':openchamber:'
         ;;
-   "opencode" | "OpenCode" | "OpenCode (Rune)")
-        icon_result=":opencode:"
+   'OpenClaw')
+        icon_result=':openclaw:'
         ;;
-   "OpenEmu")
-        icon_result=":openemu:"
+   'opencode'|'OpenCode'|'OpenCode (Rune)')
+        icon_result=':opencode:'
         ;;
-   "OpenTubeX")
-        icon_result=":opentubex:"
+   'OpenEmu')
+        icon_result=':openemu:'
         ;;
-   "OpenVPN Connect")
-        icon_result=":openvpn_connect:"
+   'OpenIDEA')
+        icon_result=':openidea:'
         ;;
-   "Opera")
-        icon_result=":opera:"
+   'OpenTubeX')
+        icon_result=':opentubex:'
         ;;
-   "OrbStack")
-        icon_result=":orbstack:"
+   'OpenVPN Connect')
+        icon_result=':openvpn_connect:'
         ;;
-   "Orca")
-        icon_result=":orca:"
+   'Opera')
+        icon_result=':opera:'
         ;;
-   "OrcaSlicer")
-        icon_result=":orcaslicer:"
+   'OrbStack')
+        icon_result=':orbstack:'
         ;;
-   "Orchard")
-        icon_result=":orchard:"
+   'Orca')
+        icon_result=':orca:'
         ;;
-   "Orion" | "Orion RC")
-        icon_result=":orion:"
+   'OrcaSlicer')
+        icon_result=':orcaslicer:'
         ;;
-   "Osaurus")
-        icon_result=":osaurus:"
+   'Orchard')
+        icon_result=':orchard:'
         ;;
-   "OTel Desktop Viewer" | "otel-desktop-viewer")
-        icon_result=":otel_desktop_viewer:"
+   'Orion'|'Orion RC')
+        icon_result=':orion:'
         ;;
-   "Otty")
-        icon_result=":otty:"
+   'Osaurus')
+        icon_result=':osaurus:'
         ;;
-   "Output Hub")
-        icon_result=":output_hub:"
+   'OTel Desktop Viewer'|'otel-desktop-viewer')
+        icon_result=':otel_desktop_viewer:'
         ;;
-   "Overcast")
-        icon_result=":overcast:"
+   'Otty')
+        icon_result=':otty:'
         ;;
-   "Overleaf" | "ShareLaTeX")
-        icon_result=":overleaf:"
+   'Output Hub')
+        icon_result=':output_hub:'
         ;;
-   "Overseer" | "Seer")
-        icon_result=":overseer:"
+   'Overcast')
+        icon_result=':overcast:'
         ;;
-   "Pages" | "Pages 文稿")
-        icon_result=":pages:"
+   'Overleaf'|'ShareLaTeX')
+        icon_result=':overleaf:'
         ;;
-   "Pale Moon")
-        icon_result=":pale_moon:"
+   'Overseer'|'Seer')
+        icon_result=':overseer:'
         ;;
-   "Paper")
-        icon_result=":paper:"
+   'Pages'|'Pages 文稿')
+        icon_result=':pages:'
         ;;
-   "Parallels Desktop")
-        icon_result=":parallels:"
+   'Pale Moon')
+        icon_result=':pale_moon:'
         ;;
-   "Parcel")
-        icon_result=":parcel:"
+   'Paper')
+        icon_result=':paper:'
         ;;
-   "Parsec")
-        icon_result=":parsec:"
+   'Parallels Desktop')
+        icon_result=':parallels:'
         ;;
-   "Paseo")
-        icon_result=":paseo:"
+   'Parcel')
+        icon_result=':parcel:'
         ;;
-   "Passepartout")
-        icon_result=":passepartout:"
+   'Parsec')
+        icon_result=':parsec:'
         ;;
-   "Password Depot")
-        icon_result=":password_depot:"
+   'Paseo')
+        icon_result=':paseo:'
         ;;
-   "AutoFillPanelService" | "coreautha" | "Passwords" | "Passwörter" | "Паролі" | "Пароли")
-        icon_result=":passwords:"
+   'Passepartout')
+        icon_result=':passepartout:'
         ;;
-   "PasteBar")
-        icon_result=":pastebar:"
+   'Password Depot')
+        icon_result=':password_depot:'
         ;;
-   "PCSX2")
-        icon_result=":pcsx2:"
+   'AutoFillPanelService'|'coreautha'|'Passwords'|'Passwörter'|'Паролі'|'Пароли')
+        icon_result=':passwords:'
         ;;
-   "PDF Expert")
-        icon_result=":pdf_expert:"
+   'PasteBar')
+        icon_result=':pastebar:'
         ;;
-   "Pearcleaner")
-        icon_result=":pearcleaner:"
+   'PCSX2')
+        icon_result=':pcsx2:'
         ;;
-   "Permute 3" | "Permute 4")
-        icon_result=":permute:"
+   'PDF Expert')
+        icon_result=':pdf_expert:'
         ;;
-   "Perplexity" | "Perplexity AI")
-        icon_result=":perplexity:"
+   'Pearcleaner')
+        icon_result=':pearcleaner:'
         ;;
-   "pgAdmin 4")
-        icon_result=":pgadmin:"
+   'Permute 3'|'Permute 4')
+        icon_result=':permute:'
         ;;
-   "Phanpy")
-        icon_result=":phanpy:"
+   'Perplexity'|'Perplexity AI')
+        icon_result=':perplexity:'
         ;;
-   "Phi" | "Phi Canary")
-        icon_result=":phi_browser:"
+   'pgAdmin 4')
+        icon_result=':pgadmin:'
         ;;
-   "Phoenix Slides")
-        icon_result=":phoenix_slides:"
+   'Phanpy')
+        icon_result=':phanpy:'
         ;;
-   "Phone")
-        icon_result=":phone:"
+   'Phi'|'Phi Canary')
+        icon_result=':phi_browser:'
         ;;
-   "Photos" | "Fotos" | "Фото")
-        icon_result=":photos:"
+   'Phoenix Slides')
+        icon_result=':phoenix_slides:'
         ;;
-   "Adobe Photoshop"*)
-        icon_result=":photoshop:"
+   'Phone')
+        icon_result=':phone:'
         ;;
-   "PhpStorm")
-        icon_result=":php_storm:"
+   'Photos'|'Fotos'|'Фото')
+        icon_result=':photos:'
         ;;
-   "Pi-hole Remote" | "Pi-hole")
-        icon_result=":pihole:"
+   'Adobe Photoshop'*)
+        icon_result=':photoshop:'
         ;;
-   "Pine")
-        icon_result=":pine:"
+   'PhpStorm')
+        icon_result=':php_storm:'
         ;;
-   "Pinta")
-        icon_result=":pinta:"
+   'Pi-hole Remote'|'Pi-hole')
+        icon_result=':pihole:'
         ;;
-   "Pixcall")
-        icon_result=":pixcall:"
+   'Pine')
+        icon_result=':pine:'
         ;;
-   "Pixelmator Pro")
-        icon_result=":pixelmator_pro:"
+   'Pinta')
+        icon_result=':pinta:'
         ;;
-   "PixiEditor")
-        icon_result=":pixieditor:"
+   'Pixcall')
+        icon_result=':pixcall:'
         ;;
-   "Play")
-        icon_result=":play:"
+   'Pixelmator Pro')
+        icon_result=':pixelmator_pro:'
         ;;
-   "Plex")
-        icon_result=":plex:"
+   'PixiEditor')
+        icon_result=':pixieditor:'
         ;;
-   "Plexamp")
-        icon_result=":plexamp:"
+   'Play')
+        icon_result=':play:'
         ;;
-   "Plezy")
-        icon_result=":plezy:"
+   'Plex')
+        icon_result=':plex:'
         ;;
-   "Podcasts" | "播客" | "Подкасти" | "Подкасты")
-        icon_result=":podcasts:"
+   'Plexamp')
+        icon_result=':plexamp:'
         ;;
-   "Podman Desktop")
-        icon_result=":podman_desktop:"
+   'Plezy')
+        icon_result=':plezy:'
         ;;
-   "PomoDone App")
-        icon_result=":pomodone:"
+   'Podcasts'|'播客'|'Подкасти'|'Подкасты')
+        icon_result=':podcasts:'
         ;;
-   "Portainer")
-        icon_result=":portainer:"
+   'Podman Desktop')
+        icon_result=':podman_desktop:'
         ;;
-   "Postman")
-        icon_result=":postman:"
+   'PomoDone App')
+        icon_result=':pomodone:'
         ;;
-   "Premiere" | "Adobe Premiere" | "Adobe Premiere Pro 2024")
-        icon_result=":premiere:"
+   'Portainer')
+        icon_result=':portainer:'
         ;;
-   "Preview" | "预览" | "Skim" | "zathura" | "Aperçu" | "プレビュー" | "Vorschau" | "Оглядач" | "Просмотр")
-        icon_result=":preview:"
+   'Postman')
+        icon_result=':postman:'
         ;;
-   "Print Center" | "Druckzentrale")
-        icon_result=":print_center:"
+   'Premiere'|'Adobe Premiere'|'Adobe Premiere Pro 2024')
+        icon_result=':premiere:'
         ;;
-   "Pro Tools")
-        icon_result=":pro_tools:"
+   'Preview'|'预览'|'Skim'|'zathura'|'Aperçu'|'プレビュー'|'Vorschau'|'Оглядач'|'Просмотр')
+        icon_result=':preview:'
         ;;
-   "Problem Reporter")
-        icon_result=":problem_reporter:"
+   'Print Center'|'Druckzentrale')
+        icon_result=':print_center:'
         ;;
-   "Processing")
-        icon_result=":processing:"
+   'Pro Tools')
+        icon_result=':pro_tools:'
         ;;
-   "Authenticator" | "Proton Authenticator")
-        icon_result=":proton_authenticator:"
+   'Problem Reporter')
+        icon_result=':problem_reporter:'
         ;;
-   "Proton Drive")
-        icon_result=":proton_drive:"
+   'Processing')
+        icon_result=':processing:'
         ;;
-   "Proton Mail" | "Proton Mail Bridge")
-        icon_result=":proton_mail:"
+   'Authenticator'|'Proton Authenticator')
+        icon_result=':proton_authenticator:'
         ;;
-   "Proton Meet")
-        icon_result=":proton_meet:"
+   'Proton Drive')
+        icon_result=':proton_drive:'
         ;;
-   "Proton Pass" | "Proton Pass for Safari")
-        icon_result=":proton_pass:"
+   'Proton Mail'|'Proton Mail Bridge')
+        icon_result=':proton_mail:'
         ;;
-   "Proton VPN" | "ProtonVPN")
-        icon_result=":proton_vpn:"
+   'Proton Meet')
+        icon_result=':proton_meet:'
         ;;
-   "Prowlarr")
-        icon_result=":prowlarr:"
+   'Proton Pass'|'Proton Pass for Safari')
+        icon_result=':proton_pass:'
         ;;
-   "Proxyman")
-        icon_result=":proxyman:"
+   'Proton VPN'|'ProtonVPN')
+        icon_result=':proton_vpn:'
         ;;
-   "PrusaSlicer" | "SuperSlicer")
-        icon_result=":prusaslicer:"
+   'Prowlarr')
+        icon_result=':prowlarr:'
         ;;
-   "PS Remote Play")
-        icon_result=":ps_remote_play:"
+   'Proxyman')
+        icon_result=':proxyman:'
         ;;
-   "PureMac")
-        icon_result=":puremac:"
+   'PrusaSlicer'|'SuperSlicer')
+        icon_result=':prusaslicer:'
         ;;
-   "PyCharm")
-        icon_result=":pycharm:"
+   'PS Remote Play')
+        icon_result=':ps_remote_play:'
         ;;
-   "qBittorrent")
-        icon_result=":qbittorrent:"
+   'PureMac')
+        icon_result=':puremac:'
         ;;
-   "QBZ")
-        icon_result=":qbz:"
+   'PyCharm')
+        icon_result=':pycharm:'
         ;;
-   "QGIS")
-        icon_result=":qgis:"
+   'qBittorrent')
+        icon_result=':qbittorrent:'
         ;;
-   "QLMarkdown")
-        icon_result=":qlmarkdown:"
+   'QBZ')
+        icon_result=':qbz:'
         ;;
-   "Qobuz")
-        icon_result=":qobuz:"
+   'QGIS')
+        icon_result=':qgis:'
         ;;
-   "QQ")
-        icon_result=":qq:"
+   'QLMarkdown')
+        icon_result=':qlmarkdown:'
         ;;
-   "QQ音乐" | "QQMusic")
-        icon_result=":qqmusic:"
+   'Qobuz')
+        icon_result=':qobuz:'
         ;;
-   "QSpace Pro" | "QSpace")
-        icon_result=":qspace_pro:"
+   'QQ')
+        icon_result=':qq:'
         ;;
-   "Quantumult X")
-        icon_result=":quantumult_x:"
+   'QQ音乐'|'QQMusic')
+        icon_result=':qqmusic:'
         ;;
-   "Quark" | "夸克")
-        icon_result=":quark:"
+   'QSpace Pro'|'QSpace')
+        icon_result=':qspace_pro:'
         ;;
-   "QuickTime Player")
-        icon_result=":quicktime:"
+   'Quantumult X')
+        icon_result=':quantumult_x:'
         ;;
-   "Quip")
-        icon_result=":quip:"
+   'Quark'|'夸克')
+        icon_result=':quark:'
         ;;
-   "qutebrowser")
-        icon_result=":qute_browser:"
+   'QuickTime Player')
+        icon_result=':quicktime:'
         ;;
-   "Radarr")
-        icon_result=":radarr:"
+   'Quip')
+        icon_result=':quip:'
         ;;
-   "Raindrop.io")
-        icon_result=":raindrop_io:"
+   'qutebrowser')
+        icon_result=':qute_browser:'
         ;;
-   "Rascal")
-        icon_result=":rascal:"
+   'Radarr')
+        icon_result=':radarr:'
         ;;
-   "Raspberry Pi Imager" | "Raspberry Pi Connect")
-        icon_result=":raspberry_pi:"
+   'Raindrop.io')
+        icon_result=':raindrop_io:'
         ;;
-   "Raycast" | "Raycast Beta")
-        icon_result=":raycast:"
+   'Rascal')
+        icon_result=':rascal:'
         ;;
-   "rclone" | "Rclone" | "Rclone UI")
-        icon_result=":rclone:"
+   'Raspberry Pi Imager'|'Raspberry Pi Connect')
+        icon_result=':raspberry_pi:'
         ;;
-   "REAPER")
-        icon_result=":reaper:"
+   'Raycast'|'Raycast Beta')
+        icon_result=':raycast:'
         ;;
-   "Recordly")
-        icon_result=":recordly:"
+   'rclone'|'Rclone'|'Rclone UI')
+        icon_result=':rclone:'
         ;;
-   "Reddit")
-        icon_result=":reddit:"
+   'REAPER')
+        icon_result=':reaper:'
         ;;
-   "Reeder")
-        icon_result=":reeder5:"
+   'Recordly')
+        icon_result=':recordly:'
         ;;
-   "rekordbox")
-        icon_result=":rekordbox:"
+   'Reddit')
+        icon_result=':reddit:'
         ;;
-   "Remind Faster")
-        icon_result=":remind_me_faster:"
+   'Reeder')
+        icon_result=':reeder5:'
         ;;
-   "Reminders" | "提醒事项" | "Rappels" | "リマインダー" | "Erinnerungen" | "Нагадування" | "Напоминания")
-        icon_result=":reminders:"
+   'rekordbox')
+        icon_result=':rekordbox:'
         ;;
-   "RenameMyTVSeries" | "Rename My TV Series")
-        icon_result=":rename_my_tv_series:"
+   'Remind Faster')
+        icon_result=':remind_me_faster:'
         ;;
-   "Replit")
-        icon_result=":replit:"
+   'Reminders'|'提醒事项'|'Rappels'|'リマインダー'|'Erinnerungen'|'Нагадування'|'Напоминания')
+        icon_result=':reminders:'
         ;;
-   "Repo Prompt")
-        icon_result=":repo_prompt:"
+   'RenameMyTVSeries'|'Rename My TV Series')
+        icon_result=':rename_my_tv_series:'
         ;;
-   "Resilio Sync")
-        icon_result=":resilio_sync:"
+   'Replit')
+        icon_result=':replit:'
         ;;
-   "Rex" | "Rex Beta" | "Rex Server")
-        icon_result=":rex:"
+   'Repo Prompt')
+        icon_result=':repo_prompt:'
         ;;
-   "Rider" | "JetBrains Rider")
-        icon_result=":rider:"
+   'Resilio Sync')
+        icon_result=':resilio_sync:'
         ;;
-   "Rio")
-        icon_result=":rio:"
+   'Rex'|'Rex Beta'|'Rex Server')
+        icon_result=':rex:'
         ;;
-   "Roblox")
-        icon_result=":roblox:"
+   'Rider'|'JetBrains Rider')
+        icon_result=':rider:'
         ;;
-   "Roga")
-        icon_result=":roga:"
+   'Rio')
+        icon_result=':rio:'
         ;;
-   "Router")
-        icon_result=":router:"
+   'Roblox')
+        icon_result=':roblox:'
         ;;
-   "Royal TSX")
-        icon_result=":royaltsx:"
+   'Roga')
+        icon_result=':roga:'
         ;;
-   "RSCode")
-        icon_result=":rscode:"
+   'Router')
+        icon_result=':router:'
         ;;
-   "RStudio")
-        icon_result=":rstudio:"
+   'Royal TSX')
+        icon_result=':royaltsx:'
         ;;
-   "RsyncUI")
-        icon_result=":rsyncui:"
+   'RSCode')
+        icon_result=':rscode:'
         ;;
-   "ruffle" | "Ruffle")
-        icon_result=":ruffle:"
+   'RStudio')
+        icon_result=':rstudio:'
         ;;
-   "RustDesk")
-        icon_result=":rustdesk:"
+   'RsyncUI')
+        icon_result=':rsyncui:'
         ;;
-   "Rustyfiles" | "rustyfiles")
-        icon_result=":rustyfiles:"
+   'ruffle'|'Ruffle')
+        icon_result=':ruffle:'
         ;;
-   "SABnzbd")
-        icon_result=":sabnzbd:"
+   'RustDesk')
+        icon_result=':rustdesk:'
         ;;
-   "Safari" | "Safari浏览器" | "Safari Technology Preview")
-        icon_result=":safari:"
+   'Rustyfiles'|'rustyfiles')
+        icon_result=':rustyfiles:'
         ;;
-   "Screencap")
-        icon_result=":screencap:"
+   'SABnzbd')
+        icon_result=':sabnzbd:'
         ;;
-   "Scribus")
-        icon_result=":scribus:"
+   'Safari'|'Safari浏览器'|'Safari Technology Preview')
+        icon_result=':safari:'
         ;;
-   "Script Debugger")
-        icon_result=":script_debugger:"
+   'Screencap')
+        icon_result=':screencap:'
         ;;
-   "Script Editor")
-        icon_result=":script_editor:"
+   'Scribus')
+        icon_result=':scribus:'
         ;;
-   "Seafile")
-        icon_result=":seafile:"
+   'Script Debugger')
+        icon_result=':script_debugger:'
         ;;
-   "Search")
-        icon_result=":search:"
+   'Script Editor')
+        icon_result=':script_editor:'
         ;;
-   "Secretive" | "Secretive.app")
-        icon_result=":secretive:"
+   'Seafile')
+        icon_result=':seafile:'
         ;;
-   "Seerr")
-        icon_result=":seerr:"
+   'Search')
+        icon_result=':search:'
         ;;
-   "Sequel Ace")
-        icon_result=":sequel_ace:"
+   'Secretive'|'Secretive.app')
+        icon_result=':secretive:'
         ;;
-   "Sequel Pro")
-        icon_result=":sequel_pro:"
+   'Seerr')
+        icon_result=':seerr:'
         ;;
-   "Session")
-        icon_result=":session:"
+   'Sequel Ace')
+        icon_result=':sequel_ace:'
         ;;
-   "Setapp")
-        icon_result=":setapp:"
+   'Sequel Pro')
+        icon_result=':sequel_pro:'
         ;;
-   "7" | "seven")
-        icon_result=":seven:"
+   'Session')
+        icon_result=':session:'
         ;;
-   "SF Symbols" | "SF Symbole" | "SF-Symbole" | "SF Symbols Beta")
-        icon_result=":sf_symbols:"
+   'Setapp')
+        icon_result=':setapp:'
         ;;
-   "Shapr3D")
-        icon_result=":shapr3d:"
+   '7'|'seven')
+        icon_result=':seven:'
         ;;
-   "Shortcuts" | "Команди" | "Команды")
-        icon_result=":shortcuts:"
+   'SF Symbols'|'SF Symbole'|'SF-Symbole'|'SF Symbols Beta')
+        icon_result=':sf_symbols:'
         ;;
-   "Shottr")
-        icon_result=":shottr:"
+   'Shapr3D')
+        icon_result=':shapr3d:'
         ;;
-   "Sibelius")
-        icon_result=":sibelius:"
+   'Shortcuts'|'Команди'|'Команды')
+        icon_result=':shortcuts:'
         ;;
-   "Signal")
-        icon_result=":signal:"
+   'Shottr')
+        icon_result=':shottr:'
         ;;
-   "Silveran Reader")
-        icon_result=":silveran_reader:"
+   'Sibelius')
+        icon_result=':sibelius:'
         ;;
-   "SilverBullet")
-        icon_result=":silverbullet:"
+   'Signal')
+        icon_result=':signal:'
         ;;
-   "sioyek")
-        icon_result=":sioyek:"
+   'Silveran Reader')
+        icon_result=':silveran_reader:'
         ;;
-   "Siri")
-        icon_result=":siri:"
+   'SilverBullet')
+        icon_result=':silverbullet:'
         ;;
-   "6" | "six")
-        icon_result=":six:"
+   'sioyek')
+        icon_result=':sioyek:'
         ;;
-   "Sketch")
-        icon_result=":sketch:"
+   'Siri')
+        icon_result=':siri:'
         ;;
-   "skills-manager")
-        icon_result=":skills_manager:"
+   '6'|'six')
+        icon_result=':six:'
         ;;
-   "Skype")
-        icon_result=":skype:"
+   'Sketch')
+        icon_result=':sketch:'
         ;;
-   "Slack")
-        icon_result=":slack:"
+   'skills-manager')
+        icon_result=':skills_manager:'
         ;;
-   "Slskd" | "slskd")
-        icon_result=":slskd:"
+   'Skype')
+        icon_result=':skype:'
         ;;
-   "SmartGit")
-        icon_result=":smartgit:"
+   'Slack')
+        icon_result=':slack:'
         ;;
-   "SmoothCSV")
-        icon_result=":smoothcsv:"
+   'Slskd'|'slskd')
+        icon_result=':slskd:'
         ;;
-   "SnapGene")
-        icon_result=":snapgene:"
+   'SmartGit')
+        icon_result=':smartgit:'
         ;;
-   "SnippetsLab")
-        icon_result=":snippetslab:"
+   'SmoothCSV')
+        icon_result=':smoothcsv:'
         ;;
-   "solidtime")
-        icon_result=":solidtime:"
+   'SnapGene')
+        icon_result=':snapgene:'
         ;;
-   "Sonarr")
-        icon_result=":sonarr:"
+   'SnippetsLab')
+        icon_result=':snippetslab:'
         ;;
-   "SourceGit")
-        icon_result=":sourcegit:"
+   'solidtime')
+        icon_result=':solidtime:'
         ;;
-   "Sourcetree")
-        icon_result=":sourcetree:"
+   'Sonarr')
+        icon_result=':sonarr:'
         ;;
-   "Spark Desktop" | "Spark" | "Spark Mail")
-        icon_result=":spark:"
+   'seeleseek'|'SoulseekQt')
+        icon_result=':soulseek:'
         ;;
-   "Sparkle")
-        icon_result=":sparkle:"
+   'SourceGit')
+        icon_result=':sourcegit:'
         ;;
-   "Speediness")
-        icon_result=":speediness:"
+   'Sourcetree')
+        icon_result=':sourcetree:'
         ;;
-   "Splice")
-        icon_result=":splice:"
+   'Spark Desktop'|'Spark'|'Spark Mail')
+        icon_result=':spark:'
         ;;
-   "Spotify" | "Spotifast")
-        icon_result=":spotify:"
+   'Sparkle')
+        icon_result=':sparkle:'
         ;;
-   "Spotlight")
-        icon_result=":spotlight:"
+   'Speediness')
+        icon_result=':speediness:'
         ;;
-   "squircle" | "square")
-        icon_result=":squircle:"
+   'Splice')
+        icon_result=':splice:'
         ;;
-   "squircle_8" | "squircle_eight")
-        icon_result=":squircle_eight:"
+   'Spotify'|'Spotifast')
+        icon_result=':spotify:'
         ;;
-   "squircle_5" | "squircle_five")
-        icon_result=":squircle_five:"
+   'Spotlight')
+        icon_result=':spotlight:'
         ;;
-   "squircle_4" | "squircle_four")
-        icon_result=":squircle_four:"
+   'squircle'|'square')
+        icon_result=':squircle:'
         ;;
-   "squircle_9" | "squircle_nine")
-        icon_result=":squircle_nine:"
+   'squircle_8'|'squircle_eight')
+        icon_result=':squircle_eight:'
         ;;
-   "squircle_1" | "squircle_one")
-        icon_result=":squircle_one:"
+   'squircle_5'|'squircle_five')
+        icon_result=':squircle_five:'
         ;;
-   "squircle_7" | "squircle_seven")
-        icon_result=":squircle_seven:"
+   'squircle_4'|'squircle_four')
+        icon_result=':squircle_four:'
         ;;
-   "squircle_6" | "squircle_six")
-        icon_result=":squircle_six:"
+   'squircle_9'|'squircle_nine')
+        icon_result=':squircle_nine:'
         ;;
-   "squircle_3" | "squircle_three")
-        icon_result=":squircle_three:"
+   'squircle_1'|'squircle_one')
+        icon_result=':squircle_one:'
         ;;
-   "squircle_2" | "squircle_two")
-        icon_result=":squircle_two:"
+   'squircle_7'|'squircle_seven')
+        icon_result=':squircle_seven:'
         ;;
-   "squircle_0" | "squircle_zero")
-        icon_result=":squircle_zero:"
+   'squircle_6'|'squircle_six')
+        icon_result=':squircle_six:'
         ;;
-   "StarUML")
-        icon_result=":staruml:"
+   'squircle_3'|'squircle_three')
+        icon_result=':squircle_three:'
         ;;
-   "Steam" | "Steam Helper")
-        icon_result=":steam:"
+   'squircle_2'|'squircle_two')
+        icon_result=':squircle_two:'
         ;;
-   "Stickies")
-        icon_result=":stickies:"
+   'squircle_0'|'squircle_zero')
+        icon_result=':squircle_zero:'
         ;;
-   "Stocks")
-        icon_result=":stocks:"
+   'StarUML')
+        icon_result=':staruml:'
         ;;
-   "Stream Deck" | "Elgato Stream Deck")
-        icon_result=":stream_deck:"
+   'Steam'|'Steam Helper')
+        icon_result=':steam:'
         ;;
-   "Stremio")
-        icon_result=":stremio:"
+   'Stickies')
+        icon_result=':stickies:'
         ;;
-   "Strimr")
-        icon_result=":strimr:"
+   'Stocks')
+        icon_result=':stocks:'
         ;;
-   "Studio 3T")
-        icon_result=":studio_3t:"
+   'Stream Deck'|'Elgato Stream Deck')
+        icon_result=':stream_deck:'
         ;;
-   "Sublime Merge")
-        icon_result=":sublime_merge:"
+   'Stremio')
+        icon_result=':stremio:'
         ;;
-   "Sublime Text")
-        icon_result=":sublime_text:"
+   'Strimr')
+        icon_result=':strimr:'
         ;;
-   "Summoners War")
-        icon_result=":summoners_war:"
+   'Studio 3T')
+        icon_result=':studio_3t:'
         ;;
-   "Super Productivity" | "superProductivity")
-        icon_result=":super_productivity:"
+   'Sublime Merge')
+        icon_result=':sublime_merge:'
         ;;
-   "Superhuman")
-        icon_result=":superhuman:"
+   'Sublime Text')
+        icon_result=':sublime_text:'
         ;;
-   "Superhuman Docs")
-        icon_result=":superhuman_docs:"
+   'Summoners War')
+        icon_result=':summoners_war:'
         ;;
-   "Surfshark")
-        icon_result=":surfshark:"
+   'Super Productivity'|'superProductivity')
+        icon_result=':super_productivity:'
         ;;
-   "Swift Playground")
-        icon_result=":swift_playground:"
+   'Superhuman')
+        icon_result=':superhuman:'
         ;;
-   "Swiftcord")
-        icon_result=":swiftcord:"
+   'Superhuman Docs')
+        icon_result=':superhuman_docs:'
         ;;
-   "Synergy")
-        icon_result=":synergy:"
+   'Surfshark')
+        icon_result=':surfshark:'
         ;;
-   "System Information" | "System Profiler")
-        icon_result=":system_information:"
+   'Swift Playground')
+        icon_result=':swift_playground:'
         ;;
-   "T3 Code" | "T3 Code (Alpha)" | "T3 Code (Nightly)" | "T3 Code (Beta)")
-        icon_result=":t3_code:"
+   'Swiftcord')
+        icon_result=':swiftcord:'
         ;;
-   "T3 Chat")
-        icon_result=":t3chat:"
+   'Synergy')
+        icon_result=':synergy:'
         ;;
-   "Tabby")
-        icon_result=":tabby:"
+   'System Information'|'System Profiler')
+        icon_result=':system_information:'
         ;;
-   "TablePlus")
-        icon_result=":tableplus:"
+   'T3 Code'|'T3 Code (Alpha)'|'T3 Code (Nightly)'|'T3 Code (Beta)')
+        icon_result=':t3_code:'
         ;;
-   "Tablepro")
-        icon_result=":tablepro:"
+   'T3 Chat')
+        icon_result=':t3chat:'
         ;;
-   "Tailscale")
-        icon_result=":tailscale:"
+   'Tabby')
+        icon_result=':tabby:'
         ;;
-   "Tana")
-        icon_result=":tana:"
+   'TablePlus')
+        icon_result=':tableplus:'
         ;;
-   "Taphouse" | "TapHouse")
-        icon_result=":taphouse:"
+   'Tablepro')
+        icon_result=':tablepro:'
         ;;
-   "Tautulli")
-        icon_result=":tautulli:"
+   'Tailscale')
+        icon_result=':tailscale:'
         ;;
-   "TeamSpeak 3")
-        icon_result=":team_speak:"
+   'Tana')
+        icon_result=':tana:'
         ;;
-   "TeamViewer")
-        icon_result=":teamviewer:"
+   'Taphouse'|'TapHouse')
+        icon_result=':taphouse:'
         ;;
-   "Telegram")
-        icon_result=":telegram:"
+   'Tautulli')
+        icon_result=':tautulli:'
         ;;
-   "Terminal" | "终端" | "ターミナル" | "Термінал" | "Терминал")
-        icon_result=":terminal:"
+   'TeamSpeak 3')
+        icon_result=':team_speak:'
         ;;
-   "Termius")
-        icon_result=":termius:"
+   'TeamViewer')
+        icon_result=':teamviewer:'
         ;;
-   "Tern")
-        icon_result=":tern:"
+   'Telegram')
+        icon_result=':telegram:'
         ;;
-   "TestFlight")
-        icon_result=":testflight:"
+   'Terminal'|'终端'|'ターミナル'|'Термінал'|'Терминал')
+        icon_result=':terminal:'
         ;;
-   "Typora")
-        icon_result=":text:"
+   'Termius')
+        icon_result=':termius:'
         ;;
-   "TextEdit")
-        icon_result=":textedit:"
+   'Tern')
+        icon_result=':tern:'
         ;;
-   "The Sims 3" | "The Sims 4")
-        icon_result=":the_sims:"
+   'TestFlight')
+        icon_result=':testflight:'
         ;;
-   "Microsoft To Do" | "Things")
-        icon_result=":things:"
+   'Typora')
+        icon_result=':text:'
         ;;
-   "3" | "three")
-        icon_result=":three:"
+   'TextEdit')
+        icon_result=':textedit:'
         ;;
-   "Threema"*)
-        icon_result=":threema:"
+   'The Sims 3'|'The Sims 4')
+        icon_result=':the_sims:'
         ;;
-   "Thunderbird" | "Thunderbird Daily")
-        icon_result=":thunderbird:"
+   'Microsoft To Do'|'Things')
+        icon_result=':things:'
         ;;
-   "TI Connect CE")
-        icon_result=":ti_connect_ce:"
+   '3'|'three')
+        icon_result=':three:'
         ;;
-   "TickTick")
-        icon_result=":tick_tick:"
+   'Threema'*)
+        icon_result=':threema:'
         ;;
-   "TIDAL")
-        icon_result=":tidal:"
+   'Thunderbird'|'Thunderbird Daily')
+        icon_result=':thunderbird:'
         ;;
-   "TigerVNC")
-        icon_result=":tigervnc:"
+   'TI Connect CE')
+        icon_result=':ti_connect_ce:'
         ;;
-   "Time Machine" | "TimeMachineEditor" | "TheTimeMachineMechanic")
-        icon_result=":time_machine:"
+   'TickTick')
+        icon_result=':tick_tick:'
         ;;
-   "Timery")
-        icon_result=":timery:"
+   'TIDAL')
+        icon_result=':tidal:'
         ;;
-   "Timing")
-        icon_result=":timingapp:"
+   'TigerVNC')
+        icon_result=':tigervnc:'
         ;;
-   "Tinycast" | "Tinycast Beta" | "Tinycast (Settings)")
-        icon_result=":tinycast:"
+   'Time Machine'|'TimeMachineEditor'|'TheTimeMachineMechanic')
+        icon_result=':time_machine:'
         ;;
-   "TinyHand")
-        icon_result=":tinyhand:"
+   'Timery')
+        icon_result=':timery:'
         ;;
-   "Tiny RDM")
-        icon_result=":tinyrdm:"
+   'Timing')
+        icon_result=':timingapp:'
         ;;
-   "Tips")
-        icon_result=":tips:"
+   'Tinycast'|'Tinycast Beta'|'Tinycast (Settings)')
+        icon_result=':tinycast:'
         ;;
-   "tldraw")
-        icon_result=":tldraw:"
+   'TinyHand')
+        icon_result=':tinyhand:'
         ;;
-   "Task Manager TMOG" | "tmog")
-        icon_result=":tmog:"
+   'Tiny RDM')
+        icon_result=':tinyrdm:'
         ;;
-   "Todoist")
-        icon_result=":todoist:"
+   'Tips')
+        icon_result=':tips:'
         ;;
-   "Toggl Track")
-        icon_result=":toggl_track:"
+   'tldraw')
+        icon_result=':tldraw:'
         ;;
-   "Tor Browser")
-        icon_result=":tor_browser:"
+   'Task Manager TMOG'|'tmog')
+        icon_result=':tmog:'
         ;;
-   "Tot")
-        icon_result=":tot:"
+   'Todoist')
+        icon_result=':todoist:'
         ;;
-   "Tower")
-        icon_result=":tower:"
+   'Toggl Track')
+        icon_result=':toggl_track:'
         ;;
-   "TradingView")
-        icon_result=":trading_view:"
+   'Tor Browser')
+        icon_result=':tor_browser:'
         ;;
-   "Transmission")
-        icon_result=":transmission:"
+   'Tot')
+        icon_result=':tot:'
         ;;
-   "Transmit")
-        icon_result=":transmit:"
+   'Tower')
+        icon_result=':tower:'
         ;;
-   "Transnomino")
-        icon_result=":transnomino:"
+   'TradingView')
+        icon_result=':trading_view:'
         ;;
-   "Trello")
-        icon_result=":trello:"
+   'Transmission')
+        icon_result=':transmission:'
         ;;
-   "Tuna" | "Tuna (beta)")
-        icon_result=":tuna:"
+   'Transmit')
+        icon_result=':transmit:'
         ;;
-   "Tuple")
-        icon_result=":tuple:"
+   'Transnomino')
+        icon_result=':transnomino:'
         ;;
-   "TurboFieldfare")
-        icon_result=":turbofieldfare:"
+   'Trello')
+        icon_result=':trello:'
         ;;
-   "Tuta" | "Tuta Mail" | "Tutanota Desktop")
-        icon_result=":tuta_mail:"
+   'Tuna'|'Tuna (beta)')
+        icon_result=':tuna:'
         ;;
-   "Twingate")
-        icon_result=":twingate:"
+   'Tuple')
+        icon_result=':tuple:'
         ;;
-   "Tweetbot" | "Twitter")
-        icon_result=":twitter:"
+   'TurboFieldfare')
+        icon_result=':turbofieldfare:'
         ;;
-   "2" | "two")
-        icon_result=":two:"
+   'Tuta'|'Tuta Mail'|'Tutanota Desktop')
+        icon_result=':tuta_mail:'
         ;;
-   "UA Connect")
-        icon_result=":ua_connect:"
+   'Twingate')
+        icon_result=':twingate:'
         ;;
-   "UGREEN NAS")
-        icon_result=":ugreen-nas:"
+   'Tweetbot'|'Twitter')
+        icon_result=':twitter:'
         ;;
-   "UJAM")
-        icon_result=":ujam:"
+   '2'|'two')
+        icon_result=':two:'
         ;;
-   "Unity" | "Unity Hub")
-        icon_result=":unity:"
+   'UA Connect')
+        icon_result=':ua_connect:'
         ;;
-   "UAD Console" | "UAD Meter & Control Panel")
-        icon_result=":universal_audio:"
+   'UGREEN NAS')
+        icon_result=':ugreen-nas:'
         ;;
-   "Usenapp")
-        icon_result=":usenapp:"
+   'UJAM')
+        icon_result=':ujam:'
         ;;
-   "UTM")
-        icon_result=":utm:"
+   'Unity'|'Unity Hub')
+        icon_result=':unity:'
         ;;
-   "VeraCrypt")
-        icon_result=":veracrypt:"
+   'UAD Console'|'UAD Meter & Control Panel')
+        icon_result=':universal_audio:'
         ;;
-   "Vesktop")
-        icon_result=":vesktop:"
+   'Usenapp')
+        icon_result=':usenapp:'
         ;;
-   "Viber")
-        icon_result=":viber:"
+   'UTM')
+        icon_result=':utm:'
         ;;
-   "VidHub")
-        icon_result=":vidhub:"
+   'VectorCraft')
+        icon_result=':vectorcraft:'
         ;;
-   "MacVim" | "Vim" | "VimR")
-        icon_result=":vim:"
+   'VeraCrypt')
+        icon_result=':veracrypt:'
         ;;
-   "VirtualBox")
-        icon_result=":virtualbox:"
+   'Vesktop')
+        icon_result=':vesktop:'
         ;;
-   "Visual Studio")
-        icon_result=":visual_studio:"
+   'Viber')
+        icon_result=':viber:'
         ;;
-   "Vivaldi")
-        icon_result=":vivaldi:"
+   'VidHub')
+        icon_result=':vidhub:'
         ;;
-   "VLC")
-        icon_result=":vlc:"
+   'MacVim'|'Vim'|'VimR')
+        icon_result=':vim:'
         ;;
-   "VMware Fusion")
-        icon_result=":vmware_fusion:"
+   'VirtualBox')
+        icon_result=':virtualbox:'
         ;;
-   "Voice Memos")
-        icon_result=":voice_memos:"
+   'Visual Studio')
+        icon_result=':visual_studio:'
         ;;
-   "Vorta")
-        icon_result=":vorta:"
+   'Vivaldi')
+        icon_result=':vivaldi:'
         ;;
-   "Vowen")
-        icon_result=":vowen:"
+   'VLC')
+        icon_result=':vlc:'
         ;;
-   "VSCodium")
-        icon_result=":vscodium:"
+   'VMware Fusion')
+        icon_result=':vmware_fusion:'
         ;;
-   "Warp")
-        icon_result=":warp:"
+   'Voice Memos')
+        icon_result=':voice_memos:'
         ;;
-   "Waterfox")
-        icon_result=":waterfox:"
+   'Vorta')
+        icon_result=':vorta:'
         ;;
-   "Waves Central")
-        icon_result=":waves_central:"
+   'Vowen')
+        icon_result=':vowen:'
         ;;
-   "Wave")
-        icon_result=":waveterm:"
+   'VSCodium')
+        icon_result=':vscodium:'
         ;;
-   "Waydir")
-        icon_result=":waydir:"
+   'Warp')
+        icon_result=':warp:'
         ;;
-   "Weather" | "Wetter" | "Погода")
-        icon_result=":weather:"
+   'Waterfox')
+        icon_result=':waterfox:'
         ;;
-   "WebStorm")
-        icon_result=":web_storm:"
+   'Waves Central')
+        icon_result=':waves_central:'
         ;;
-   "WebTorrent")
-        icon_result=":webtorrent:"
+   'Wave')
+        icon_result=':waveterm:'
         ;;
-   "Webull Desktop")
-        icon_result=":webull:"
+   'Waydir')
+        icon_result=':waydir:'
         ;;
-   "微信" | "WeChat")
-        icon_result=":wechat:"
+   'Weather'|'Wetter'|'Погода')
+        icon_result=':weather:'
         ;;
-   "企业微信" | "WeCom")
-        icon_result=":wecom:"
+   'WebStorm')
+        icon_result=':web_storm:'
         ;;
-   "WeTransfer")
-        icon_result=":wetransfer:"
+   'WebTorrent')
+        icon_result=':webtorrent:'
         ;;
-   "WezTerm" | "wezterm-gui")
-        icon_result=":wezterm:"
+   'Webull Desktop')
+        icon_result=':webull:'
         ;;
-   "WhatCable")
-        icon_result=":whatcable:"
+   '微信'|'WeChat')
+        icon_result=':wechat:'
         ;;
-   "WhatsApp" | "‎WhatsApp")
-        icon_result=":whats_app:"
+   '企业微信'|'WeCom')
+        icon_result=':wecom:'
         ;;
-   "WiFiman Desktop")
-        icon_result=":wifiman_desktop:"
+   'WeTransfer')
+        icon_result=':wetransfer:'
         ;;
-   "Windows App")
-        icon_result=":windows_app:"
+   'WezTerm'|'wezterm-gui')
+        icon_result=':wezterm:'
         ;;
-   "WireGuard")
-        icon_result=":wireguard:"
+   'WhatCable')
+        icon_result=':whatcable:'
         ;;
-   "Wireshark")
-        icon_result=":wireshark:"
+   'WhatsApp'|'‎WhatsApp')
+        icon_result=':whats_app:'
         ;;
-   "Wispr Flow")
-        icon_result=":wispr_flow:"
+   'WiFiman Desktop')
+        icon_result=':wifiman_desktop:'
         ;;
-   "WorkBuddy" | "Workbuddy")
-        icon_result=":workbuddy:"
+   'Windows App')
+        icon_result=':windows_app:'
         ;;
-   "X")
-        icon_result=":x:"
+   'WireGuard')
+        icon_result=':wireguard:'
         ;;
-   "xemu")
-        icon_result=":xbox:"
+   'Wireshark')
+        icon_result=':wireshark:'
         ;;
-   "Xcode")
-        icon_result=":xcode:"
+   'Wispr Flow')
+        icon_result=':wispr_flow:'
         ;;
-   "XMind" | "Xmind")
-        icon_result=":xmind:"
+   'WorkBuddy'|'Workbuddy')
+        icon_result=':workbuddy:'
         ;;
-   "XQuartz")
-        icon_result=":xquartz:"
+   'X')
+        icon_result=':x:'
         ;;
-   "Yaak")
-        icon_result=":yaak:"
+   'xemu')
+        icon_result=':xbox:'
         ;;
-   "yab" | "Yab")
-        icon_result=":yab:"
+   'Xcode')
+        icon_result=':xcode:'
         ;;
-   "Yandex Browser" | "Yandex Browser" | "Yandex")
-        icon_result=":yandex_browser:"
+   'XMind'|'Xmind')
+        icon_result=':xmind:'
         ;;
-   "Yandex Music")
-        icon_result=":yandex_music:"
+   'XQuartz')
+        icon_result=':xquartz:'
         ;;
-   "Yazi" | "yazi")
-        icon_result=":yazi:"
+   'Yaak')
+        icon_result=':yaak:'
         ;;
-   "Youlean Loudness Meter"*)
-        icon_result=":youlean_loudness_meter:"
+   'yab'|'Yab')
+        icon_result=':yab:'
         ;;
-   "YouTube")
-        icon_result=":youtube:"
+   'Yandex Browser'|'Yandex Browser'|'Yandex')
+        icon_result=':yandex_browser:'
         ;;
-   "YouTube Music")
-        icon_result=":youtube_music:"
+   'Yandex Music')
+        icon_result=':yandex_music:'
         ;;
-   "Yubico Authenticator" | "YubiKey Manager")
-        icon_result=":yubico:"
+   'Yazi'|'yazi')
+        icon_result=':yazi:'
         ;;
-   "Yuque" | "语雀")
-        icon_result=":yuque:"
+   'Youlean Loudness Meter'*)
+        icon_result=':youlean_loudness_meter:'
         ;;
-   "Z-Library")
-        icon_result=":z_library:"
+   'YouTube')
+        icon_result=':youtube:'
         ;;
-   "Zalando" | "Zalando*")
-        icon_result=":zalando:"
+   'YouTube Music')
+        icon_result=':youtube_music:'
         ;;
-   "Zed" | "Zed Preview")
-        icon_result=":zed:"
+   'Yubico Authenticator'|'YubiKey Manager')
+        icon_result=':yubico:'
         ;;
-   "Zellij")
-        icon_result=":zellij:"
+   'Yuque'|'语雀')
+        icon_result=':yuque:'
         ;;
-   "Zen" | "Zen Browser" | "Twilight")
-        icon_result=":zen_browser:"
+   'Z-Library')
+        icon_result=':z_library:'
         ;;
-   "Zeplin")
-        icon_result=":zeplin:"
+   'Zalando'*)
+        icon_result=':zalando:'
         ;;
-   "0" | "zero")
-        icon_result=":zero:"
+   'Zed'|'Zed Preview')
+        icon_result=':zed:'
         ;;
-   "zoom.us" | "Zoom")
-        icon_result=":zoom:"
+   'Zellij')
+        icon_result=':zellij:'
         ;;
-   "Zotero")
-        icon_result=":zotero:"
+   'Zen'|'Zen Browser'|'Twilight')
+        icon_result=':zen_browser:'
         ;;
-   "Zulip")
-        icon_result=":zulip:"
+   'Zeplin')
+        icon_result=':zeplin:'
+        ;;
+   '0'|'zero')
+        icon_result=':zero:'
+        ;;
+   'zoom.us'|'Zoom')
+        icon_result=':zoom:'
+        ;;
+   'Zotero')
+        icon_result=':zotero:'
+        ;;
+   'Zulip')
+        icon_result=':zulip:'
         ;;
     *)
         icon_result=":default:"

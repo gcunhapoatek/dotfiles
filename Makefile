@@ -51,7 +51,7 @@ endef
 
 .DEFAULT_GOAL := help
 # Every target is listed here, including each check-* piece of `check`.
-.PHONY: help install brew restow stow unstow check check-stow check-brew check-parity check-claude check-skills check-syntax check-ghostty status clean skills skills-update sketchybar-icon-map
+.PHONY: help install brew restow stow unstow check check-stow check-brew check-parity check-claude check-skills check-syntax check-ghostty check-icon-map status clean skills skills-update sketchybar-icon-map
 # `check` prints sections in order; parallel jobs would interleave them.
 .NOTPARALLEL:
 
@@ -102,8 +102,8 @@ unstow: ## Unstow a single package: make unstow PKG=nvim
 		&& printf "  $(OK) unstowed $(C_BOLD)%s$(C_RESET)\n" "$(PKG)" \
 		|| { printf "  $(FAIL) failed to unstow %s\n" "$(PKG)"; exit 1; }
 
-check: ## Run every check (stow, brew, parity, claude config, skills, syntax, ghostty); fails if any fails
-	@$(MAKE) --no-print-directory -k check-stow check-brew check-parity check-claude check-skills check-syntax check-ghostty
+check: ## Run every check (stow, brew, parity, claude config, skills, syntax, ghostty, icon map); fails if any fails
+	@$(MAKE) --no-print-directory -k check-stow check-brew check-parity check-claude check-skills check-syntax check-ghostty check-icon-map
 
 check-stow: ## Stow dry-run for every package, and no dangling links
 	$(call banner,Stow dry-run)
@@ -184,6 +184,13 @@ check-ghostty: ## Validate the Ghostty config
 		printf "%s\n  $(FAIL) ghostty config invalid\n" "$$out"; exit 1; \
 	fi
 
+# Local only: CI has no casks.
+check-icon-map: ## The sketchybar icon map matches the installed font cask
+	$(call banner,Icon map)
+	@$(DOTFILES_DIR)/scripts/check-icon-map.sh \
+		&& printf "  $(OK) icon map matches the installed font\n" \
+		|| { printf "  $(FAIL) icon map is stale — run $(C_BOLD)make sketchybar-icon-map$(C_RESET)\n"; exit 1; }
+
 # Per-machine overrides the tracked configs source when present (see README).
 LOCAL_FILES := .gitconfig.local .zshrc.local .zprofile.local
 
@@ -239,7 +246,7 @@ skills-update: ## Update the third-party agent skills and the tracked lock (need
 		&& printf "  $(OK) agent skills updated — commit agents/.agents/.skill-lock.json if it changed\n" \
 		|| { printf "  $(FAIL) skills update failed\n"; exit 1; }
 
-sketchybar-icon-map: ## Refresh sketchybar app-font icon map from latest upstream release
+sketchybar-icon-map: ## Refresh sketchybar app-font icon map for the installed font version
 	$(call banner,Refresh sketchybar icon map)
 	@$(DOTFILES_DIR)/scripts/refresh-sketchybar-icon-map.sh \
 		&& printf "  $(OK) icon map refreshed\n" \

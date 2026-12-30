@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Refresh sketchybar app-font icon map from the latest upstream release.
+# Refresh sketchybar app-font icon map from the upstream release matching the
+# installed font cask: mismatched versions can render boxes for ligatures present
+# in one but not the other.
 # Source: https://github.com/kvndrsslr/sketchybar-app-font
 #
-# Writes to: sketchybar/.config/sketchybar/icon_map.sh
-# Warns if the installed font cask version differs from the fetched map version
-# (mismatched releases can render boxes for ligatures present in one but not the other).
+# Writes to: sketchybar/.config/sketchybar/icon_map.sh, with the version in a
+# header line that scripts/check-icon-map.sh reads.
 
 set -euo pipefail
 
@@ -14,21 +15,13 @@ FONT_CASK="font-sketchybar-app-font"
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="$DOTFILES_DIR/sketchybar/.config/sketchybar/icon_map.sh"
 TMP="$(mktemp "${TMPDIR:-/tmp}/icon_map.XXXXXX")"
-trap 'rm -f "$TMP"' EXIT
+OUT="$(mktemp "${TMPDIR:-/tmp}/icon_map.XXXXXX")"
+trap 'rm -f "$TMP" "$OUT"' EXIT
 
-# Resolve the tag first and download that release's asset, so the map we write
-# is the one we report. Without gh, fall back to `latest` (tag unknown).
-LATEST_TAG=""
-if command -v gh >/dev/null 2>&1; then
-  LATEST_TAG="$(gh release view --repo "$REPO" --json tagName --jq .tagName 2>/dev/null || true)"
-fi
-echo "    upstream release: ${LATEST_TAG:-unknown}"
-
-if [ -n "$LATEST_TAG" ]; then
-  URL="https://github.com/$REPO/releases/download/$LATEST_TAG/icon_map.sh"
-else
-  URL="https://github.com/$REPO/releases/latest/download/icon_map.sh"
-fi
+INSTALLED_FONT="$(brew list --cask --versions "$FONT_CASK" | awk '{print $2}')"
+# The cask may or may not spell the version with a leading "v"; the tags do.
+VERSION="${INSTALLED_FONT#v}"
+URL="https://github.com/$REPO/releases/download/v$VERSION/icon_map.sh"
 echo "==> fetching icon_map.sh from $REPO"
 curl -fsSL --retry 3 -o "$TMP" "$URL"
 
@@ -42,16 +35,11 @@ if ! grep -q '^function __icon_map' "$TMP"; then
   exit 1
 fi
 
-INSTALLED_FONT="$(brew list --cask --versions "$FONT_CASK" 2>/dev/null | awk '{print $2}' || true)"
-# Compare without a leading "v": the cask and the tag may spell it either way.
-if [ -n "$INSTALLED_FONT" ] && [ -n "$LATEST_TAG" ] && [ "${INSTALLED_FONT#v}" != "${LATEST_TAG#v}" ]; then
-  echo "WARNING: installed $FONT_CASK is $INSTALLED_FONT, map is $LATEST_TAG."
-  echo "         Run: brew upgrade --cask $FONT_CASK   (to keep font and map in sync)"
-fi
+# Insert the version header below the shebang.
+awk -v header="# sketchybar-app-font version: $VERSION" 'NR == 2 { print header } { print }' "$TMP" >"$OUT"
 
 # mktemp creates 0600; the tracked file is 0644.
-chmod 644 "$TMP"
-mv "$TMP" "$TARGET"
-trap - EXIT
+chmod 644 "$OUT"
+mv "$OUT" "$TARGET"
 echo "    wrote $TARGET ($(wc -l <"$TARGET" | tr -d ' ') lines)"
 echo "    reload sketchybar with: sketchybar --reload"
