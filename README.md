@@ -20,10 +20,12 @@ nvim/.config/nvim/init.lua  ◀──  ~/.config/nvim/init.lua
 
 1. **[Homebrew](https://brew.sh)** and the Xcode command line tools. Stow won't
    overwrite a regular file, so if the installer created `~/.zprofile`, move it
-   away. The tracked one already runs `brew shellenv`.
+   away. The tracked one already runs `brew shellenv`; until `make install`
+   links it, run that yourself so this terminal finds `brew`.
 
    ```bash
    mv ~/.zprofile ~/.zprofile.bak   # skip if it is already a symlink into this repo
+   eval "$(/opt/homebrew/bin/brew shellenv)"
    ```
 
 2. **oh-my-zsh**, before or after `make install`. Keep its installer away from
@@ -51,15 +53,17 @@ step.
 
 ### Node
 
-Needed for `make skills` and the playwright-cli skill. Use nvm; don't add `node`
-to the `Brewfile`. `PROFILE=/dev/null` stops the installer from editing
-`~/.zshrc`, which is a symlink into this repo and already loads nvm.
+Needed for `make skills`, the playwright-cli skill, and Neovim's `prettierd` and
+most language servers. Use nvm; don't add `node` to the `Brewfile`.
+`PROFILE=/dev/null` stops the installer from editing `~/.zshrc`, which is a
+symlink into this repo and already loads nvm.
 
 ```bash
 PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash'
 nvm install --lts
 nvm alias default "$(nvm current)"   # .zshenv puts this version on PATH
 make skills
+npm install -g @playwright/cli@latest   # the `playwright-cli` command
 ```
 
 ## Packages
