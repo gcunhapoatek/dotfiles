@@ -1,2 +1,3 @@
 --no-folding
 --ignore='.+/\.claude'
+--ignore='\.DS_Store'
