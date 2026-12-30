@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetch current temperature, condition, sunrise and sunset from wttr.in, for the
 # city in weather.local (one line, untracked) or else the auto-IP location. Cache
-# last good result so an offline poll keeps the previous reading.
+# last good result so an offline poll keeps the previous reading for an hour.
 
 source "$CONFIG_DIR/colors.sh"
 
@@ -10,12 +10,22 @@ CACHE="${TMPDIR:-/tmp}/sketchybar-weather-${USER}"
 CITY=
 # `read` fails on a last line without a newline but still fills CITY.
 [ -r "$CONFIG_DIR/weather.local" ] && IFS= read -r CITY <"$CONFIG_DIR/weather.local"
-DATA="$(curl -fsS --max-time 4 "https://wttr.in/${CITY// /+}?format=%t|%C|%S|%s" 2>/dev/null)"
+# Retries cover the network still coming up after wake. Worst case is about 31s,
+# under sketchybar's 60s script limit.
+DATA="$(curl -fsS --max-time 4 --retry 3 --retry-delay 5 --retry-all-errors "https://wttr.in/${CITY// /+}?format=%t|%C|%S|%s" 2>/dev/null)"
 
 if [ -n "$DATA" ] && [[ "$DATA" == *"|"* ]]; then
-  printf '%s' "$DATA" >"$CACHE"
-elif [ -r "$CACHE" ]; then
-  DATA="$(<"$CACHE")"
+  printf '%s\n%s\n' "$CITY" "$DATA" >"$CACHE"
+else
+  DATA=
+  # The cache's first line is its city, so another city's reading is never shown.
+  if [ -n "$(find "$CACHE" -mmin -60 2>/dev/null)" ]; then
+    {
+      IFS= read -r CACHED_CITY
+      IFS= read -r CACHED_DATA
+    } <"$CACHE"
+    [ "$CACHED_CITY" = "$CITY" ] && DATA="$CACHED_DATA"
+  fi
 fi
 
 if [ -z "$DATA" ]; then
