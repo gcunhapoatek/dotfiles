@@ -31,7 +31,6 @@
       "mcp__*__slack_send_message",
       "mcp__*__slack_schedule_message",
       "Edit(~/.claude/settings.local.json)",
-      "Edit(~/.claude/statusline.sh)",
       "Edit(~/.claude/hooks/**)",
       "Edit(~/.gitconfig.local)",
       "Read(//**/*.p12)",
