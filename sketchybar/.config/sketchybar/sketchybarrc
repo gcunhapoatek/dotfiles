@@ -92,9 +92,12 @@ done
 
 # Invisible controller: one event subscription, one batched update for all space.* items.
 # Master script does a single `aerospace list-windows --all` and chains --set per workspace.
+# Events can refresh out of order and leave stale state; update_freq repairs it,
+# here and on front_app.
 sketchybar --add item aerospace_controller left \
            --set aerospace_controller drawing=off \
                                       script="$PLUGIN_DIR/aerospace.sh" \
+                                      update_freq=15 \
            --subscribe aerospace_controller aerospace_workspace_change
 
 ##### Left Items #####
@@ -118,6 +121,7 @@ for mon in $(seq 1 "$MAX_MONITORS"); do
                 icon.color=$MAUVE \
                 label.color=$TEXT \
                 script="$PLUGIN_DIR/front_app.sh" \
+                update_freq=15 \
              --subscribe front_app.$mon aerospace_workspace_change
 done
 

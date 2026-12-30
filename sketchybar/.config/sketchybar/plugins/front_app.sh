@@ -22,7 +22,9 @@ FOCUSED=$(aerospace list-windows --focused --format '%{monitor-appkit-nsscreen-s
 if [ -n "$FOCUSED" ]; then
   IFS=$'\t' read -r FMON FWS FAPP <<<"$FOCUSED"
   if [ -n "$FMON" ] && [ -n "$FWS" ] && [ -n "$FAPP" ]; then
-    printf '%s' "$FAPP" >"$STATE_DIR/mon$FMON-ws$FWS"
+    # Renamed into place: a concurrent run must never read a half-written entry.
+    printf '%s' "$FAPP" >"$STATE_DIR/tmp.$$" &&
+      mv -f "$STATE_DIR/tmp.$$" "$STATE_DIR/mon$FMON-ws$FWS"
   fi
 fi
 
