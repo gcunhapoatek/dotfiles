@@ -14,7 +14,7 @@ FONT="FiraCode Nerd Font"
 # windows (Brave, Slack) flicker beneath the bar.
 sketchybar --bar position=top \
                  height=36 \
-                 margin=8 \
+                 margin=10 \
                  y_offset=6 \
                  corner_radius=10 \
                  border_width=2 \
