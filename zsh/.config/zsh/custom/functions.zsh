@@ -221,7 +221,7 @@ extract() {
     return 2
   fi
 
-  local f out e rc=0
+  local f out e name rc=0
   local -a entries clashes
   for f in "$@"; do
     if [[ ! -f $f ]]; then
@@ -242,7 +242,10 @@ extract() {
         entries=("${(@f)$(tar -tf "$f")}") || { rc=1; continue; }
         clashes=()
         for e in $entries; do
-          [[ ( -e $e || -L $e ) && ! -d $e ]] && clashes+=($e)
+          # Only a directory entry may merge with an existing directory. The
+          # slash goes first: `file/` doesn't test as existing.
+          name=${e%/}
+          [[ ( -e $name || -L $name ) && ! ( $e == */ && -d $name ) ]] && clashes+=($name)
         done
         if (( $#clashes )); then
           print -u2 "extract: skipping $f, it would overwrite: ${(j:, :)clashes}"
