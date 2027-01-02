@@ -154,13 +154,18 @@
 	please = push --force-with-lease --force-if-includes
 	# -D, not -d: squash-merged branches never count as merged to git. Only
 	# branches whose upstream is gone are listed, but that includes ones with
-	# unpushed local commits: check `git branch -vv` before running. Pruning
-	# comes from fetch.prune. A branch tracking another local branch also shows
-	# as gone once that one is deleted, hence the refs/remotes/ match.
+	# unpushed local commits, so it asks before deleting. Pruning comes from
+	# fetch.prune. A branch tracking another local branch also shows as gone
+	# once that one is deleted, hence the refs/remotes/ match.
 	cleanup = "!git fetch && \
-		git for-each-ref --format='%(refname:short) %(upstream:track) %(upstream)' refs/heads | \
-		awk '/\\[gone\\] refs\\/remotes\\// {print $1}' | \
-		xargs -n 1 git branch -D"
+		branches=$(git for-each-ref --format='%(refname:short) %(upstream:track) %(upstream)' refs/heads | \
+			awk '/\\[gone\\] refs\\/remotes\\// {print $1}') && \
+		if [ -n \"$branches\" ]; then \
+			printf '%s\\n' $branches; \
+			printf 'Delete these branches? [y/N] '; \
+			read -r answer; \
+			if [ \"$answer\" = y ]; then git branch -D $branches; fi; \
+		fi"
 
 # gh as the GitHub credential helper (from `gh auth setup-git`). The empty
 # `helper =` resets inherited helpers for these hosts, so this must come before
