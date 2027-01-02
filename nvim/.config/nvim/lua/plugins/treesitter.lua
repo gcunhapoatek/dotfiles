@@ -60,7 +60,12 @@ return {
 			group = vim.api.nvim_create_augroup("user_treesitter_start", { clear = true }),
 			callback = function(args)
 				local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
-				if lang and pcall(vim.treesitter.start, args.buf, lang) then
+				if not (lang and pcall(vim.treesitter.start, args.buf, lang)) then
+					return
+				end
+				-- Without an indents query (vim, dockerfile, ...) treesitter's
+				-- indentexpr would replace the ftplugin's with nothing.
+				if vim.treesitter.query.get(lang, "indents") then
 					vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 				end
 			end,
