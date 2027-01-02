@@ -61,7 +61,12 @@ help: ## Show this help
 		/^[a-zA-Z0-9_.-]+:.*## / { printf "  $(C_BLUE)%-20s$(C_RESET) %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@printf "\n$(C_DIM)Discovered packages: $(words $(PACKAGES))$(C_RESET)\n"
 
-install: brew restow ## Full bootstrap: brew bundle + stow everything
+install: ## Full bootstrap: brew bundle + stow everything
+	@# One failed cask must not leave a new machine without its configs.
+	@brew_failed=0; \
+	$(MAKE) --no-print-directory brew || brew_failed=1; \
+	$(MAKE) --no-print-directory restow || exit 1; \
+	exit $$brew_failed
 	$(call banner,Bootstrap complete)
 	@printf "  $(OK) Homebrew deps installed\n  $(OK) $(words $(PACKAGES)) package(s) stowed\n"
 
