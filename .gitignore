@@ -12,6 +12,8 @@ gh/.config/gh/hosts.yml
 .zshrc.local
 .zprofile.local
 *.local
+# `*.local` would also swallow XDG paths such as .local/bin.
+!**/.local/
 
 # Tool-managed runtime state we don't want to track
 **/configstore/
