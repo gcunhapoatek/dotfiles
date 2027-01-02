@@ -38,6 +38,13 @@ nvim/.config/nvim/init.lua  ◀──  ~/.config/nvim/init.lua
 
 ## Setup
 
+Stow won't overwrite a regular file. Before `make install`, move aside any of
+these that other tools have already created:
+
+- `~/.gitconfig` (keep identity in `~/.gitconfig.local`)
+- `~/.claude/settings.json`
+- `~/.config/gh/config.yml`
+
 ```bash
 git clone <this-repo> ~/Developer/dotfiles   # the Claude permission rules assume this path
 cd ~/Developer/dotfiles
