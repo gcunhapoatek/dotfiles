@@ -210,8 +210,9 @@ killport() {
 
 # extract <archive>... — unpack each archive into the current directory, picking
 # the tool by extension. Single-file .gz/.bz2/.xz/.zst keep the original. An
-# archive with any entry that already exists here is skipped whole: bsdtar's
-# -k alone would skip those entries silently and still exit 0.
+# archive with any entry that already exists here is skipped whole. It is
+# unpacked aside first: bsdtar's -k alone skips such entries silently and still
+# exits 0, and `tar -t` prints escaped names that don't match the files.
 # bsdtar reads tar (any compression), zip, 7z and rar natively, but its zstd
 # support shells out to `zstd`, which macOS doesn't ship. .xz goes through
 # compression_tool because macOS ships no xz binary.
@@ -221,8 +222,8 @@ extract() {
     return 2
   fi
 
-  local f out e name rc=0
-  local -a entries clashes
+  local f out tmp entry name rc=0
+  local -a clashes
   for f in "$@"; do
     if [[ ! -f $f ]]; then
       print -u2 "extract: no such file: $f"
@@ -239,24 +240,34 @@ extract() {
         fi
         ;|
       *.tar|*.tar.gz|*.tgz|*.tar.bz2|*.tbz2|*.tar.xz|*.txz|*.tar.zst|*.zip|*.7z|*.rar)
-        entries=("${(@f)$(tar -tf "$f")}") || { rc=1; continue; }
-        clashes=()
-        for e in $entries; do
-          # Only a directory entry may merge with an existing directory. The
-          # slash goes first: `file/` doesn't test as existing.
-          name=${e%/}
-          [[ ( -e $name || -L $name ) && ! ( $e == */ && -d $name ) ]] && clashes+=($name)
-        done
-        if (( $#clashes )); then
-          print -u2 "extract: skipping $f, it would overwrite: ${(j:, :)clashes}"
-          rc=1
-          continue
-        fi
-        tar -xkf "$f" || rc=1
+        tmp=$(mktemp -d "$PWD/.extract.XXXXXX") || { rc=1; continue; }
+        {
+          if ! tar -xf "$f" -C "$tmp"; then
+            rc=1
+            continue
+          fi
+          clashes=()
+          for entry in $tmp/**/*(ND); do
+            name=${entry#$tmp/}
+            # Only real directories may merge.
+            [[ ( -e $name || -L $name ) && ! ( -d $entry && ! -L $entry && -d $name && ! -L $name ) ]] &&
+              clashes+=($name)
+          done
+          if (( $#clashes )); then
+            print -ru2 -- "extract: skipping $f, it would overwrite: ${(j:, :)clashes}"
+            rc=1
+            continue
+          fi
+          extract-move "$tmp" || rc=1
+        } always {
+          # An archive can hold read-only directories.
+          chmod -R u+w "$tmp"
+          command rm -rf -- "$tmp"
+        }
         ;;
       *.gz|*.bz2|*.xz|*.zst)
         out=${f:t:r}
-        if [[ -e $out ]]; then
+        if [[ -e $out || -L $out ]]; then
           print -u2 "extract: $out already exists, skipping $f"
           rc=1
           continue
@@ -273,6 +284,24 @@ extract() {
         rc=1
         ;;
     esac
+  done
+  return $rc
+}
+
+# extract-move <dir> [prefix] — move what <dir> holds to ./<prefix>, merging
+# into directories that exist. extract has already ruled out clashes.
+extract-move() {
+  local entry name rc=0
+  for entry in $1/*(ND); do
+    name=$2${entry:t}
+    if [[ -d $name ]]; then
+      extract-move $entry $name/ || rc=1
+    elif [[ -d $entry && ! -L $entry && ! -w $entry ]]; then
+      # macOS can't rename a read-only directory into another one.
+      chmod u+w $entry && command mv -n -- $entry $name && chmod u-w $name || rc=1
+    else
+      command mv -n -- $entry $name || rc=1
+    fi
   done
   return $rc
 }
