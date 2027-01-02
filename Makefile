@@ -130,7 +130,7 @@ check-stow: ## Stow dry-run for every package, and no dangling links
 
 check-brew: ## Verify every Brewfile dependency is installed
 	$(call banner,Brewfile check)
-	@brew bundle check --file=$(DOTFILES_DIR)/Brewfile --verbose \
+	@brew bundle check --file=$(DOTFILES_DIR)/Brewfile --verbose --no-upgrade \
 		&& printf "  $(OK) all dependencies present\n" \
 		|| { printf "  $(FAIL) missing dependencies — run $(C_BOLD)make brew$(C_RESET)\n"; exit 1; }
 
