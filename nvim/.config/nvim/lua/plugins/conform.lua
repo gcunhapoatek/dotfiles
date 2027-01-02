@@ -53,6 +53,12 @@ return {
 			if vim.b[bufnr].disable_autoformat or vim.g.disable_autoformat then
 				return
 			end
+			-- ESLint fixes first, so prettier has the last word on layout.
+			if vim.api.nvim_buf_get_commands(bufnr, {}).LspEslintFixAll then
+				vim.api.nvim_buf_call(bufnr, function()
+					vim.cmd("LspEslintFixAll")
+				end)
+			end
 			return { timeout_ms = 1500 }
 		end,
 		formatters = {
