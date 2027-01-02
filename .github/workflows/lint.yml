@@ -81,6 +81,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Without zsh the lint hook stays silent, so its zsh test would pass
+      # without checking anything.
+      - name: Install zsh
+        run: sudo apt-get update && sudo apt-get install -y zsh
       - name: Validate Claude config and hook tests
         run: scripts/check-claude-config.sh
 
