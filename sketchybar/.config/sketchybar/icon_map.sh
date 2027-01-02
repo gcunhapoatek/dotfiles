@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sketchybar-app-font version: 3.0.60
+# sketchybar-app-font version: 3.0.61
 
 ### START-OF-ICON-MAP
 function __icon_map() {
@@ -2130,6 +2130,9 @@ function __icon_map() {
         ;;
    'UAD Console'|'UAD Meter & Control Panel')
         icon_result=':universal_audio:'
+        ;;
+   'Updatest')
+        icon_result=':updatest:'
         ;;
    'Usenapp')
         icon_result=':usenapp:'
