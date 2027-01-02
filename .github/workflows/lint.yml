@@ -24,6 +24,8 @@ jobs:
       - name: ShellCheck
         uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
         with:
+          # Same version as the local one, so a green `make check` means green CI.
+          version: v0.12.0
           # Gate on hard errors only. Pre-existing style warnings (SC2154 from
           # sourced files, SC2221/2222) are tracked separately, not blocking.
           severity: error
