@@ -221,6 +221,84 @@ allow git log --grep "git push -f origin main"
 allow git log --grep="git push -f origin main"
 EOF
 
+# A branch switch earlier in the command decides what a bare push acts on.
+git init -q -b feature "$tmp/sw"
+git -C "$tmp/sw" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false \
+  -c core.hooksPath=/dev/null commit -q --allow-empty -m init
+git -C "$tmp/sw" branch main
+git -C "$tmp/sw" branch other
+run_in "$tmp/sw" block "git switch main && git push -f"
+run_in "$tmp/sw" block "git checkout main && git push -f"
+run_in "$tmp/sw" block "git checkout -q main >/dev/null 2>&1 && git push -f origin HEAD"
+run_in "$tmp/sw" block "git switch -C main && git push -f"
+run_in "$tmp/sw" block "git switch -t origin/main && git push -f"
+run_in "$tmp/sw" block "git switch main; git push -f"
+run_in "$tmp/sw" block $'git switch main\ngit push -f'
+run_in "$tmp/sw" block "(git switch main) && git push -f"
+run_in "$tmp/sw" block "git switch main && bash -c \"git push -f\""
+run_in "$tmp/sw" block "git switch - && git push -f"
+run_in "$tmp/sw" block "git switch @{-1} && git push -f"
+run_in "$tmp/sw" block 'git switch "$B" && git push -f'
+run_in "$tmp/sw" allow "git switch other && git push -f"
+run_in "$tmp/sw" allow "git switch main && git switch other && git push -f"
+run_in "$tmp/sw" allow "git checkout -b main-fix && git push -f"
+run_in "$tmp/sw" allow "git checkout main -- file && git push -f"
+run_in "$tmp/sw" allow "git checkout main file && git push -f"
+run_in "$tmp/sw" allow "git -C $tmp/on-main switch main && git push -f"
+run_in "$tmp/on-main" block "git checkout README.md && git push -f"
+run_in "$tmp/on-main" block "git switch other; git push -f"
+run_in "$tmp/on-main" block "git switch other || git push -f"
+run_in "$tmp/on-main" block $'git switch other && (true)\ngit push -f'
+run_in "$tmp/on-main" block "true || git switch other && git push -f"
+run_in "$tmp/on-main" block "echo git switch other && git push -f"
+run_in "$tmp/sw" allow $'git switch other &&\ngit push -f'
+run_in "$tmp/sw" allow "git switch other && { git push -f; }"
+
+# Where the environment picks the repository, a bare forced push is unknown.
+run_in "$tmp/sw" block "GIT_DIR=$tmp/on-main/.git git push -f"
+run_in "$tmp/sw" block "export GIT_DIR=$tmp/on-main/.git; git push -f"
+run_in "$tmp/sw" block "GIT_WORK_TREE=$tmp/on-main git push -f"
+run_in "$tmp/sw" block "env -C $tmp/on-main git push -f"
+run_in "$tmp/sw" allow "GIT_DIR=$tmp/on-main/.git git push -f origin feature"
+
+while read -r expect input; do
+  [[ -n "$expect" ]] || continue
+  run_case "$HOOKS/pre-tool-use.sh" "$expect" "$input"
+done <<'EOF'
+block git push -f --branches origin
+block git push --bran --force origin
+block git push origin +:
+block git push -f origin :
+allow git push origin :
+block git push -f origin HEAD@{0}:main
+block git push -f origin {main,other}
+block git push origin +{main,other}
+block { git push -f origin main; }
+block echo "git push -f origin main" | sh
+block echo 'git push -f origin main' | cat | /bin/bash
+block echo git push -f origin main | sh
+block { echo git push -f origin main; } | sh
+block bash -t "git push -f origin main"
+block env -S "git push -f origin main"
+allow echo git push -f origin main
+allow printf %s git push -f origin main
+allow git log -S 'git push -f origin main'
+allow git -C /tmp log -p -G "git push -f origin main"
+allow gh pr create -t "t" -b "git push -f origin main"
+EOF
+
+# Only a real heredoc opener hides text, and only when no shell reads the body.
+run_case "$HOOKS/pre-tool-use.sh" block $'echo "<<EOF"\ngit push -f origin main\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" block $'ls # <<EOF\ngit push -f origin main\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" block $'echo $((1<<n))\ngit push -f origin main\nn'
+run_case "$HOOKS/pre-tool-use.sh" block $'cat <<EOF\n$(git push -f origin main)\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" allow $'cat <<\'EOF\'\n$(git push -f origin main)\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" block $'cat <<EOF | sh\ngit push -f origin main\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" block $'bash -c "$(cat <<EOF\ngit push -f origin main\nEOF\n)"'
+run_case "$HOOKS/pre-tool-use.sh" allow $'git commit -m "$(cat <<\'EOF\'\ndon\'t git push -f origin main\nEOF\n)"'
+run_case "$HOOKS/pre-tool-use.sh" allow $'bash x.sh; cat <<EOF\ngit push -f origin main\nEOF'
+run_case "$HOOKS/pre-tool-use.sh" block $'cat <<A <<B\nx\nA\ny\nB\ngit push -f origin main'
+
 # Large commands must finish well inside the hook's 5 s timeout.
 big="$(perl -e 'print "ls", q{ "some quoted words"} x 5500')"
 for input in "$big" "$big push"; do
