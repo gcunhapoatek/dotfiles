@@ -15,7 +15,7 @@ return {
 		{
 			"<leader>cf",
 			function()
-				require("conform").format({ async = true, lsp_format = "fallback" })
+				require("conform").format({ async = true })
 			end,
 			mode = { "n", "v" },
 			desc = "Format buffer",
@@ -41,7 +41,9 @@ return {
 			go = { "goimports", "gofumpt" },
 			sh = { "shfmt" },
 			bash = { "shfmt" },
-			zsh = { "shfmt" },
+			-- shfmt has no zsh parser and rewrites zsh syntax, and an LSP fallback
+			-- would do the same.
+			zsh = { lsp_format = "never" },
 		},
 		default_format_opts = {
 			lsp_format = "fallback",
@@ -51,7 +53,7 @@ return {
 			if vim.b[bufnr].disable_autoformat or vim.g.disable_autoformat then
 				return
 			end
-			return { timeout_ms = 1500, lsp_format = "fallback" }
+			return { timeout_ms = 1500 }
 		end,
 		formatters = {
 			shfmt = { prepend_args = { "-i", "2", "-ci" } },
