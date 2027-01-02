@@ -44,6 +44,9 @@ while true; do
     jq --unbuffered -r 'def line: . // "" | gsub("[\r\n]+"; " ");
       .payload | "\(.title | line)\u001f\(.artist | line)"' 2>/dev/null |
     while IFS="$US" read -r TITLE ARTIST; do
+      # Most updates are about something the bar doesn't show, like position.
+      [ "$TITLE$US$ARTIST" = "$LAST" ] && continue
+      LAST="$TITLE$US$ARTIST"
       publish "$TITLE" "$ARTIST"
     done
   # Stream ended: clear rather than leave a stale title showing.
