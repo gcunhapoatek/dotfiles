@@ -168,7 +168,7 @@ check-syntax: ## shellcheck, bash -n, zsh -n, stylua and jq over tracked files (
 		jq empty "$$f" >/dev/null 2>&1 || { printf "  $(FAIL) invalid JSON %s\n" "$$f"; fail=1; }; \
 	done; \
 	stylua --check nvim/.config/nvim || { printf "  $(FAIL) stylua\n"; fail=1; }; \
-	ci_stylua=$$(sed -n 's/.*version: v\([0-9.]*\).*/\1/p' .github/workflows/lint.yml); \
+	ci_stylua=$$(sed -n '/stylua-action/,/args:/s/.*version: v\([0-9.]*\).*/\1/p' .github/workflows/lint.yml); \
 	[ "$$(stylua --version | awk '{print $$2}')" = "$$ci_stylua" ] \
 		|| printf "  $(C_YELLOW)!$(C_RESET) local stylua differs from CI pin v%s\n" "$$ci_stylua"; \
 	if [ $$fail -eq 0 ]; then \
