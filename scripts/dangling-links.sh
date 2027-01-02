@@ -47,7 +47,7 @@ points_into_repo() {
 # slow and runs into macOS privacy prompts.
 broken_links() {
   local dir
-  find "$HOME" -maxdepth 1 -type l ! -exec test -e {} \; -print0
+  find "$HOME" -maxdepth 1 -type l ! -exec test -e {} \; -print0 || true
   for dir in "$HOME/.config" "$HOME/.claude" "$HOME/.agents"; do
     [[ -d "$dir" ]] || continue
     # An unreadable subdirectory must not fail the whole scan.
