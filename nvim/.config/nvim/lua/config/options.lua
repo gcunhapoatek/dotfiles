@@ -1,7 +1,10 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
--- The python ftplugin's buffer-local `]]`/`[[` would shadow snacks.words.
+-- These ftplugins' buffer-local `]]`/`[[` would shadow snacks.words.
+vim.g.no_go_maps = true
 vim.g.no_python_maps = true
+vim.g.no_rust_maps = true
+vim.g.no_vim_maps = true
 
 local opt = vim.opt
 
